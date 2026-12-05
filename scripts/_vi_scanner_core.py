@@ -15,7 +15,7 @@ from _vi_algo_rules import (
     run_loanword_and_jargon_rule,
     run_monotony_rule,
 )
-from _vi_docx_dhdna import compute_sliding_mattr, compute_stylometry, max_table_sentence_words
+from _vi_docx_dhdna import compute_stylometry, max_table_sentence_words
 from _vi_extra_rules import deduplicate_overlapping_findings, run_fake_roadmap_rule, run_sov_review_rule
 from _vi_hygiene_rules import run_document_and_table_hygiene
 from _vi_masker import (
@@ -186,8 +186,13 @@ def _select_triggered_matches(
 def _prepare_rule_target_text(rid: str, buf: _ScanBuffer) -> str:
     target_text = buf.masked_no_code if rid == "VIS-AI-002" else buf.masked_prose
     if rid == "VIS-FMT-003" and "—" in target_text:
-        pairs = zip(buf.raw_text.splitlines(), target_text.splitlines(), strict=True)
-        return "\n".join((" " * len(ln)) if r.lstrip().startswith("—") else ln for r, ln in pairs)
+        pairs = zip(buf.raw_text.splitlines(keepends=True), target_text.splitlines(keepends=True), strict=True)
+        out_lines: list[str] = []
+        for r, ln in pairs:
+            body = ln.rstrip("\r\n")
+            eol = ln[len(body) :]
+            out_lines.append((" " * len(body)) + eol if r.lstrip().startswith("—") else ln)
+        return "".join(out_lines)
     if rid == "VIS-FMT-004" and "," in target_text:
         return _DECIMAL_COMMA_RE.sub(".", target_text)
     return target_text
@@ -245,7 +250,7 @@ def _build_regex_findings(
 
 
 class ViScanner:
-    """Máy quét câu chữ tiếng Việt v2.8.0 (mặc định `profile="all"` xuất đủ 100% tín hiệu của 7 nhóm)."""
+    """Máy quét câu chữ tiếng Việt v3.0.0 (mặc định `profile="all"` xuất đủ 100% tín hiệu của 7 nhóm)."""
 
     VERSION: ClassVar[str] = VERSION
     SCHEMA_VERSION: ClassVar[str] = SCHEMA_VERSION
@@ -256,7 +261,6 @@ class ViScanner:
 
     _offset_to_line_col = staticmethod(offset_to_line_col)
     _line_end_offset = staticmethod(line_end_offset)
-    _compute_sliding_mattr = staticmethod(compute_sliding_mattr)
     compute_stylometry = staticmethod(compute_stylometry)
 
     def __init__(
@@ -439,9 +443,7 @@ class ViScanner:
         report.findings_count = len(report.findings)
         report.error_count = sum(1 for f in report.findings if f.severity == Severity.ERROR.value)
         report.warning_count = sum(1 for f in report.findings if f.severity == Severity.WARNING.value)
-        report.info_count = sum(1 for f in report.findings if f.severity == Severity.INFO.value)
         report.findings_per_1000_words = round((len(report.findings) / max(report.word_count, 1)) * 1000, 2)
-        report.weighted_density_score = round(sum(f.weight for f in report.findings), 3)
         report.category_breakdown = dict(collections.Counter(f.category for f in report.findings))
 
     def scan_text(
@@ -483,14 +485,12 @@ class ViScanner:
             findings_count=len(findings),
             error_count=sum(1 for f in findings if f.severity == Severity.ERROR.value),
             warning_count=sum(1 for f in findings if f.severity == Severity.WARNING.value),
-            info_count=sum(1 for f in findings if f.severity == Severity.INFO.value),
             findings_per_1000_words=round((len(findings) / buf.word_count) * 1000, 2),
-            weighted_density_score=round(sum(f.weight for f in findings), 3),
             category_breakdown=dict(collections.Counter(f.category for f in findings)),
             elapsed_ms=elapsed_ms,
             maintenance_due=check_loanwords_maintenance()["due_for_quarterly_review"],
             disclaimer=self.DISCLAIMER,
-            semantic_invariants_summary={k: len(v) for k, v in SemanticMasker.extract_invariants(text).items()},
+            semantic_invariants_summary={k: len(v) for k, v in SemanticMasker.extract_invariants(buf.raw_text).items()},
             stylometry=stylo,
             findings=findings,
             next_step=build_stakeholder_next_step(buf.word_count, "all" if prof is None else prof.value, len(findings)),

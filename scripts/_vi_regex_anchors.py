@@ -346,9 +346,9 @@ _LEX001_SUBSTR_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
         "Tránh khẩu ngữ dịch sát 'chặn/khóa/ép/gắn cứng'; dùng 'báo lỗi ngay', 'từ chối ngay' hoặc 'ghi cố định'.",
     ),
     (
-        (" thẳng", "thẳng vào"),
-        "Tránh ghép gượng từ 'thẳng' kiểu văn AI ('nói thẳng', 'ghi nhận thẳng', 'nêu thẳng'); "
-        "bỏ chữ 'thẳng' hoặc dùng 'trực tiếp', 'rõ ràng'.",
+        (" thẳng",),
+        "Tránh ghép gượng từ 'thẳng' kiểu văn AI ('nói thẳng', 'ghi nhận thẳng', 'nêu thẳng', "
+        "'nhìn thẳng vào vấn đề'); bỏ chữ 'thẳng' hoặc dùng 'trực tiếp', 'rõ ràng'.",
     ),
     (
         ("khóa ", "khoá "),

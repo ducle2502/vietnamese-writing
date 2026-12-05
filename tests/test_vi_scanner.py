@@ -25,7 +25,7 @@ from vi_scanner import (  # noqa: E402
     ViScanner,
     extract_docx_text_and_meta,
     main,
-    profile_text,
+    score_text,
 )
 
 
@@ -167,7 +167,7 @@ class TestViScannerRulesAndProfiles(unittest.TestCase):
         self.assertEqual(self.scanner.scan_text(legal_50w, profile="legal").error_count, 1)
 
     def test_table_cell_length_and_cli_hard_fail(self) -> None:
-        """Câu vượt 35 từ trong văn xuôi hoặc ô bảng phải làm cả `scan` lẫn `profile` trả mã lỗi 1 ngay."""
+        """Câu vượt 35 từ trong văn xuôi hoặc ô bảng phải làm cả `scan` lẫn `score` trả mã lỗi 1 ngay."""
         prose_38w = (
             "Đoàn kiểm toán nội bộ rà soát hồ sơ tín dụng tại sáu chi nhánh khu vực miền Trung trong quý hai "
             "để đối chiếu chứng từ giải ngân thực tế với báo cáo sao kê tài khoản thanh toán."
@@ -179,7 +179,7 @@ class TestViScannerRulesAndProfiles(unittest.TestCase):
         )
         rep_tbl = self.scanner.scan_text(bad_table, profile="audit_report")
         self.assertIn("VIS-LEN-001", {f.rule_id for f in rep_tbl.findings})
-        self.assertTrue(any("> 35 từ" in w for w in profile_text(bad_table)["stylometry"]["canh_bao"]))
+        self.assertTrue(any("> 35 từ" in w for w in score_text(bad_table)["stylometry"]["canh_bao"]))
 
         clean_table = (
             "Đã khóa sổ.\n\n"
@@ -194,7 +194,7 @@ class TestViScannerRulesAndProfiles(unittest.TestCase):
         )
         self.assertEqual(self.scanner.scan_text(clean_table, profile="all").findings_count, 0)
         self.assertEqual(self.scanner.scan_text(docx_bullet_row, profile="audit_report").findings_count, 0)
-        self.assertFalse(any("> 35 từ" in w for w in profile_text(clean_table)["stylometry"]["canh_bao"]))
+        self.assertFalse(any("> 35 từ" in w for w in score_text(clean_table)["stylometry"]["canh_bao"]))
 
         with tempfile.TemporaryDirectory() as tmp:
             bad_md = Path(tmp) / "overlong.md"
@@ -203,9 +203,10 @@ class TestViScannerRulesAndProfiles(unittest.TestCase):
             ok_md.write_text(clean_table, encoding="utf-8")
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(main(["scan", str(bad_md), "--fail-on", "error"]), 1)
-                self.assertEqual(main(["profile", str(bad_md), "--json"]), 1)
+                self.assertEqual(main(["score", str(bad_md), "--json"]), 1)
                 self.assertEqual(main(["scan", str(ok_md)]), 0)
-                self.assertEqual(main(["profile", str(ok_md), "--json"]), 0)
+                self.assertEqual(main(["score", str(ok_md), "--json"]), 3)
+                self.assertEqual(main(["score", str(ok_md), "--auto-only", "--json"]), 0)
 
     def test_generalized_tone002_lex001_and_unblocked_metaphors(self) -> None:
         """Kiểm tra họ quy tắc tổng quát `VIS-TONE-002`, `VIS-LEX-001` và ẩn dụ bắt ngay `1/doc`."""
@@ -265,7 +266,7 @@ class TestViScannerSupersetAndDocx(unittest.TestCase):
             "| TV4 | Lập trình bộ quét mạng |\n| TV5 | Phát triển phần lưu trữ |\n"
         )
         rep = self.scanner.scan_text(sample_doc, profile="all")
-        self.assertEqual(len(rep.stylometry), 18)
+        self.assertEqual(len(rep.stylometry), 7)
         rule_ids = {f.rule_id for f in rep.findings}
         for rid in ("VIS-LEX-001", "VIS-TRANS-005", "VIS-STRUCT-001", "VIS-FMT-005", "VIS-STRUCT-002"):
             self.assertIn(rid, rule_ids)
@@ -306,9 +307,9 @@ class TestViScannerSupersetAndDocx(unittest.TestCase):
             "Nếu điều kiện chặn chưa đạt trước 48 giờ, cần giảm phạm vi hoặc dời ngày vận hành "
             "vì khách hàng có thể bị tính sai số dư.\n"
         )
-        prof = profile_text(gatekeeper_doc, label="gatekeeper_sample")
-        self.assertEqual(prof["voice_archetype"]["code"], "DIRECT_EXECUTIVE_GATEKEEPER")
-        dm = prof["dhdna_voice_metrics"]
+        sc = score_text(gatekeeper_doc, audience="executive", label="gatekeeper_sample")
+        self.assertEqual(sc["schema_version"], "3.0.0")
+        dm = sc["audit_evidence"]
         self.assertGreaterEqual(dm["ranh_gioi_bang_chung_d12"], 2)
         self.assertGreaterEqual(dm["cong_chan_dieu_kien_d6"], 2)
         self.assertGreaterEqual(dm["tach_hoat_dong_trung_gian_d1"], 2)
@@ -374,7 +375,8 @@ class TestViScannerSupersetAndDocx(unittest.TestCase):
             self.assertEqual(rc_scan, 0)
             scan_data = json.loads(out_scan.read_text(encoding="utf-8"))
             self.assertEqual(scan_data["findings_count"], 1)
-            self.assertGreater(scan_data["weighted_density_score"], 0.0)
+            self.assertNotIn("weighted_density_score", scan_data)
+            self.assertNotIn("info_count", scan_data)
             self.assertEqual(scan_data["category_breakdown"], {"VOICE_AND_STRUCTURE": 1})
             self.assertIn("Đợt 2", scan_data["findings"][0]["matched_text"])
 

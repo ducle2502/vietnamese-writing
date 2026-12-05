@@ -5,11 +5,11 @@ description: >-
   Áp dụng cho email, báo cáo quản trị, bài nghiên cứu, văn bản pháp lý, mạng xã hội và
   bản dịch Anh - Việt. Đi kèm công cụ scripts/vi_scanner.py rà câu chữ máy móc, dịch thô,
   sáo rỗng và đối chiếu giữ nguyên dữ kiện gốc.
-license: MIT
+license: PolyForm-Noncommercial-1.0.0
 compatibility: Python 3.11+ (chỉ cần khi chạy công cụ scripts/vi_scanner.py)
 metadata:
   author: ducle2502
-  version: "2.8.0"
+  version: "3.0.0"
 ---
 
 # vietnamese-writing
@@ -34,7 +34,7 @@ Trước khi viết hoặc sửa, xác định rõ người đọc trực tiếp
 
 **Mở đầu trực tiếp bằng sự kiện hoặc số liệu.** Cắt bỏ câu xã giao kiểu chatbot (*"Chắc chắn rồi! Dưới đây là..."*, *"Hy vọng thông tin này hữu ích"*), câu mở bài sáo (*"Trong bối cảnh... ngày càng phát triển"*), câu kết hứa hẹn chung chung và hộp răn đe pháp lý tự phát. Với tài liệu kỹ thuật, bỏ định ngữ độn câu, đuôi kể công phủ định (*"và không cần cài thêm..."*) và vế giải thích lại điều hiển nhiên.
 
-**Câu ngắn, chủ động và rõ người làm.** Ưu tiên chủ thể cụ thể đi cùng động từ trực tiếp. Giữ mỗi câu văn xuôi và ô bảng tối đa `35` từ (`45` từ với điều khoản pháp lý), vì vượt ngưỡng này cả `scan` lẫn `profile` đều trả lỗi ngay. Cấm dùng dấu gạch ngang dài (`—`, `--`) hoặc gạch ngang nối mệnh đề (` – `) trên mọi thể loại, chỉ dùng `—` đầu dòng hội thoại văn học và `–` cho khoảng số hoặc tên ghép. Tránh câu bị động dịch từng chữ từ *by* (*"được phê duyệt bởi"*, *"được CMake tự động tải"*), cụm danh từ hóa (*"sự sụt giảm của"*), chủ ngữ giả (*"Nó là cần thiết để"*), cụm mở câu vòng vo (*"Thông qua việc..."*), động từ rỗng (*"tiến hành việc kiểm tra"*) và tính từ quảng cáo sáo (*"cảnh báo thông minh"*, *"giao diện mượt"*).
+**Câu ngắn, chủ động và rõ người làm.** Ưu tiên chủ thể cụ thể đi cùng động từ trực tiếp. Giữ mỗi câu văn xuôi và ô bảng tối đa `35` từ (`45` từ với điều khoản pháp lý), vì vượt ngưỡng này `scan` báo lỗi ngay và `score` chốt `FAIL_SCAN_ERRORS`. Cấm dùng dấu gạch ngang dài (`—`, `--`) hoặc gạch ngang nối mệnh đề (` – `) trên mọi thể loại, chỉ dùng `—` đầu dòng hội thoại văn học và `–` cho khoảng số hoặc tên ghép. Tránh câu bị động dịch từng chữ từ *by* (*"được phê duyệt bởi"*, *"được CMake tự động tải"*), cụm danh từ hóa (*"sự sụt giảm của"*), chủ ngữ giả (*"Nó là cần thiết để"*), cụm mở câu vòng vo (*"Thông qua việc..."*), động từ rỗng (*"tiến hành việc kiểm tra"*) và tính từ quảng cáo sáo (*"cảnh báo thông minh"*, *"giao diện mượt"*).
 
 **Đủ nòng cốt C–V, đúng trục kết hợp và tránh rác AI tiếng Việt.** Đảm bảo mỗi câu đủ chủ ngữ, vị ngữ, đúng quan hệ từ và tương hợp từ loại (*bị*, *trở nên*, phó từ trước danh từ). Nhớ dùng dấu chấm kết câu tường thuật gián tiếp. Nối câu bằng lặp từ có chủ ý, phép thế, liên tưởng trường nghĩa hoặc đảo Đề–Thuyết thay cho từ nối sách vở. Tránh ghép dư chữ *thẳng* sau động từ (*nói*, *ghi nhận*, *nêu*) hay lạm dụng động từ *khóa* cho khái niệm trừu tượng. Đồng thời bỏ các từ làm màu kiểu văn mẫu (*neo*, *nén*, *siết*, *đóng khung*, *bóc tách*, câu dẫn thừa). Xem chi tiết tại [references/sentence-craft-and-syntax.md](references/sentence-craft-and-syntax.md).
 
@@ -42,13 +42,17 @@ Trước khi viết hoặc sửa, xác định rõ người đọc trực tiếp
 
 **Đối chiếu số liệu và ranh giới khẳng định.** Luôn ghép đủ `Tử số/Mẫu số (Tỷ lệ %)` khi chốt kết luận. Tách hoạt động trung gian (*đang trình, đã họp, hướng dẫn lại*) khỏi đầu ra kiểm chứng và không gộp mục còn lỗi vào tỷ lệ hoàn thành. Không lấy tổng bù trừ ròng bằng `0` để kết luận khớp đúng từng dòng. Chỉ dùng đúng một từ *có thể* khi nêu rủi ro tương lai và tránh khẳng định tuyệt đối vượt quá mẫu kiểm tra.
 
+**Cắt gọn và Đào sâu.** Lệnh `score` gắn cờ `thin_paragraphs` với mọi đoạn văn xuôi từ `50` âm tiết trở lên có `0` dữ kiện neo hoặc mật độ dưới `1,0` dữ kiện trên `100` âm tiết. Chọn **Cắt gọn** (`cut`) khi đoạn chỉ lặp ý `C3`, rào đón mở kết hoặc chứa sáo ngữ `C6`. Chọn **Đào sâu** (`deepen`) khi đoạn nằm ở phần nguyên nhân, tác động, bằng chứng hay kiến nghị nhưng thiếu con số, đầu mối hoặc hạn chót. Với đoạn pha trộn hai lỗi, cắt sáo ngữ trước rồi bổ sung dữ kiện cho phần ý chính. Bản thảo còn `thin_paragraphs` bị chặn trần dưới `85` điểm cho đến khi sửa sạch.
+
 **Viết ghi chú bảng kiểm đánh giá (`Có / Một phần / Chưa có`).** Mỗi ô ghi chú chỉ viết `1` câu tối đa `35` từ nêu rõ lý do chấm. Không mở đầu bằng *"Có vì"*, *"Một phần vì"* hay *"Chưa có vì"*, và không đưa mã bằng chứng hay tên trường kỹ thuật vào cột ghi chú. Dùng *"chưa tìm thấy"* thay cho *"thiếu"* hay *"không có"* khi chưa đọc hết hồ sơ.
 
 **Trình bày sạch và tránh lặp hai tầng.** Không vẽ hộp tóm tắt 4 ô (`01` đến `04`) lặp lại bảng chi tiết ngay bên dưới, không tự bịa bảng so sánh với công cụ lớn hay bảng tiến độ `G1` đến `G4` thiếu mốc thật. Bỏ bảng giải thích lại điều đã rõ và bỏ câu hù dọa rủi ro chung chung. Không nhồi số đếm tùy ý vào tiêu đề kiểu listicle và không thay máy móc bằng `"một số"`, `"những"`, `"các"`. Chỉ giữ con số khi gắn với giới hạn thật của công cụ hoặc khung cấu trúc cố định. Khi tài liệu có biểu đồ PNG vẽ bằng `matplotlib` hoặc `Pillow`, phải kiểm tra trực tiếp chữ tiếng Việt trong mã sinh ảnh. Giữ `alt` ảnh và nhãn cạnh Mermaid gọn trong `2` đến `8` chữ, chú thích `#` cây thư mục tối đa `10` chữ, chỉ bọc dấu nháy ngược quanh tên tệp, lệnh hoặc mã nguồn.
 
 **Dùng đúng từ theo ngữ cảnh công việc.** Tránh dùng sai nghĩa Hán - Việt (*"thực chứng"* thay cho *dựa trên bằng chứng*, *"khắc phục yếu điểm"* thay cho *điểm yếu*). Rà các lỗi chính tả hay gặp (`sồn sã`, `chỉnh chu`, `chuẩn đoán`, `chắp bút`, `cập nhập`, `sát nhập`, `dậm chân`, `xoay sở`, `xuất sứ`). Không dịch từng chữ thuật ngữ phần mềm (*"khung hợp đồng"*, *"hiện thực lớp"*, *"túi chứa dữ liệu"*), không tự phong chức danh tập đoàn cho đồ án nhỏ. Không dịch sát *gap* thành *"khoảng trống"* trừu tượng khi đã có *thiếu sót* hay *lỗ hổng kiểm soát*. Giữ nguyên từ quen dùng như `email`, `pull request` và không chêm tiếng Anh tùy tiện (`booking lịch`). Tránh ghép *"cảnh báo + lĩnh vực"* (*"cảnh báo pháp lý"*, *"cảnh báo tuân thủ"*). Hãy đổi sang *lưu ý pháp lý* hoặc nêu rõ rủi ro cần xử lý.
 
-**Phân loại giọng văn qua `profile`.** Lệnh trả 4 kiểu giọng chính cùng nhãn mặc định `CLEAN_GENERAL_VIETNAMESE`. Nhãn `MULTI_READER_ASSURANCE` chỉ bật khi có từ `2` nhãn bằng chứng hoặc cấu trúc phân luồng người đọc. Đoạn quá dài hoặc nhịp câu quá đều trả kèm cảnh báo `BUREAUCRATIC_OR_MONOTONE_DRAFT`.
+**Chấm điểm 100 điểm qua `score`.** Lệnh chấm phần tự động (`C1`, `C4a`, `C5`, `C6`, `C7`) cho `5` đối tượng và rà `audit_evidence` cùng `thin_paragraphs`. Trước khi có kết quả Bước 2, công cụ chỉ in điểm thô `earned/max_possible` và chặn bằng mã thoát `3` (`PENDING_GATES_AND_STEP2`). Muốn chạy thử phần tự động để lấy mã `0` khi đạt `scan_gate`, truyền thêm `--auto-only`.
+
+**Ba cổng bắt buộc và bằng chứng đọc tài liệu.** Phải đạt `Cổng 1` (đúng số liệu, đơn vị, mốc gốc), `Cổng 2` (đúng nhu cầu người nhận) và `Cổng 3` (`9` mục Nghị định `30/2020/NĐ-CP` khi là văn bản công vụ). Tệp `--step2-review` dùng thang 4 bậc `{0.0, 0.4, 0.75, 1.0}` cho `C2/C3/C4b/C8/C9` và phải khớp `target_sha256_16`. Hồ sơ cần nêu đủ `cold_read_roles` (`>=2` vai với `>=150` từ hoặc chế độ chuyên biệt), giải trình riêng bám sát từ khóa văn bản và nhãn `cut`/`deepen` cho từng đoạn loãng. Khối `cited_references` phải phủ đủ hướng dẫn đối tượng cùng mọi cảnh báo kích hoạt. Thiếu, trùng giải trình hoặc dùng chữ giữ chỗ sẽ bị từ chối với mã thoát `2`.
 
 ## Năm lỗi sửa quá tay cần tránh
 
@@ -75,7 +79,7 @@ Mỗi bản chuyển đi kèm `TEN_GOC.raw.meta.json`:
  "deterministic": true, "needs_review": false}
 ```
 
-Khi phải dùng nhánh `vision`, ghi `converter=vision`, `deterministic=false`, `needs_review=true` và báo người dùng kiểm tra lại số liệu trước khi kết luận. Lệnh `verify` chỉ dùng đáng tin cậy khi tệp gốc đã chuyển trực tiếp ở bước 1. Riêng `.docx`, hai lệnh `scan` và `profile` tự đọc trực tiếp từ tệp Word.
+Khi phải dùng nhánh `vision`, ghi `converter=vision`, `deterministic=false`, `needs_review=true` và báo người dùng kiểm tra lại số liệu trước khi kết luận. Lệnh `verify` chỉ dùng đáng tin cậy khi tệp gốc đã chuyển trực tiếp ở bước 1. Riêng `.docx`, hai lệnh `scan` và `score` tự đọc trực tiếp từ tệp Word.
 
 ## Quy trình kiểm duyệt 2 bước trước khi bàn giao
 
@@ -85,16 +89,23 @@ Sau khi viết mới hoặc nhận `TEN_GOC.raw.md`, luôn chạy [scripts/vi_sc
 
 ```bash
 # Quét chuẩn nền chung trên toàn bộ 7 nhóm (mặc định)
-python scripts/vi_scanner.py scan TEN_GOC.raw.md --json
+python -B scripts/vi_scanner.py scan TEN_GOC.raw.md --json
 
 # Quét báo cáo và bỏ qua cột bảng trích lục của bên thứ ba
-python scripts/vi_scanner.py scan TEN_GOC.raw.md --profile audit_report --ignore-table-cols 2,3
+python -B scripts/vi_scanner.py scan TEN_GOC.raw.md --profile audit_report --ignore-table-cols 2,3
 
-# Lập hồ sơ 18 chỉ số nhịp câu (stylometry) và 14 chỉ số lập luận DHDNA
-python scripts/vi_scanner.py profile TEN_GOC.raw.md --ignore-table-cols 2,3 --json
+# Chấm điểm phần tự động và lấy đường dẫn tài liệu cần đọc (trả exit 3 nếu chưa qua Bước 2)
+python -B scripts/vi_scanner.py score TEN_GOC.raw.md --audience executive --ignore-table-cols 2,3 --json
 
-# Đối chiếu 6 nhóm dữ kiện gốc trước và sau khi sửa
-python scripts/vi_scanner.py verify TEN_GOC.raw.md BAN_SUA.md
+# Chạy khô chỉ kiểm tra tầng tự động (trả exit 0 nếu đạt scan_gate, không cấp điểm 100)
+python -B scripts/vi_scanner.py score TEN_GOC.raw.md --audience executive --auto-only
+
+# Hợp nhất kết quả 3 Cổng, bằng chứng đọc tài liệu và tiêu chí Bước 2 sau vòng đọc lạnh
+python -B scripts/vi_scanner.py score BAN_SUA.md --audience executive --step2-review step2.json --json
+
+# Đối chiếu 6 nhóm dữ kiện gốc trước và sau khi sửa, hoặc liệt kê đủ 55 quy tắc
+python -B scripts/vi_scanner.py verify TEN_GOC.raw.md BAN_SUA.md
+python -B scripts/vi_scanner.py list-rules --profile general --json
 ```
 
 Ở lượt quét đầu tiên, `scan` mặc định rà ở chế độ `all` để bảo đảm chuẩn tối thiểu chung, kèm sẵn `applicable_profiles`, `exempt_profiles` và gợi ý `suggestion_vi`. Bộ `55` quy tắc chia làm `2` mức nghiêm ngặt (`16` `error`, `39` `warning`, không có `info`). Lỗi vượt ngưỡng độ dài câu (`VIS-LEN-001`) và mọi quy tắc `error` bắt buộc xử lý về `0` lỗi trên mọi loại tài liệu. Đạt `0` lỗi máy quét chỉ mới xong tầng hình thức, chưa đủ để bàn giao tài liệu dài hoặc văn bản gửi ra ngoài.
@@ -112,10 +123,10 @@ Gọi song song `2` đến `3` `subagent` ở ngữ cảnh mới để đọc l�
 | Tính nhất quán | Đối chiếu số liệu, mẫu số, thuật ngữ, đơn vị và xưng hô giữa tiêu đề, thân bài, bảng biểu và phụ lục. |
 | Không thể hiểu sai | Soi câu hai nghĩa, lệch ranh giới thẩm quyền, rơi điều kiện hoặc khẳng định vượt bằng chứng. |
 
-Mỗi `subagent` chỉ trả danh sách `BLOCKER` và `MINOR` kèm trích dẫn nguyên văn và cách sửa, cấm khen xã giao. Agent chính sửa sạch toàn bộ `BLOCKER`, chạy lại `scan` cùng `verify` rồi mới bàn giao. Nếu công cụ đang dùng không hỗ trợ `subagent`, Agent tự rà tuần tự từng vai trên đủ `4` trục.
+Mỗi `subagent` chỉ trả danh sách `BLOCKER` và `MINOR` kèm trích dẫn nguyên văn và cách sửa, cấm khen xã giao. Agent chính sửa sạch toàn bộ `BLOCKER`, cập nhật `target_sha256_16` nếu cần rồi chạy lại `scan`, `verify` và `score --step2-review` trước khi bàn giao. Nếu công cụ đang dùng không hỗ trợ `subagent`, Agent tự rà tuần tự từng vai trên đủ `4` trục.
 
 Tra cứu thêm tại năm tệp tham chiếu: [references/rule-catalog.md](references/rule-catalog.md), [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md), [references/loanwords-and-exceptions.md](references/loanwords-and-exceptions.md), [references/pattern-bank.md](references/pattern-bank.md) và [references/sentence-craft-and-syntax.md](references/sentence-craft-and-syntax.md). Khi sửa trên văn bản có sẵn, luôn giữ lại `TEN_GOC.raw.md` để chạy `verify` đối chiếu dữ kiện. Lệnh này kiểm tra con số, từ phủ định, điều kiện, mức chắc chắn, đường dẫn và nguồn trích dẫn. Khi bàn giao, trả trực tiếp bản hoàn thiện và không kèm bảng điểm hay lời kể quy trình trừ khi người dùng hỏi.
 
 ## Bảo trì bảng quy tắc và từ vựng
 
-Toàn bộ `2.230` mục từ và `55` quy tắc nằm trong hai tệp CSV chuẩn `UTF-8 BOM` ([data/vocab.csv](data/vocab.csv) và [data/grammar.csv](data/grammar.csv)) để mở chỉnh trực tiếp bằng Excel. Định kỳ hàng quý hoặc hàng năm, chạy `python scripts/vi_scanner.py check-maintenance` và rà soát danh sách từ mượn theo [references/loanwords-and-exceptions.md](references/loanwords-and-exceptions.md).
+Toàn bộ `2.252` mục từ và `55` quy tắc nằm trong hai tệp CSV chuẩn `UTF-8 BOM` ([data/vocab.csv](data/vocab.csv) và [data/grammar.csv](data/grammar.csv)) để mở chỉnh trực tiếp bằng Excel. Định kỳ hàng quý hoặc hàng năm, chạy `python -B scripts/vi_scanner.py check-maintenance` và rà soát danh sách từ mượn theo [references/loanwords-and-exceptions.md](references/loanwords-and-exceptions.md).

@@ -6,6 +6,7 @@ import bisect
 import collections
 import hashlib
 import re as stdlib_re
+import unicodedata
 from typing import TYPE_CHECKING, ClassVar
 
 from _vi_regex_anchors import _extract_regex_anchors, resolve_regex_suggestion, safe_lower_preserve_len
@@ -335,6 +336,7 @@ class SemanticMasker:
 
 
 def build_scan_buffer(text: str) -> _ScanBuffer:
+    text = unicodedata.normalize("NFC", text)
     masked_no_code = SemanticMasker.mask_code_and_quotes(text, mask_quotes=True)
     masked_full = SemanticMasker.mask_urls_and_links(masked_no_code)
     masked_prose = SemanticMasker.flatten_markdown_tables_preserve_lines(masked_full)
@@ -374,9 +376,11 @@ def _detect_lexical_negation_softening(
 
 
 def verify_text(before: str, after: str) -> VerifyReport:
-    inv_b = SemanticMasker.extract_invariants(before)
-    inv_a = SemanticMasker.extract_invariants(after)
-    warnings = _detect_lexical_negation_softening(before, after, inv_b, inv_a)
+    norm_b = unicodedata.normalize("NFC", before)
+    norm_a = unicodedata.normalize("NFC", after)
+    inv_b = SemanticMasker.extract_invariants(norm_b)
+    inv_a = SemanticMasker.extract_invariants(norm_a)
+    warnings = _detect_lexical_negation_softening(norm_b, norm_a, inv_b, inv_a)
     check_b = {**inv_b, "negations": inv_a["negations"]} if warnings else inv_b
     ok, errors = SemanticMasker.validate_invariants(check_b, inv_a, strict_negations_and_modals=True)
     deltas: dict[str, InvariantDelta] = {}

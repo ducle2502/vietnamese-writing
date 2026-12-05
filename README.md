@@ -10,7 +10,7 @@
 
 <br>
 
-[![CI](https://github.com/ducle2502/vietnamese-writing/actions/workflows/ci.yml/badge.svg)](https://github.com/ducle2502/vietnamese-writing/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.11%2B-0969da?style=flat-square&labelColor=161b22) ![Rules](https://img.shields.io/badge/rules-55%20%286%20groups%29-3fb950?style=flat-square&labelColor=161b22) ![Vocab](https://img.shields.io/badge/vocab-2.230%20terms-2ea043?style=flat-square&labelColor=161b22) [![License](https://img.shields.io/badge/license-MIT-58a6ff?style=flat-square&labelColor=161b22)](./LICENSE)
+[![CI](https://github.com/ducle2502/vietnamese-writing/actions/workflows/ci.yml/badge.svg)](https://github.com/ducle2502/vietnamese-writing/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.11%2B-0969da?style=flat-square&labelColor=161b22) ![Rules](https://img.shields.io/badge/rules-55%20%286%20groups%29-3fb950?style=flat-square&labelColor=161b22) ![Vocab](https://img.shields.io/badge/vocab-2.252%20terms-2ea043?style=flat-square&labelColor=161b22) [![License](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-58a6ff?style=flat-square&labelColor=161b22)](./LICENSE)
 
 [Ví dụ](#ví-dụ-trước-và-sau) · [Tổng quan](#tổng-quan) · [Cài đặt nhanh](#cài-đặt-nhanh) · [6 nhóm quy tắc](#6-nhóm-quy-tắc-và-7-ngữ-cảnh-văn-bản) · [Dòng lệnh](#chạy-từ-dòng-lệnh) · [Cấu trúc thư mục](#cấu-trúc-thư-mục) · [Giới hạn phạm vi](#giới-hạn-phạm-vi)
 
@@ -48,16 +48,19 @@ Công cụ không cấm từ Hán - Việt một cách máy móc. Thay vào đó
 
 Mặc định lệnh `scan` chạy ở chế độ `all` để giữ chuẩn nền tối thiểu trên mọi loại văn bản. Khi người dùng chỉ định `--profile`, công cụ lọc bớt các ngoại lệ hợp lệ theo thể loại như câu bị động theo quy ước trong hợp đồng hay bài báo khoa học. Khi quét, vùng mã nguồn, đường dẫn URL và trích dẫn trong ngoặc kép tự động được bỏ qua mà không lệch số dòng, số cột.
 
-Đạt `0` lỗi trên máy quét mới chỉ hoàn thành Bước 1 về tầng hình thức. Với tài liệu từ `300` từ trở lên hoặc văn bản `audit_report`, `legal` gửi ra ngoài, Agent phải chạy thêm Bước 2. Ở bước này, Agent mở `2` đến `3` `subagent` đọc lạnh theo vai người đọc để chấm trên `4` trục (tự nhiên ngôn ngữ, dễ hiểu, nhất quán, không thể hiểu sai).
+Đạt `0` lỗi trên máy quét mới chỉ hoàn thành Bước 1 về tầng hình thức. Chế độ `score` bắt buộc kiểm Bước 2 từ `150` từ trở lên (`general` dưới `150` từ được miễn yêu cầu `>= 2` vai đọc lạnh, từ `300` từ hoặc mọi `audit_report`, `legal` bắt buộc đầy đủ). Ở bước này, Agent mở `2` đến `3` `subagent` đọc lạnh theo vai người đọc để chấm trên `4` trục (tự nhiên ngôn ngữ, dễ hiểu, nhất quán, không thể hiểu sai).
 
 | Lệnh chính | Công dụng thực tế | Đầu vào hỗ trợ |
 |---|---|---|
-| `scan` | Rà `55` quy tắc và `2.230` mục từ vựng, giữ chuẩn nền chung | Markdown thô, tệp UTF-8 và `.docx` |
-| `profile` | Đo `18` chỉ số nhịp câu, `14` chỉ số lập luận DHDNA và xếp loại giọng văn | Markdown thô, tệp UTF-8 và `.docx` |
+| `scan` | Rà `55` quy tắc và `2.252` mục từ vựng, giữ chuẩn nền chung | Markdown thô, tệp UTF-8 và `.docx` |
+| `score` | Chấm báo cáo `100` điểm, bắt `thin_paragraphs`, chỉ định tài liệu cần đọc (`exit 3` nếu thiếu `--step2-review`) | Markdown thô, tệp UTF-8 và `.docx` |
 | `verify` | Đối chiếu `6` nhóm dữ kiện gốc trước và sau khi sửa (số liệu, phủ định, điều kiện...) | Cặp tệp gốc và tệp đã sửa |
+| `list-rules` | Liệt kê danh mục `55` quy tắc hiện hành theo nhóm văn bản | Tùy chọn `--profile` và `--json` |
 | `check-maintenance` | Nhắc lịch rà soát định kỳ danh sách từ tiếng Anh quen dùng (`63` phổ thông, `115` công sở) | Tự đọc từ [data/vocab.csv](data/vocab.csv) |
 
-Với tài liệu không phải Markdown, Agent chuyển trước sang `TEN_GOC.raw.md` bằng `markitdown`, `liteparse`, `docling` hoặc `pandoc`. Phương án đọc ảnh `vision` chỉ dùng khi công cụ trực tiếp thất bại và phải gắn cờ `needs_review=true` vào tệp metadata. Riêng tệp Word `.docx`, `scan` và `profile` đọc trực tiếp nội dung qua thư viện chuẩn và hỗ trợ bỏ cột trích lục ngoài (`--ignore-table-cols`). Công cụ cũng phát hiện lệch tiêu đề kỳ trước (`template_title_mismatch`) và cảnh báo trôi mẫu số giữa các trang.
+Bản `v3.0.0` có hai thay đổi lớn. Lệnh `profile` cũ cùng các chỉ số `MATTR-50`, `do_nen_zlib`, `TTR` và `normalized_auto_100` đã bị gỡ bỏ. Hãy thay `profile` bằng `score --audience <general|executive|technical|operational|public> --auto-only`. Trong đó, `executive` ánh xạ sang `audit_report`, `technical` sang `academic`, và các nhóm còn lại sang `general`. Riêng văn bản `legal` cần chạy `scan --profile legal` để giữ ngưỡng `45` từ/câu vì `score` chấm `general` ở mức `35` từ/câu. Lệnh `score` trả bốn mã thoát: `0` (đạt hoặc qua `scan_gate` với `final_score: null`), `1` (rớt cổng), `2` (lỗi định dạng) và `3` (chờ Bước 2). Xem mẫu JSON `--step2-review` tại [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md).
+
+Với tài liệu không phải Markdown, Agent chuyển trước sang `TEN_GOC.raw.md` bằng `markitdown`, `liteparse`, `docling` hoặc `pandoc`. Phương án đọc ảnh `vision` chỉ dùng khi công cụ trực tiếp thất bại và phải gắn cờ `needs_review=true` vào tệp metadata. Riêng tệp Word `.docx`, `scan` và `score` đọc trực tiếp nội dung qua thư viện chuẩn và hỗ trợ bỏ cột trích lục ngoài (`--ignore-table-cols`). Công cụ cũng phát hiện lệch tiêu đề kỳ trước (`template_title_mismatch`) và cảnh báo trôi mẫu số giữa các trang.
 
 ## Cài đặt nhanh
 
@@ -98,7 +101,7 @@ Bảng tra cứu đầy đủ từng quy tắc kèm ví dụ câu lỗi và các
 
 ## Chạy từ dòng lệnh
 
-Chuyển tệp nguồn sang `TEN_GOC.raw.md` trước khi quét, riêng `.docx` truyền trực tiếp vào lệnh `scan` hoặc `profile`:
+Chuyển tệp nguồn sang `TEN_GOC.raw.md` trước khi quét, riêng `.docx` truyền trực tiếp vào lệnh `scan` hoặc `score`:
 
 ```bash
 # 1. Quét chuẩn nền chung trên toàn bộ 7 nhóm văn bản (mặc định)
@@ -107,16 +110,19 @@ python -B scripts/vi_scanner.py scan TEN_GOC.raw.md
 # 2. Quét báo cáo kiểm toán và bỏ qua cột trích lục của bên thứ ba
 python -B scripts/vi_scanner.py scan TEN_GOC.raw.md --profile audit_report --ignore-table-cols 2,3
 
-# 3. Đo 18 chỉ số nhịp câu và 14 chỉ số lập luận DHDNA
-python -B scripts/vi_scanner.py profile TEN_GOC.raw.md --ignore-table-cols 2,3 --json
+# 3. Chấm điểm 100 điểm theo chế độ người đọc (trả exit 3 kèm hướng dẫn đọc nếu chưa có --step2-review)
+python -B scripts/vi_scanner.py score TEN_GOC.raw.md --audience executive --ignore-table-cols 2,3 --json
 
-# 4. Đối chiếu số liệu, phủ định, điều kiện và trích dẫn trước - sau khi sửa
+# 4. Chạy khô tầng tự động (--auto-only) hoặc chốt điểm cuối sau Bước 2 (--step2-review)
+python -B scripts/vi_scanner.py score BAN_SUA.md --audience executive --step2-review step2.json --json
+
+# 5. Đối chiếu số liệu, phủ định, điều kiện và trích dẫn trước - sau khi sửa
 python -B scripts/vi_scanner.py verify TEN_GOC.raw.md BAN_SUA.md
 
-# 5. Kiểm tra hạn rà soát định kỳ danh sách từ tiếng Anh quen dùng
+# 6. Kiểm tra hạn rà soát định kỳ danh sách từ tiếng Anh quen dùng
 python -B scripts/vi_scanner.py check-maintenance
 
-# 6. Chạy trọn bộ kiểm thử tự động và kiểm tra giới hạn mã nguồn
+# 7. Chạy trọn bộ kiểm thử tự động và kiểm tra giới hạn mã nguồn
 python -B -m pytest -v
 ```
 
@@ -126,10 +132,10 @@ python -B -m pytest -v
 |---|---|
 | [SKILL.md](SKILL.md) | Hướng dẫn thao tác chính cho AI Agent. |
 | [AGENTS.md](AGENTS.md) | Quy tắc rút gọn khi làm việc trực tiếp trong repo. |
-| [data/vocab.csv](data/vocab.csv) · [data/grammar.csv](data/grammar.csv) | Bảng `2.230` mục từ vựng và `55` quy tắc ngữ pháp chuẩn `UTF-8 BOM`, mở trực tiếp bằng Excel. |
-| [scripts/vi_scanner.py](scripts/vi_scanner.py) | Công cụ quét văn bản, đọc trực tiếp `.docx`, đo giọng văn DHDNA và đối soát dữ kiện gốc. |
+| [data/vocab.csv](data/vocab.csv) · [data/grammar.csv](data/grammar.csv) | Bảng `2.252` mục từ vựng và `55` quy tắc ngữ pháp chuẩn `UTF-8 BOM`, mở trực tiếp bằng Excel. |
+| [scripts/vi_scanner.py](scripts/vi_scanner.py) | Công cụ quét văn bản, đọc trực tiếp `.docx`, chấm báo cáo `100` điểm và đối soát dữ kiện gốc. |
 | [references/rule-catalog.md](references/rule-catalog.md) | Bảng tra cứu `55` quy tắc kèm nguồn, ngoại lệ và cách viết lại. |
-| [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md) | `4` kiểu giọng chính, `12` chiều DHDNA, quy trình 2 bước đọc lạnh `subagent`, khung `5C` và `10` quy tắc viết ghi chú bảng kiểm. |
+| [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md) | Thang `100` điểm (`C1–C9`, `3` Cổng, `5` đối tượng đọc), bản chấm `50×2`, đọc lạnh Bước 2, khung `5C` và `10` quy tắc bảng kiểm. |
 | [references/loanwords-and-exceptions.md](references/loanwords-and-exceptions.md) | Quy trình cập nhật từ mượn tiếng Anh và ma trận ngoại lệ của `7` ngữ cảnh văn bản. |
 | [references/pattern-bank.md](references/pattern-bank.md) | Ngân hàng `50` cấu trúc, `500` khuôn câu AI hoặc dịch thô và `12` bộ lọc regex. |
 | [references/sentence-craft-and-syntax.md](references/sentence-craft-and-syntax.md) | Quy tắc cấu trúc `C–V` nội tại, biến đổi câu, `5` phép liên kết, chọn từ 2 trục và bộ từ rác AI mới. |
@@ -146,4 +152,8 @@ python -B -m pytest -v
 
 ## Giấy phép
 
-Phát hành theo giấy phép [MIT](LICENSE).
+Từ phiên bản `v3.0.0` trở đi, dự án phát hành theo [PolyForm Noncommercial License 1.0.0](LICENSE) (`PolyForm-Noncommercial-1.0.0`). Giấy phép này miễn phí cho cá nhân dùng phi thương mại, học tập, nghiên cứu công khai, viện nghiên cứu công, cơ quan nhà nước và tổ chức phi lợi nhuận. Dùng nội bộ doanh nghiệp hoặc thương mại cần thỏa thuận riêng bằng văn bản từ `Duc Le` (`ducle2502`) qua mục Issues tại `https://github.com/ducle2502/vietnamese-writing`. Các bản từ `v2.8.0` (commit `036d715`) trở về trước giữ giấy phép `MIT`, nên người dùng thương mại cần ghim bản đó qua `git checkout 036d715`.
+
+```text
+Required Notice: Copyright 2026 Duc Le (ducle2502) (https://github.com/ducle2502/vietnamese-writing)
+```

@@ -1,24 +1,23 @@
-"""Đọc an toàn tệp `.docx`, đo 18 chỉ số nhịp học (`stylometry`) và lập hồ sơ giọng văn `DHDNA`."""
+"""Đọc an toàn tệp `.docx`, đo 7 chỉ số nhịp câu (`stylometry`) và bằng chứng kiểm chứng (`audit_evidence`)."""
 
 from __future__ import annotations
 
 import collections
-import hashlib
-import math
 import re as stdlib_re
 import statistics
 import sys
+import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
-import zlib
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from _vi_masker import SemanticMasker, _safe_lower_preserve_len, filter_markdown_table_columns
-from _vi_types import VERSION, DhdnaVoiceMetrics, DocxMetadata, ProfileReport, StylometryReport, VoiceArchetype
+from _vi_masker import SemanticMasker, filter_markdown_table_columns
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+    from _vi_types import DhdnaVoiceMetrics, DocxMetadata, StylometryReport, ThinParagraphItem
 
 _DOCX_NS: dict[str, str] = {
     "w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
@@ -43,25 +42,6 @@ _SENT_SPLIT_INLINE_RE = stdlib_re.compile(r"[.!?…]+(?:[*_)\"”’\]])*\s+")
 _TBL_SENT_SPLIT_RE = stdlib_re.compile(r"[.!?…]+(?:[*_)\"”’\]])*\s+|\||;\s*(?=[•◦*-]|\d+[.)]\s)")
 _SENT_WORD_TOKEN_RE = stdlib_re.compile(r"[0-9A-Za-zÀ-ỹĐđ]+(?:[.,/-][0-9A-Za-zÀ-ỹĐđ]+)*")
 _VI_DIAC_RE = stdlib_re.compile(r"[à-ỹđÀ-ỸĐ]")
-_VI_ALPHA_WORD_RE = stdlib_re.compile(r"[A-Za-zÀ-ỹĐđ]+")
-_PARTICLES_RE = stdlib_re.compile(r"(?i)\b(?:nhé|nhỉ|nha|thôi|đấy|đâu|sao|chứ|hả|ạ|ơi|hen|nghen|vậy|thế)\b[!.?…]?")
-_FORMAL_CONN_RE = stdlib_re.compile(
-    r"(?i)\b(?:tuy nhiên|do đó|vì vậy|hơn nữa|ngoài ra|bên cạnh đó|mặt khác|"
-    r"đồng thời|tóm lại|nhìn chung|cụ thể là|theo đó|qua đó)\b"
-)
-_COLLOQ_CONN_RE = stdlib_re.compile(
-    r"(?i)\b(?:nhưng mà|thế là|vậy nên|cơ mà|thật ra|nói thật|nghĩ xem|thử hỏi|chứ còn gì)\b"
-)
-_HAN_VIET_ADMIN_RE = stdlib_re.compile(
-    r"(?i)\b(?:triển khai|thực hiện|tiến hành|tối ưu hóa|hiện đại hóa|đồng bộ hóa|đa dạng hóa|"
-    r"toàn diện|chuyên sâu|vượt trội|then chốt|bứt phá|kiến tạo|nâng tầm|hiện diện|tọa lạc|"
-    r"sở hữu|mang lại|đáp ứng|nhằm mục đích|trong bối cảnh|trên cơ sở|với tư cách)\b"
-)
-_TU_LAY_RE = stdlib_re.compile(
-    r"(?i)\b(?:lúng túng|rườm rà|mập mờ|lặp đi lặp lại|dài dòng|ngắn gọn|rõ ràng|tự nhiên|"
-    r"mượt mà|khô khan|cứng nhắc|sáo rỗng|lẻ tẻ|rải rác|chầm chậm|nhanh nhanh|vội vàng|thong thả)\b"
-)
-_PUNCT_CHAR_RE = stdlib_re.compile(r"[.,;:!?…—–\-()\"'“”]")
 
 _NUM_TOKEN_RE = stdlib_re.compile(r"\b\d+(?:[.,/]\d+)*%?\b")
 _PCT_TOKEN_RE = stdlib_re.compile(r"\b\d+(?:[.,]\d+)?%")
@@ -73,7 +53,7 @@ _PCT_PAIRED_RE = stdlib_re.compile(
 )
 _DHDNA_EVIDENCE_RE = stdlib_re.compile(
     r"(?i)\b(?:chưa\s+(?:có|đủ|nhận\s+được)\s+(?:bằng\s+chứng|cơ\s+sở|căn\s+cứ|hồ\s+sơ|dữ\s+liệu)|"
-    r"tự\s+báo\s+cáo|chưa\s+(?:được\s+)?kiểm\s+(?:tra|chứng)\s+độc\s+lập|"
+    r"tự\s+báo\s+cáo|chưa\s+(?:được\s+)?kiểm\s+(?:tra|chứng|soát)\s+độc\s+lập|"
     r"giả\s+định\s+tạm\s+thời|giới\s+hạn\s+của\s+kết\s+luận|không\s+suy\s+diễn\s+trạng\s+thái)\b"
 )
 _DHDNA_GATEKEEPING_RE = stdlib_re.compile(
@@ -245,29 +225,60 @@ def read_utf8(path: Path | str, ignore_cols: set[int] | None = None) -> str:
     return filter_markdown_table_columns(p.read_text(encoding="utf-8-sig"), ignore_cols or set())
 
 
-def compute_sliding_mattr(tokens: Sequence[str], window: int = 50, step: int = 10) -> float:
-    """Tính MATTR bằng cửa sổ trượt Counter trong thời gian tuyến tính O(N)."""
-    n_toks = len(tokens)
-    if n_toks == 0:
-        return 0.0
-    if n_toks < window:
-        return len(set(tokens)) / n_toks
+_PCT_COMPARE_ANCHOR_RE = stdlib_re.compile(
+    r"(?i)(?:so\s+với|từ\s+\d+(?:[.,]\d+)?%?\s+(?:xuống|lên|còn)|kế\s+hoạch|ngưỡng|trên\s+tổng|"
+    r"\b(?:mẫu|cỡ\s+mẫu|tập)\s+\d+|\b\d+(?:[.,]\d+)?\s*(?:nghìn|triệu|tỷ)\b)"
+)
 
-    counts: collections.Counter[str] = collections.Counter(tokens[:window])
-    inv_win = 1.0 / window
-    ratios: list[float] = [len(counts) * inv_win]
-    for start in range(step, n_toks - window + 1, step):
-        prev = start - step
-        for out_tok in tokens[prev:start]:
-            new_c = counts[out_tok] - 1
-            if new_c == 0:
-                del counts[out_tok]
-            else:
-                counts[out_tok] = new_c
-        for in_tok in tokens[prev + window : start + window]:
-            counts[in_tok] += 1
-        ratios.append(len(counts) * inv_win)
-    return statistics.mean(ratios)
+
+_STRUCT_LINE_RE = stdlib_re.compile(r"^\s*(?:[-*•|]|\d+[.)]\s)")
+_SYLLABLE_TOKEN_RE = stdlib_re.compile(r"[A-Za-zÀ-ỹĐđ]+(?:\d+(?:[.,]\d+)*)?|\d+(?:[.,:/-]\d+)*%?")
+_DATE_FACT_RE = stdlib_re.compile(
+    r"(?i)\b(?:ngày\s+\d{1,2}(?:[–/-]\d{1,2}(?:[/-]\d{2,4})?)?|"
+    r"\d{1,2}(?:[–-]\d{1,2})?/\d{1,2}(?:/\d{2,4})?|\d{1,2}/\d{4}|"
+    r"quý\s+[1-4](?:/\d{4})?|tháng\s+\d{1,2}(?:/\d{4})?|\d{1,2}h\d{2}|năm\s+\d{4})\b"
+)
+_NUM_UNIT_FACT_RE = stdlib_re.compile(
+    r"(?i)(?<![A-Za-z0-9])[+-]?\d+(?:[.,]\d+)*\s*"
+    r"(?:%|(?:tỷ\s*đồng|triệu\s*đồng|nghìn\s*đồng|đồng|tỷ|triệu|nghìn|ms|qps|sla|"
+    r"giờ|ngày|tuần|tháng|quý|năm|phút|giây|cửa\s+hàng|chi\s+nhánh|phiếu|hồ\s+sơ|"
+    r"đơn|người|lần|lượt|truy\s+vấn|điểm\s+phần\s+trăm|mục|hạng\s+mục|bước|công\s+ty)\b)"
+    r"|\b\d+(?:[.,]\d+)*\s*/\s*\d+(?:[.,]\d+)*\b"
+)
+_ACTOR_FACT_RE = stdlib_re.compile(
+    r"\b(?:Ban[ \t]+Giám[ \t]+đốc|Hội[ \t]+đồng[ \t]+quản[ \t]+trị|"
+    r"Chính[ \t]+phủ|Quốc[ \t]+hội|Ngân[ \t]+hàng[ \t]+Nhà[ \t]+nước|Ủy[ \t]+ban[ \t]+nhân[ \t]+dân|"
+    r"(?:Ban|Phòng|Nhóm|Hội[ \t]+đồng|Trưởng[ \t]+ca|Quản[ \t]+lý|Nhân[ \t]+viên|Chi[ \t]+nhánh|Cục|Sở|Bộ|"
+    r"Quận|Huyện)[ \t]+(?:(?!(?:KPI|API|PDF|IT|AI|VIP|ROI|SLA)\b)[A-ZÀ-ỸĐ][A-Za-zÀ-ỹĐđ0-9]*|\d+)"
+    r"(?:[ \t]+(?:(?!(?:KPI|API|PDF|IT|AI|VIP|ROI|SLA)\b)"
+    r"[A-ZÀ-ỸĐ][A-Za-zÀ-ỹĐđ0-9]*|chính|kế[ \t]+toán|tài[ \t]+chính)){0,3}|"
+    r"(?:Phòng|Ban)[ \t]+(?:kế[ \t]+toán|tài[ \t]+chính|nhân[ \t]+sự|kinh[ \t]+doanh|kỹ[ \t]+thuật|hành[ \t]+chính))\b"
+    r"|\b(?:TP\.HCM|Hà[ \t]+Nội|Đà[ \t]+Nẵng|Cần[ \t]+Thơ|Thủ[ \t]+Đức|Jira|Redis)\b"
+)
+
+
+def count_vi_syllables(text: str) -> int:
+    """Đếm số âm tiết tiếng Việt sau khi che mã nguồn/URL và trải bảng Markdown."""
+    masked = SemanticMasker.mask_preserve_offsets(unicodedata.normalize("NFC", text), mask_quotes=False)
+    cleaned = SemanticMasker.flatten_markdown_tables_preserve_lines(masked)
+    return len(_SYLLABLE_TOKEN_RE.findall(cleaned))
+
+
+def extract_anchored_facts(masked_all_text: str) -> tuple[int, float]:
+    """Đếm dữ kiện có neo (ngày tháng, số kèm đơn vị/%, đầu mối) và tỷ lệ dòng cấu trúc bảng/danh sách."""
+    spans: list[tuple[int, int]] = []
+    for regex in (_DATE_FACT_RE, _NUM_UNIT_FACT_RE, _ACTOR_FACT_RE):
+        spans.extend((m.start(), m.end()) for m in regex.finditer(masked_all_text))
+    spans.sort()
+    merged: list[tuple[int, int]] = []
+    for start, end in spans:
+        if merged and start < merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    non_empty = [ln for ln in masked_all_text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+    struct_count = sum(1 for ln in non_empty if _STRUCT_LINE_RE.match(ln) or len(ln.split()) <= 28)
+    return len(merged), struct_count / max(len(non_empty), 1)
 
 
 def max_table_sentence_words(masked_full: str) -> int:
@@ -282,39 +293,22 @@ def max_table_sentence_words(masked_full: str) -> int:
     return max_wc
 
 
-def _sentence_length_stats(lengths: Sequence[int], *, max_table_sent: int = 0) -> tuple[float, float, float, list[str]]:
+def _sentence_length_stats(lengths: Sequence[int], *, max_table_sent: int = 0) -> tuple[float, float, list[str]]:
     warnings: list[str] = []
     mean_len = statistics.mean(lengths) if lengths else 0.0
     cv = (statistics.pstdev(lengths) / mean_len) if len(lengths) >= 3 and mean_len else 0.0
     if len(lengths) >= 4 and cv < 0.30:
         warnings.append(f"Độ dài câu quá đều (CV={cv:.2f} < 0.30) — thiếu nhịp câu ngắn xen câu dài.")
     if mean_len > 28:
-        warnings.append(f"Câu trung bình khá dài ({mean_len:.1f} âm tiết) — nên tách bớt mệnh đề phụ.")
+        warnings.append(f"Câu trung bình khá dài ({mean_len:.1f} từ) — nên tách bớt mệnh đề phụ.")
     max_len = max(max(lengths, default=0), max_table_sent)
     if max_len > 35:
         warnings.append(f"Có câu dài tới {max_len} từ (> 35 từ) — cần tách thành các câu ngắn độc lập.")
-    skew = 0.0
-    if len(lengths) >= 5 and cv > 0:
-        std = statistics.pstdev(lengths)
-        skew = sum(((x - mean_len) / std) ** 3 for x in lengths) / len(lengths)
-    return mean_len, cv, skew, warnings
-
-
-def _punct_entropy_and_zlib(sample_prose: str, prose: str) -> tuple[float, float]:
-    puncts = _PUNCT_CHAR_RE.findall(sample_prose)
-    if puncts:
-        p_counts = collections.Counter(puncts)
-        total_p = len(puncts)
-        entropy = -sum((c / total_p) * math.log2(c / total_p) for c in p_counts.values())
-    else:
-        entropy = 0.0
-    encoded = prose.encode("utf-8") if prose else b" "
-    comp_ratio = len(zlib.compress(encoded)) / max(len(encoded), 1)
-    return entropy, comp_ratio
+    return mean_len, cv, warnings
 
 
 def compute_stylometry(masked_prose: str, *, max_table_sent: int = 0) -> StylometryReport:
-    """Tính 18 chỉ số nhịp học (`stylometry`) kèm cảnh báo câu quá dài hoặc nhịp đều."""
+    """Tính 7 chỉ số nhịp câu thiết yếu (`stylometry`) kèm cảnh báo câu quá dài hoặc nhịp đều."""
     sample_prose = masked_prose[:30000]
     prose = "\n".join(ln.strip() for ln in sample_prose.splitlines() if ln.strip() and not ln.lstrip().startswith("#"))
     lengths = [wc for s in _SENT_SPLIT_NL_RE.split(prose) if (wc := len(_SENT_WORD_TOKEN_RE.findall(s))) >= 2]
@@ -324,15 +318,12 @@ def compute_stylometry(masked_prose: str, *, max_table_sent: int = 0) -> Stylome
     ]
     para_w_lens = [len(p.split()) for p in paras if len(p.split()) >= 5]
 
-    mean_len, cv, skew, warnings = _sentence_length_stats(lengths, max_table_sent=max_table_sent)
+    mean_len, cv, warnings = _sentence_length_stats(lengths, max_table_sent=max_table_sent)
     para_cv = (
         statistics.pstdev(para_w_lens) / statistics.mean(para_w_lens)
         if len(para_w_lens) >= 3 and statistics.mean(para_w_lens)
         else 0.0
     )
-    tokens = [t for t in _VI_ALPHA_WORD_RE.findall(_safe_lower_preserve_len(prose)) if len(t) > 1]
-    punct_entropy, comp_ratio = _punct_entropy_and_zlib(sample_prose, prose)
-    han_viet_admin = len(_HAN_VIET_ADMIN_RE.findall(prose))
 
     return {
         "so_cau": len(lengths),
@@ -340,18 +331,7 @@ def compute_stylometry(masked_prose: str, *, max_table_sent: int = 0) -> Stylome
         "cau_trung_binh_doan": round(statistics.mean(para_sent_counts), 2) if para_sent_counts else 0.0,
         "dai_cau_tb": round(mean_len, 1),
         "bien_dong_do_dai_cau_cv": round(cv, 2),
-        "lech_do_dai_cau_skew": round(skew, 2),
         "bien_dong_do_dai_doan_cv": round(para_cv, 2),
-        "ty_le_tu_rieng_ttr_am_tiet": round((len(set(tokens)) / len(tokens)) if tokens else 0.0, 2),
-        "mattr_cua_so_50": round(compute_sliding_mattr(tokens), 2),
-        "so_dau_cham_than": sample_prose.count("!"),
-        "tro_tu_cuoi_cau": len(_PARTICLES_RE.findall(prose)),
-        "lien_tu_hinh_thuc": len(_FORMAL_CONN_RE.findall(prose)),
-        "tu_noi_khau_ngu": len(_COLLOQ_CONN_RE.findall(prose)),
-        "han_viet_hanh_chinh_tren_1000": round((han_viet_admin / max(len(tokens), 1)) * 1000.0, 1),
-        "tu_lay": len(_TU_LAY_RE.findall(prose)),
-        "entropy_dau_cau_bit": round(punct_entropy, 2),
-        "do_nen_zlib": round(comp_ratio, 2),
         "canh_bao": warnings,
     }
 
@@ -369,18 +349,21 @@ def _detect_denominator_drift(masked_all_text: str) -> dict[str, list[str]]:
     return {k: sorted(v) for k, v in denom_map.items() if len(v) >= 2}
 
 
-def _compute_dhdna_metrics(
+def compute_audit_evidence(
     masked_full: str, prose_only_text: str, masked_all_text: str, total_wc: int
 ) -> DhdnaVoiceMetrics:
-    num_per_1k = round((len(_NUM_TOKEN_RE.findall(masked_all_text)) * 1000.0) / total_wc, 1)
+    """Đo các dấu hiệu chứng cứ kiểm chứng và rào đón để nạp cho `C1` và `audit_evidence`."""
+    num_per_1k = round((len(_NUM_TOKEN_RE.findall(masked_all_text)) * 1000.0) / max(total_wc, 1), 1)
     raw_sents = [s.strip() for s in _SENT_SPLIT_NL_RE.split(prose_only_text) if len(s.strip().split()) >= 2]
     pct_sents = [s for s in raw_sents if _PCT_TOKEN_RE.search(s)]
     paired_pct = sum(1 for s in pct_sents if _PCT_PAIRED_RE.search(s))
+    anchored_pct = sum(1 for s in pct_sents if _PCT_PAIRED_RE.search(s) or _PCT_COMPARE_ANCHOR_RE.search(s))
     headings = [ln.lstrip("#").strip() for ln in masked_full.splitlines() if ln.lstrip().startswith("#")]
     return {
         "mat_do_so_tren_1000_tu": num_per_1k,
         "tong_so_ty_le_phan_tram": len(pct_sents),
         "ty_le_phan_tram_kem_tu_mau": round(paired_pct / len(pct_sents), 2) if pct_sents else 1.0,
+        "so_cau_phan_tram_khong_neo": len(pct_sents) - anchored_pct,
         "ranh_gioi_bang_chung_d12": len(_DHDNA_EVIDENCE_RE.findall(masked_all_text)),
         "cong_chan_dieu_kien_d6": len(_DHDNA_GATEKEEPING_RE.findall(masked_all_text)),
         "tach_hoat_dong_trung_gian_d1": len(_DHDNA_INTERMEDIATE_RE.findall(masked_all_text)),
@@ -396,80 +379,117 @@ def _compute_dhdna_metrics(
     }
 
 
-def _classify_voice_archetype(stylo: StylometryReport, dm: DhdnaVoiceMetrics) -> VoiceArchetype:
-    mean_sent = stylo["dai_cau_tb"]
-    sent_cv = stylo["bien_dong_do_dai_cau_cv"]
-    gatekeeper_hits = dm["ranh_gioi_bang_chung_d12"] + dm["cong_chan_dieu_kien_d6"] + dm["tach_hoat_dong_trung_gian_d1"]
-    if 12.0 <= mean_sent <= 26.0 and sent_cv >= 0.40 and gatekeeper_hits >= 5:
-        return {
-            "code": "DIRECT_EXECUTIVE_GATEKEEPER",
-            "description_vi": (
-                "Giọng Kiểm toán / Quản trị Trực diện: câu ngắn cô đọng, biên độ nhịp câu rộng, "
-                "mở đoạn bằng kết luận, nêu rõ ranh giới bằng chứng (D12) và cổng điều kiện (D6)."
-            ),
-            "warnings": [],
-        }
-    if dm["nhan_bang_chung"] + dm["cau_truc_phan_luong_nguoi_doc"] >= 2:
-        return {
-            "code": "MULTI_READER_ASSURANCE",
-            "description_vi": (
-                "Giọng Bảo đảm Đa người đọc: có nhãn bằng chứng hoặc cấu trúc phân luồng người đọc, "
-                "bảng truy vết và kết luận riêng cho từng cấp phê duyệt."
-            ),
-            "warnings": [],
-        }
-    if dm["tieu_de_hai_ve_doi_sanh"] >= 2 or dm["tam_giac_doi_chung_da_nguon"] >= 3:
-        return {
-            "code": "BALANCED_COMPARATIVE_SUPERVISORY",
-            "description_vi": (
-                "Giọng Giám sát Đối sánh Hai chiều: tiêu đề hai vế đối lập "
-                "(điểm đạt được vs điểm nghẽn), tam giác đối chứng đa nguồn và cặp Tử số/Mẫu số (%)."
-            ),
-            "warnings": [],
-        }
-    if dm["mat_do_so_tren_1000_tu"] >= 35.0 and mean_sent <= 20.0:
-        return {
-            "code": "TECHNICAL_RCA_ASSURANCE",
-            "description_vi": (
-                "Giọng Bảo đảm Kỹ thuật & Truy vết Nguyên nhân gốc: "
-                "câu ngắn giàu thông số kỹ thuật, khung giờ và phân rã cơ chế."
-            ),
-            "warnings": [],
-        }
-    warnings = (
-        ["BUREAUCRATIC_OR_MONOTONE_DRAFT"] if mean_sent > 28.0 or (sent_cv < 0.30 and stylo["so_cau"] >= 6) else []
-    )
-    return {
-        "code": "CLEAN_GENERAL_VIETNAMESE",
-        "description_vi": "Văn xuôi tiếng Việt mạch lạc, nhịp câu cân đối.",
-        "warnings": warnings,
-    }
+THIN_PARA_MIN_SYLLABLES = 50
+THIN_PARA_MIN_DENSITY = 1.0
+_TILDE_FENCE_RE = stdlib_re.compile(r"~~~[\s\S]*?~~~")
+_HTML_TAG_RE = stdlib_re.compile(r"<[A-Za-z/!][^>\n]*>")
+_LIST_ITEM_RE = stdlib_re.compile(r"^\s*(?:[-*•+]|\d+[.)])\s+")
+_HRULE_RE = stdlib_re.compile(r"^\s*(?:[-*_]\s*){3,}$")
+_PARA_NUM_ANCHOR_RE = stdlib_re.compile(r"(?<![A-Za-zÀ-ỹĐđ0-9\[(-])[+-]?\d+(?:[.,:/–]\d+)*(?![A-Za-zÀ-ỹĐđ0-9\]).%])")
+_PARA_STD_CODE_RE = stdlib_re.compile(
+    r"\b(?:ISO\s*\d[\d:-]*|Nghị\s+định\s+\d+(?:/\d+)?(?:/NĐ-CP)?|Thông\s+tư\s+\d+(?:/\d+)?(?:/TT-[A-ZĐ]+)?|"
+    r"Điều\s+\d+|Khoản\s+\d+|NĐ-CP|TT-[A-ZĐ]+|QĐ-[A-ZĐ]+|P(?:50|90|95|99)|v\d+(?:\.\d+)+)\b"
+)
+_PARA_ANCHOR_RES = (
+    _DATE_FACT_RE,
+    _NUM_UNIT_FACT_RE,
+    _ACTOR_FACT_RE,
+    _PARA_NUM_ANCHOR_RE,
+    _PARA_STD_CODE_RE,
+    _DHDNA_EVIDENCE_RE,
+    _DHDNA_GATEKEEPING_RE,
+    _DHDNA_INTERMEDIATE_RE,
+    _DHDNA_TEMPORAL_DELAY_RE,
+    _DHDNA_TRIANGULATION_RE,
+    _EVIDENCE_LABEL_RE,
+)
 
 
-def profile_text(
-    text: str,
-    label: str = "-",
-    docx_meta: DocxMetadata | dict[str, Any] | None = None,
-    ignore_cols: set[int] | None = None,
-) -> ProfileReport:
-    """Đo tất định 18 chỉ số nhịp câu (`stylometry`) và 14 chỉ số lập luận và bằng chứng `DHDNA`."""
-    masked_full = SemanticMasker.mask_preserve_offsets(text, mask_quotes=True)
-    prose_only_text = "\n".join(
-        ln for ln in masked_full.splitlines() if not (ln.strip().startswith("|") and ln.strip().endswith("|"))
-    )
-    masked_all_text = SemanticMasker.flatten_markdown_tables_preserve_lines(masked_full)
-    stylo = compute_stylometry(prose_only_text, max_table_sent=max_table_sentence_words(masked_full))
-    total_wc = max(len(masked_all_text.split()), 1)
-    dhdna_metrics = _compute_dhdna_metrics(masked_full, prose_only_text, masked_all_text, total_wc)
-    return {
-        "version": VERSION,
-        "file": label,
-        "sha256_16": hashlib.sha256(text.encode("utf-8")).hexdigest()[:16],
-        "word_count_total": total_wc,
-        "word_count_prose": len(prose_only_text.split()),
-        "ignored_table_cols": sorted(ignore_cols) if ignore_cols else [],
-        "docx_metadata": docx_meta or {},
-        "stylometry": stylo,
-        "dhdna_voice_metrics": dhdna_metrics,
-        "voice_archetype": _classify_voice_archetype(stylo, dhdna_metrics),
-    }
+def _blank_span(raw: str) -> str:
+    return "".join("\n" if ch == "\n" else " " for ch in raw)
+
+
+def _mask_for_thin_scan(norm_text: str) -> str:
+    masked = SemanticMasker.mask_frontmatter_and_english(norm_text)
+    for rx, marker in (
+        (SemanticMasker.CODE_BLOCK_RE, "```"),
+        (_TILDE_FENCE_RE, "~~~"),
+        (SemanticMasker.HTML_COMMENT_RE, "<!--"),
+        (_HTML_TAG_RE, "<"),
+    ):
+        if marker in masked:
+            masked = rx.sub(lambda m: _blank_span(m.group(0)), masked)
+    return SemanticMasker.mask_urls_and_links(masked)
+
+
+def _iter_prose_paragraphs(masked_text: str, raw_text: str) -> list[tuple[int, int, str, str]]:
+    m_lines, r_lines = masked_text.split("\n"), raw_text.split("\n")
+    blocks: list[tuple[int, int, str, str]] = []
+    start_idx: int | None = None
+    in_list = False
+    for idx, (m_ln, r_ln) in enumerate(zip(m_lines, r_lines, strict=True)):
+        is_list_item = bool(_LIST_ITEM_RE.match(r_ln))
+        stripped = r_ln.lstrip()
+        is_bound = (
+            is_list_item
+            or not stripped
+            or not m_ln.strip()
+            or stripped.startswith(("#", "|", ">", "```", "~~~"))
+            or bool(_HRULE_RE.match(stripped))
+        )
+        if is_bound:
+            if start_idx is not None:
+                blocks.append((start_idx + 1, idx, "\n".join(m_lines[start_idx:idx]), " ".join(r_lines[start_idx:idx])))
+                start_idx = None
+            in_list = is_list_item
+        elif not in_list and start_idx is None:
+            start_idx = idx
+    if start_idx is not None:
+        end_ln = len(r_lines)
+        blocks.append(
+            (start_idx + 1, end_ln, "\n".join(m_lines[start_idx:end_ln]), " ".join(r_lines[start_idx:end_ln]))
+        )
+    return blocks
+
+
+def _count_paragraph_anchors(para_masked: str) -> int:
+    spans: list[tuple[int, int]] = []
+    for rx in _PARA_ANCHOR_RES:
+        spans.extend((m.start(), m.end()) for m in rx.finditer(para_masked))
+    spans.sort()
+    merged: list[tuple[int, int]] = []
+    for start, end in spans:
+        if merged and start < merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return len(merged)
+
+
+def detect_thin_paragraphs(norm_text: str) -> list[ThinParagraphItem]:
+    """Phát hiện đoạn văn xuôi dài `>=50` âm tiết nhưng `0` dữ kiện hoặc mật độ `<1,0/100`."""
+    clean_text = "\n".join(norm_text.splitlines())
+    masked = _mask_for_thin_scan(clean_text)
+    items: list[ThinParagraphItem] = []
+    for pidx, (line, end_line, m_blk, r_blk) in enumerate(_iter_prose_paragraphs(masked, clean_text), 1):
+        syls = len(_SYLLABLE_TOKEN_RE.findall(m_blk))
+        if syls < THIN_PARA_MIN_SYLLABLES:
+            continue
+        facts = _count_paragraph_anchors(m_blk)
+        density = (facts * 100.0) / syls
+        if facts == 0 or density < THIN_PARA_MIN_DENSITY:
+            clean_raw = " ".join(r_blk.split())
+            excerpt = f"{clean_raw[:77]}..." if len(clean_raw) > 80 else clean_raw
+            items.append(
+                {
+                    "para_id": f"P{pidx}",
+                    "line": line,
+                    "end_line": end_line,
+                    "syllables": syls,
+                    "facts_count": facts,
+                    "facts_per_100": round(density, 2),
+                    "reason": "0 dữ kiện neo" if facts == 0 else "mật độ < 1,0 dữ kiện/100 âm tiết",
+                    "excerpt": excerpt,
+                }
+            )
+    return items

@@ -45,3 +45,7 @@ python -B scripts/vi_scanner.py selftest
 python -B -m pytest -v
 python -B scripts/vi_scanner.py scan SKILL.md AGENTS.md README.md CONTRIBUTING.md CHANGELOG.md .github/PULL_REQUEST_TEMPLATE.md references/rule-catalog.md references/voice-and-argument-patterns.md references/loanwords-and-exceptions.md references/pattern-bank.md references/sentence-craft-and-syntax.md --fail-on any --json
 ```
+
+## 5. Thỏa thuận quyền đóng góp (CLA)
+
+Khi gửi Pull Request vào kho mã này, bạn xác nhận phần đóng góp là tác phẩm gốc hợp pháp do chính bạn tạo ra. Nếu làm việc cho doanh nghiệp hoặc tổ chức, bạn cam đoan đã có đủ ủy quyền hợp pháp từ đơn vị chủ quản. Phần đóng góp được cung cấp nguyên trạng và không xâm phạm quyền sở hữu trí tuệ của bên thứ ba. Bạn giữ nguyên bản quyền gốc đối với phần đóng góp đó. Đồng thời, bạn cấp cho `Duc Le` (`ducle2502`) và người kế thừa quyền hợp pháp giấy phép sử dụng không độc quyền, vĩnh viễn, không thể hủy ngang và miễn phí bản quyền trên toàn cầu. Giấy phép này bao gồm cả quyền sáng chế đối với phần bắt buộc phát sinh từ đóng góp đó hoặc khi ghép vào dự án. Chủ sở hữu kho mã được sử dụng, sửa đổi, phân phối và cấp lại quyền dưới `PolyForm-Noncommercial-1.0.0`, phiên bản mới hơn, giấy phép nguồn mở hoặc thỏa thuận thương mại riêng. Trong phạm vi pháp luật cho phép, bạn cam kết không khiếu nại quyền nhân thân cản trở việc sửa đổi hay phát hành. Liên hệ cấp phép thương mại qua mục Issues tại `https://github.com/ducle2502/vietnamese-writing`.

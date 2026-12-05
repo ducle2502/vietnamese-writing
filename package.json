@@ -1,6 +1,6 @@
 {
   "name": "vietnamese-writing",
-  "version": "2.8.0",
+  "version": "3.0.0",
   "description": "Kỹ năng viết, biên tập và kiểm tra tiếng Việt tự nhiên kèm công cụ dòng lệnh vi_scanner.py cho AI Agent",
   "keywords": [
     "agent-skill",
@@ -9,7 +9,8 @@
     "writing",
     "linter"
   ],
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "author": "Duc Le (ducle2502)",
   "repository": "https://github.com/ducle2502/vietnamese-writing",
   "pi": {
     "skills": [

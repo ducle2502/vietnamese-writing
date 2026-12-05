@@ -10,10 +10,11 @@ import hashlib
 import io
 import json
 import re
-import statistics
 import sys
 import tempfile
 import time
+import tomllib
+import unicodedata
 import unittest
 import zipfile
 from pathlib import Path
@@ -30,12 +31,14 @@ from vi_scanner import (  # noqa: E402
     DEFAULT_GRAMMAR_CSV,
     DEFAULT_VOCAB_CSV,
     UNIVERSAL_NATURALIZED_LOANWORDS,
+    VERSION,
     WORKPLACE_TECH_LOANWORDS,
     SemanticMasker,
     ViScanner,
     _build_newline_offsets,
     _extract_regex_anchors,
     check_loanwords_maintenance,
+    count_vi_syllables,
     extract_docx_text_and_meta,
     main,
     verify_text,
@@ -209,9 +212,10 @@ class TestScannerSafetyAndRepoQuality(unittest.TestCase):
                 len(multi_line) if nl_pos == -1 else nl_pos,
             )
 
-        words = [f"tu_{i % 7}" for i in range(65)]
-        expected_mattr = statistics.mean(len(set(words[i : i + 12])) / 12.0 for i in range(len(words) - 11))
-        self.assertAlmostEqual(ViScanner._compute_sliding_mattr(words, window=12), expected_mattr, places=12)
+        self.assertEqual(count_vi_syllables("Báo cáo tái-cơ-cấu ngày 01/11/2026 đạt 92,5%."), 9)
+        nfc_txt = unicodedata.normalize("NFC", "Báo cáo hòa đồng ngày 01/11/2026.")
+        self.assertEqual(count_vi_syllables(unicodedata.normalize("NFD", nfc_txt)), count_vi_syllables(nfc_txt))
+        self.assertTrue(verify_text(unicodedata.normalize("NFD", nfc_txt), nfc_txt)["passed"])
 
         unanchored = ViScanner()
         unanchored._rule_anchors.clear()
@@ -366,13 +370,15 @@ class TestCsvCrudAndRowInvariants(unittest.TestCase):
                 ViScanner(vocab_path=bad_vocab, grammar_path=grammar_csv)
 
     def test_vocab_and_grammar_csv_row_count_and_hint_coherence(self) -> None:
-        """Giữ nguyên vẹn 2.230 dòng `vocab.csv`, 55 quy tắc `grammar.csv` và chất lượng `replacement_hint`."""
+        """Giữ nguyên vẹn 2.252 dòng `vocab.csv`, 55 quy tắc `grammar.csv`, chuẩn NFC và chất lượng gợi ý."""
         vocab_raw = DEFAULT_VOCAB_CSV.read_text(encoding="utf-8-sig")
-        self.assertEqual(len(vocab_raw.splitlines()), 2231)
+        self.assertEqual(len(vocab_raw.splitlines()), 2253)
         vocab_rows = list(csv.DictReader(io.StringIO(vocab_raw)))
-        self.assertEqual(len(vocab_rows), 2230)
+        self.assertEqual(len(vocab_rows), 2252)
+        self.assertEqual(vocab_raw, unicodedata.normalize("NFC", vocab_raw))
 
         grammar_raw = DEFAULT_GRAMMAR_CSV.read_text(encoding="utf-8-sig")
+        self.assertEqual(grammar_raw, unicodedata.normalize("NFC", grammar_raw))
         grammar_rows = list(csv.DictReader(io.StringIO(grammar_raw)))
         self.assertEqual(len(grammar_rows), 55)
         self.assertTrue(all(r["status"] == "active" for r in grammar_rows))
@@ -382,9 +388,11 @@ class TestCsvCrudAndRowInvariants(unittest.TestCase):
 
         seen_terms: set[str] = set()
         bad_meta_re = re.compile(r":\s|[()+]|[\u4e00-\u9fff]|[\u0400-\u04ff]")
+        legacy_note_re = re.compile(r"tài liệu nguồn|[KG]\d+|nhóm \d+|ngành ngân hàng", re.IGNORECASE)
         trailing_fn_re = re.compile(r"[A-Za-zÀ-ỹĐđ.!?]\s*\d{1,3}$")
         for row in vocab_rows:
             self.assertEqual(row["status"], "active")
+            self.assertIsNone(legacy_note_re.search(row["note"]), f"Còn nhãn nội bộ cũ: {row['note']}")
             t_key = " ".join(row["term"].split()).casefold()
             self.assertNotIn(t_key, seen_terms, f"Trùng term_key: {t_key}")
             seen_terms.add(t_key)
@@ -394,6 +402,38 @@ class TestCsvCrudAndRowInvariants(unittest.TestCase):
                 self.assertTrue(hint, f"Thiếu replacement_hint cho: {row['term']}")
                 self.assertNotEqual(t_key, hint.casefold(), f"Hint trùng term: {row['term']}")
                 self.assertIsNone(trailing_fn_re.search(hint), f"Dính số chân trang PDF: {hint}")
+
+
+class TestReleaseParity(unittest.TestCase):
+    def test_release_version_and_license_parity(self) -> None:
+        """Đồng bộ phiên bản `3.0.0` và giấy phép `PolyForm-Noncommercial-1.0.0` trên mọi manifest và SVG."""
+        lic_id, expected_ver, author_id = "PolyForm-Noncommercial-1.0.0", "3.0.0", "Duc Le (ducle2502)"
+        self.assertEqual(VERSION, expected_ver)
+        pyproj = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        self.assertEqual(
+            (pyproj["version"], pyproj["license"], pyproj["license-files"], pyproj["authors"]),
+            (expected_ver, lic_id, ["LICENSE"], [{"name": author_id}]),
+        )
+        self.assertTrue(
+            (ROOT / "LICENSE").read_text(encoding="utf-8").startswith("# PolyForm Noncommercial License 1.0.0")
+        )
+
+        fm_match = re.match(r"\A---\n([\s\S]+?)\n---\n", (ROOT / "SKILL.md").read_text(encoding="utf-8"))
+        assert fm_match is not None
+        fm = fm_match.group(1)
+        self.assertIn(f"license: {lic_id}", fm)
+        self.assertIn(f'version: "{expected_ver}"', fm)
+
+        for rel in ("package.json", ".cursor-plugin/plugin.json", ".claude-plugin/plugin.json"):
+            data = json.loads((ROOT / rel).read_text(encoding="utf-8"))
+            self.assertEqual((data["version"], data["license"]), (expected_ver, lic_id), rel)
+        mkt_root = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
+        self.assertEqual(mkt_root["owner"]["name"], author_id)
+        self.assertEqual((mkt_root["plugins"][0]["version"], mkt_root["plugins"][0]["license"]), (expected_ver, lic_id))
+        for svg_rel in ("assets/banner-dark.svg", "assets/banner-light.svg"):
+            svg_txt = (ROOT / svg_rel).read_text(encoding="utf-8")
+            self.assertIn(f"v{expected_ver}", svg_txt)
+            self.assertIn(lic_id, svg_txt)
 
 
 if __name__ == "__main__":

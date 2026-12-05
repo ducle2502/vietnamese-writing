@@ -2,6 +2,34 @@
 
 Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) và quy tắc đánh số phiên bản [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-05
+
+### Thay đổi không tương thích ngược (Breaking Changes)
+
+- Bỏ lệnh `profile` cùng các chỉ số cũ (`MATTR-50`, `do_nen_zlib`, `TTR`, `weighted_density_score`, `info_count`, `skew` và `VoiceArchetype`). Hãy chuyển sang `score --audience <general|executive|technical|operational|public> --auto-only`.
+- Lệnh `score` (`schema_version = "3.0.0"`) chấm mặc định theo âm tiết cho `5` đối tượng đọc (`executive` tự ánh xạ `audit_report`, `technical` sang `academic`, các nhóm còn lại sang `general`). Văn bản `legal` cần tiếp tục dùng `scan --profile legal` để giữ ngưỡng `45` từ/câu.
+- Khi thiếu `--step2-review`, `score` trả mã thoát `3` (`PENDING_GATES_AND_STEP2`), còn `0` khi đạt hoặc dùng `--auto-only`, `1` khi rớt cổng và `2` khi `--step2-review` sai định dạng. Bỏ `normalized_auto_100` để chỉ xuất `earned/max_possible` (`final_score` giữ `null` dưới `--auto-only`).
+- Đổi giấy phép sang [PolyForm Noncommercial License 1.0.0](LICENSE) (`PolyForm-Noncommercial-1.0.0`) áp dụng từ `v3.0.0` trở đi. Dùng thương mại hoặc nội bộ doanh nghiệp cần thỏa thuận riêng với tác giả, hoặc tiếp tục ghim bản `<= v2.8.0` (commit `036d715`) dưới giấy phép `MIT`.
+
+### Thêm mới (Added)
+
+- Bổ sung hệ thống chấm báo cáo `100` điểm (`C1–C9`, `3` Cổng bắt buộc) và khối `audit_evidence` (`%` thiếu mẫu số, lệch mẫu số, rào đón, `d1/d6/d11/d12`) tại [scripts/_vi_report_score.py](scripts/_vi_report_score.py).
+- Bổ sung phát hiện đoạn loãng tin `thin_paragraphs` (`>= 50` âm tiết với `0` dữ kiện hoặc mật độ `< 1,0/100` âm tiết) kèm quy tắc Cắt gọn (`cut`) và Đào sâu (`deepen`) trong [SKILL.md](SKILL.md) và [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md).
+- Bổ sung kiểm định bằng chứng đọc tài liệu và đọc lạnh cho `--step2-review` tại [scripts/_vi_score_step2.py](scripts/_vi_score_step2.py).
+- Bổ sung `22` cụm `"công văn hóa"` vào [data/vocab.csv](data/vocab.csv) (`2.252` mục). Đồng thời cập nhật bộ tiêu chí `100` điểm, bản chấm nhanh `50×2`, `5` thói quen cần bỏ và `4` cặp `M1–M4` trong [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md).
+- Bổ sung Thỏa thuận quyền đóng góp (CLA) tại [CONTRIBUTING.md](CONTRIBUTING.md) và ô xác nhận CLA trong [mẫu Pull Request](.github/PULL_REQUEST_TEMPLATE.md).
+
+### Thay đổi (Changed)
+
+- Nâng cấp phiên bản đồng bộ lên `3.0.0` trên `pyproject.toml`, `package.json`, các tệp cấu hình mở rộng, [SKILL.md](SKILL.md), biểu ngữ SVG và mã nguồn [scripts/_vi_types.py](scripts/_vi_types.py).
+- Chuẩn hóa đầu vào Unicode `NFC` trong [scripts/_vi_masker.py](scripts/_vi_masker.py) (vẫn băm `sha256` trên bản gốc trong `verify`) và giữ `100%` đồng bộ bộ lọc ngữ nghĩa tại [scripts/_vi_phrase_matcher.py](scripts/_vi_phrase_matcher.py).
+- Viết lại toàn bộ ví dụ minh họa tại [references/sentence-craft-and-syntax.md](references/sentence-craft-and-syntax.md) theo ngữ cảnh công việc, bổ sung quy tắc bổ ngữ sau `"cho phép"`, ranh giới phong cách hành chính và đối chiếu Nghị định `30/2020/NĐ-CP`.
+- Đồng bộ kiểm tra tự quét lên đủ `11` tệp `.md` trong [.github/workflows/ci.yml](.github/workflows/ci.yml) và miễn cụm tự nhiên `"đi thẳng vào..."` khỏi `VIS-LEX-001` tại [data/grammar.csv](data/grammar.csv).
+
+### Gỡ bỏ (Removed)
+
+- Xóa lệnh `profile`, toàn bộ mã chỉ số hình thức cũ (`MATTR-50`, `do_nen_zlib`, `TTR`, `VoiceArchetype`) và `1.412` nhãn phân loại nội bộ cũ trong [data/vocab.csv](data/vocab.csv).
+
 ## [2.8.0] - 2026-11-27
 
 ### Thêm mới (Added)

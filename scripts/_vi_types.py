@@ -21,8 +21,12 @@ except ImportError:
     _re2_engine = None
     USING_RE2 = False
 
-VERSION = "2.8.0"
-SCHEMA_VERSION = "2.8.0"
+VERSION = "3.0.0"
+SCHEMA_VERSION = "3.0.0"
+EXIT_OK = 0
+EXIT_GATE_FAIL = 1
+EXIT_USAGE_ERROR = 2
+EXIT_PENDING_STEP2 = 3
 STAKEHOLDER_REVIEW_MIN_WORDS = 300
 STAKEHOLDER_REVIEW_PROFILES: frozenset[str] = frozenset({"audit_report", "legal"})
 STAKEHOLDER_REVIEW_NOTE = (
@@ -81,18 +85,7 @@ class StylometryReport(TypedDict):
     cau_trung_binh_doan: float
     dai_cau_tb: float
     bien_dong_do_dai_cau_cv: float
-    lech_do_dai_cau_skew: float
     bien_dong_do_dai_doan_cv: float
-    ty_le_tu_rieng_ttr_am_tiet: float
-    mattr_cua_so_50: float
-    so_dau_cham_than: int
-    tro_tu_cuoi_cau: int
-    lien_tu_hinh_thuc: int
-    tu_noi_khau_ngu: int
-    han_viet_hanh_chinh_tren_1000: float
-    tu_lay: int
-    entropy_dau_cau_bit: float
-    do_nen_zlib: float
     canh_bao: list[str]
 
 
@@ -125,6 +118,7 @@ class DhdnaVoiceMetrics(TypedDict):
     mat_do_so_tren_1000_tu: float
     tong_so_ty_le_phan_tram: int
     ty_le_phan_tram_kem_tu_mau: float
+    so_cau_phan_tram_khong_neo: int
     ranh_gioi_bang_chung_d12: int
     cong_chan_dieu_kien_d6: int
     tach_hoat_dong_trung_gian_d1: int
@@ -139,23 +133,128 @@ class DhdnaVoiceMetrics(TypedDict):
     cau_truc_phan_luong_nguoi_doc: int
 
 
-class VoiceArchetype(TypedDict):
-    code: str
-    description_vi: str
-    warnings: list[str]
+class Audience(StrEnum):
+    GENERAL = "general"
+    EXECUTIVE = "executive"
+    TECHNICAL = "technical"
+    OPERATIONAL = "operational"
+    PUBLIC = "public"
 
 
-class ProfileReport(TypedDict):
-    version: str
+ALL_AUDIENCES: tuple[Audience, ...] = tuple(Audience)
+
+
+class ScanGateSummary(TypedDict):
+    passed: bool
+    blocking_error_count: int
+    advisory_length_count: int
+    warning_count: int
+    error_rule_ids: list[str]
+
+
+class CriterionScoreItem(TypedDict):
+    id: str
+    pillar: str
+    name_vi: str
+    weight: float
+    mode: str
+    ratio: float | None
+    score: float | None
+    measured: str
+    target: str
+    notes: list[str]
+
+
+class ThinParagraphItem(TypedDict):
+    para_id: str
+    line: int
+    end_line: int
+    syllables: int
+    facts_count: int
+    facts_per_100: float
+    reason: str
+    excerpt: str
+
+
+class CitedReferenceItem(TypedDict):
+    path: str
+    section: str
+    check_applied: str
+
+
+class ThinParagraphDisposition(TypedDict):
+    para_id: str
+    action: str
+    rationale: str
+
+
+class Step2ReviewData(TypedDict):
+    target_sha256_16: str
+    cold_read_roles: list[str]
+    gates: dict[str, bool]
+    gate_rationales: dict[str, str]
+    criteria: dict[str, float]
+    criteria_rationales: dict[str, str]
+    cited_references: list[CitedReferenceItem]
+    thin_paragraph_dispositions: list[ThinParagraphDisposition]
+
+
+class ScoreRouting(TypedDict):
+    status: str
+    target_sha256_16: str
+    required_references: list[str]
+    triggered_warnings: list[str]
+    thin_paragraph_ids: list[str]
+    required_step2_keys: list[str]
+
+
+class AutoScoreSummary(TypedDict):
+    earned: float
+    max_possible: float
+    thin_paragraph_count: int
+    syllable_count: int
+    word_count: int
+    prose_word_count: int
+    facts_count: int
+    facts_per_100_syllables: float
+    avg_sentence_syllables: float
+    long_unbacked_sentence_pct: float
+    max_paragraph_syllables: int
+    c6_hits_per_100_syllables: float
+    c7_hits_per_100_syllables: float
+
+
+class ManualPendingSummary(TypedDict):
+    mandatory_gates_required: list[str]
+    manual_criteria_ids: list[str]
+    manual_max: float
+    gates_passed: dict[str, bool] | None
+    manual_points: float | None
+    cold_read_roles: list[str]
+    cited_references_count: int
+    thin_dispositions_count: int
+
+
+class ScoreReport(TypedDict):
+    schema_version: str
+    scanner_version: str
     file: str
     sha256_16: str
-    word_count_total: int
-    word_count_prose: int
+    audience: str
+    scan_profile: str
     ignored_table_cols: list[int]
     docx_metadata: DocxMetadata | dict[str, Any]
     stylometry: StylometryReport
-    dhdna_voice_metrics: DhdnaVoiceMetrics
-    voice_archetype: VoiceArchetype
+    audit_evidence: DhdnaVoiceMetrics
+    scan_gate: ScanGateSummary
+    auto_score: AutoScoreSummary
+    thin_paragraphs: list[ThinParagraphItem]
+    criteria: list[CriterionScoreItem]
+    manual_pending: ManualPendingSummary
+    routing: ScoreRouting
+    final_score: float | None
+    band: str
+    next_step: str
 
 
 class RuleSummaryItem(TypedDict):
@@ -300,9 +399,7 @@ class ScanReport:
     findings_count: int
     error_count: int
     warning_count: int
-    info_count: int
     findings_per_1000_words: float
-    weighted_density_score: float
     category_breakdown: dict[str, int]
     elapsed_ms: float
     maintenance_due: bool

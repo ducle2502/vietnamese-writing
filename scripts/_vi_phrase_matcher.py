@@ -177,7 +177,7 @@ def _needs_convert_context(term_key: str, word_count: int, note: str, *, is_bulk
         return False
     if term_key in _POLYSEMOUS_CONVERT_TERMS:
         return True
-    if ("đồng hình dị nghĩa" in note or "nhóm 08" in note) and term_key not in _DIRECT_HOMOGRAPH_TERMS:
+    if "đồng hình dị nghĩa" in note and term_key not in _DIRECT_HOMOGRAPH_TERMS:
         return True
     if "Từ lậm convert" in note and term_key not in _CONVERT_UNAMBIGUOUS:
         return True
@@ -203,12 +203,12 @@ def build_vocab_entry(
             term_key=term_key,
             hint=hint,
             is_reverse_calque=True,
-            is_code_mixing="nhóm 14" in note,
+            is_code_mixing=("từ lóng" in note.casefold() or "chêm" in note.casefold()),
             requires_convert_ctx=needs_conv,
             is_numeric_slang=term_key.isdigit(),
         )
     sent_init = is_bulk_ai and rule_id == "VIS-FMT-002"
-    buzz_group = rule_id == "VIS-CLICHE-001" and any(g in note for g in ("nhóm 04", "nhóm 11", "nhóm 12"))
+    buzz_group = rule_id == "VIS-CLICHE-001" and "khẩu hiệu" in note.casefold()
     max_cl_words = 5 if buzz_group else 3
     has_conj = "," in term_key or " và " in term_key
     can_cluster = is_bulk_ai and rule_id in _CLUSTER_ELIGIBLE_RULES and "bắt ngay" not in note

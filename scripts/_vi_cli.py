@@ -10,16 +10,21 @@ import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from _vi_docx_dhdna import extract_docx_text_and_meta, profile_text, read_utf8
+from _vi_docx_dhdna import extract_docx_text_and_meta, read_utf8
 from _vi_masker import parse_ignore_cols, verify_text
+from _vi_report_score import score_text
 from _vi_rules_data import check_loanwords_maintenance
 from _vi_scanner_core import ViScanner
+from _vi_score_step2 import load_step2_review, print_score_report
 from _vi_types import (
+    ALL_AUDIENCES,
     ALL_PROFILES,
+    EXIT_GATE_FAIL,
+    EXIT_OK,
+    EXIT_PENDING_STEP2,
     VERSION,
     DocxMetadata,
     Profile,
-    ProfileReport,
     RuleSummaryItem,
     ScanReport,
 )
@@ -28,67 +33,26 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
 
-def print_profile_report(prof_data: ProfileReport) -> None:
-    st = prof_data["stylometry"]
-    dm = prof_data["dhdna_voice_metrics"]
-    va = prof_data["voice_archetype"]
-    print(f"HỒ SƠ GIỌNG VĂN (DHDNA & STYLOMETRY): {prof_data['file']} (SHA256[:16]={prof_data['sha256_16']})")
-    print(
-        f"  Tổng số từ: {prof_data['word_count_total']} "
-        f"(Văn xuôi: {prof_data['word_count_prose']} từ, {st.get('so_doan', 0)} đoạn, "
-        f"TB {st.get('cau_trung_binh_doan', 0)} câu/đoạn)"
-    )
-    print(
-        f"  Nhịp câu: {st.get('so_cau', 0)} câu | TB {st.get('dai_cau_tb', 0)} từ/câu "
-        f"(CV={st.get('bien_dong_do_dai_cau_cv', 0)}) | MATTR-50={st.get('mattr_cua_so_50', 0)}"
-    )
-    print(
-        f"  Mật độ số liệu: {dm['mat_do_so_tren_1000_tu']}/1.000 từ | "
-        f"Tỷ lệ % kèm Tử/Mẫu số: {int(dm['ty_le_phan_tram_kem_tu_mau'] * 100)}%"
-    )
-    print(
-        f"  Chỉ dấu DHDNA: Ranh giới bằng chứng (D12)={dm['ranh_gioi_bang_chung_d12']} | "
-        f"Cổng chặn (D6)={dm['cong_chan_dieu_kien_d6']} | "
-        f"Tách hoạt động trung gian (D1)={dm['tach_hoat_dong_trung_gian_d1']} | "
-        f"Neo trễ hạn (D11)={dm['neo_thoi_gian_tre_han_d11']}"
-    )
-    print(
-        f"  Cấu trúc: Nhãn đoạn dấu chấm={dm['nhan_doan_ket_thuc_dau_cham']} | "
-        f"Tiêu đề 2 vế={dm['tieu_de_hai_ve_doi_sanh']} | "
-        f"Đối chứng đa nguồn={dm['tam_giac_doi_chung_da_nguon']} | "
-        f"Tình thái 'có thể'={dm['tu_tinh_thai_don_co_the']} (chồng rào đón={dm['chong_tu_rao_don']})"
-    )
-    if dm["ung_vien_lech_mau_so"]:
-        print(f"  [CẢNH BÁO MẪU SỐ] Các cụm có nhiều mẫu số khác nhau: {dm['ung_vien_lech_mau_so']}")
-    for w in st.get("canh_bao", []):
-        print(f"  [CẢNH BÁO NHỊP CÂU] {w}")
-    mismatch = (prof_data.get("docx_metadata") or {}).get("template_title_mismatch")
-    if mismatch:
-        print(f"  [CẢNH BÁO TỆP MẪU] {mismatch}")
-    print(f"  Nhận diện giọng văn: [{va['code']}] {va['description_vi']}")
-
-
 def print_scan_report(report: ScanReport, label: str) -> None:
     print(f"Tệp: {label} | Chế độ lọc: {report.profile}")
     print(
         f"Từ: {report.word_count} | Đoạn: {report.paragraph_count} | "
         f"Tổng tín hiệu: {report.findings_count} "
-        f"(Lỗi: {report.error_count}, Cảnh báo: {report.warning_count}, Gợi ý: {report.info_count}) | "
+        f"(Lỗi: {report.error_count}, Cảnh báo: {report.warning_count}) | "
         f"Mật độ: {report.findings_per_1000_words}/1.000 từ | Thời gian: {report.elapsed_ms} ms"
     )
     if report.stylometry:
         st = report.stylometry
         print(
             f"Nhịp câu: {st.get('so_cau', 0)} câu | TB {st.get('dai_cau_tb', 0)} từ/câu "
-            f"(CV={st.get('bien_dong_do_dai_cau_cv', 0)}) | MATTR={st.get('mattr_cua_so_50', 0)} | "
-            f"Hán-Việt hành chính={st.get('han_viet_hanh_chinh_tren_1000', 0)}/1.000 từ"
+            f"(CV={st.get('bien_dong_do_dai_cau_cv', 0)})"
         )
         for w in st.get("canh_bao", []):
             print(f"  [NHỊP HỌC] {w}")
     if report.maintenance_due:
         print(
             "[NHẮC BẢO TRÌ] Danh sách từ tiếng Anh quen dùng đã đến kỳ rà soát hàng quý. "
-            "Chạy `python scripts/vi_scanner.py check-maintenance` để xem chi tiết."
+            "Chạy `python -B scripts/vi_scanner.py check-maintenance` để xem chi tiết."
         )
     for idx, f in enumerate(report.findings, 1):
         profs_txt = (
@@ -135,14 +99,27 @@ def selftest() -> int:
         ok=verify_text("Tỷ lệ đạt 59,92% ngày 25/09/2026.", "Ngày 25/09/2026, tỷ lệ đạt 59,92%.")["passed"],
         message="verify_text phải cho qua khi số liệu và ngày tháng được bảo toàn.",
     )
-    prof = profile_text(clean, label="selftest")
-    _require(ok=prof["stylometry"]["so_cau"] == 2, message="Kỳ vọng đếm đúng 2 câu văn xuôi.")
-    _require(ok="dhdna_voice_metrics" in prof, message="Thiếu trường dhdna_voice_metrics.")
+    sc = score_text(clean, audience="executive", label="selftest")
+    _require(ok=sc["stylometry"]["so_cau"] == 2, message="Kỳ vọng đếm đúng 2 câu văn xuôi.")
+    _require(ok=sc["scan_gate"]["passed"], message="Bản sạch selftest phải qua cổng máy quét.")
+    _require(ok=sc["band"] == "PENDING_GATES_AND_STEP2", message="Chưa qua Bước 2 phải trả PENDING_GATES_AND_STEP2.")
+    _require(
+        ok=sc["auto_score"]["max_possible"] > 0 and "normalized_auto_100" not in sc["auto_score"],
+        message="auto_score chỉ trả điểm thô earned/max_possible trước Bước 2.",
+    )
+    _require(ok=sc["thin_paragraphs"] == [], message="Mẫu sạch selftest không được báo đoạn loãng.")
+    _require(ok=bool(sc["routing"]["required_references"]), message="Thiếu routing.required_references.")
+    filler = " ".join(["Đơn vị cần đẩy mạnh rà soát quy trình phối hợp giải quyết công việc hiệu quả."] * 4)
+    _require(
+        ok=len(score_text(filler, audience="general", label="selftest-thin")["thin_paragraphs"]) == 1,
+        message="Đoạn >=50 âm tiết thiếu dữ kiện phải bị gắn cờ thin_paragraphs.",
+    )
+    _require(ok="audit_evidence" in sc, message="Thiếu trường audit_evidence.")
     print("SELFTEST: PASS")
     return 0
 
 
-def _add_scan_and_profile_parsers(sub: Any, profile_choices: Sequence[str]) -> None:
+def _add_scan_and_score_parsers(sub: Any, profile_choices: Sequence[str]) -> None:
     scan_p = sub.add_parser(
         "scan",
         help=("Quét Markdown thô hoặc tệp UTF-8; tệp .docx tự đọc trực tiếp bằng mã (mặc định rà đủ các nhóm văn bản)"),
@@ -155,22 +132,30 @@ def _add_scan_and_profile_parsers(sub: Any, profile_choices: Sequence[str]) -> N
     scan_p.add_argument("--output", type=Path, help="Ghi kết quả JSON ra tệp")
     scan_p.add_argument("--fail-on", choices=["any", "warning", "error", "never"], default="any")
 
-    prof_p = sub.add_parser("profile", help="Đo 18 chỉ số nhịp câu (stylometry) và 14 chỉ số giọng văn DHDNA")
-    prof_p.add_argument("file", nargs="?", default="-")
-    prof_p.add_argument("--ignore-table-cols", default="")
-    prof_p.add_argument("--json", action="store_true")
-    prof_p.add_argument("--output", type=Path)
+    score_p = sub.add_parser("score", help="Chấm điểm báo cáo 100 điểm theo 5 đối tượng và bằng chứng kiểm chứng")
+    score_p.add_argument("file", nargs="?", default="-")
+    score_p.add_argument("--audience", choices=[a.value for a in ALL_AUDIENCES], default="general")
+    score_p.add_argument("--ignore-table-cols", default="")
+    mode_grp = score_p.add_mutually_exclusive_group()
+    mode_grp.add_argument("--step2-review", type=Path, help="Tệp JSON kết quả duyệt 3 Cổng và tiêu chí Bước 2")
+    mode_grp.add_argument(
+        "--auto-only",
+        action="store_true",
+        help="Chạy khô phần tự động và trả mã thoát 0 nếu qua scan_gate (không cấp điểm 100)",
+    )
+    score_p.add_argument("--json", action="store_true")
+    score_p.add_argument("--output", type=Path)
 
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="vi_scanner",
-        description="Công cụ rà lỗi câu chữ máy móc, câu dài vòng vo, đo hồ sơ giọng văn DHDNA và đối soát dữ kiện.",
+        description="Công cụ rà lỗi câu chữ máy móc, chấm điểm báo cáo 100 điểm và đối soát dữ kiện.",
     )
     p.add_argument("--version", action="version", version=VERSION)
     sub = p.add_subparsers(dest="command", required=True)
     profile_choices = ["all", *[pr.value for pr in ALL_PROFILES]]
-    _add_scan_and_profile_parsers(sub, profile_choices)
+    _add_scan_and_score_parsers(sub, profile_choices)
 
     ver_p = sub.add_parser("verify", help="Đối soát dữ kiện và từ phủ định/điều kiện trước - sau biên tập")
     ver_p.add_argument("before", type=Path)
@@ -239,20 +224,31 @@ def _cmd_list_rules(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_profile(args: argparse.Namespace) -> int:
+def _cmd_score(args: argparse.Namespace) -> int:
     ig_cols = parse_ignore_cols(args.ignore_table_cols)
     file_str = str(args.file)
-    text, docx_meta = _load_cli_input(file_str, ig_cols)
-    prof_data = profile_text(text, label=file_str, docx_meta=docx_meta, ignore_cols=ig_cols)
-    payload = json.dumps(prof_data, ensure_ascii=False, indent=2)
+    text, docx_meta = _load_cli_input(file_str, set())
+    step2 = load_step2_review(args.step2_review)
+    score_data = score_text(
+        text,
+        audience=str(args.audience),
+        label=file_str,
+        docx_meta=docx_meta,
+        ignore_cols=ig_cols,
+        step2_review=step2,
+    )
+    payload = json.dumps(score_data, ensure_ascii=False, indent=2)
     if args.output:
         args.output.write_text(payload, encoding="utf-8")
     if args.json:
         print(payload)
     else:
-        print_profile_report(prof_data)
-    has_overlong = any("> 35 từ" in w for w in prof_data["stylometry"].get("canh_bao", []))
-    return 1 if has_overlong else 0
+        print_score_report(score_data, auto_only=bool(args.auto_only))
+    if not score_data["scan_gate"]["passed"] or str(score_data["band"]).startswith("FAIL_GATE_"):
+        return EXIT_GATE_FAIL
+    if score_data["band"] == "PENDING_GATES_AND_STEP2":
+        return EXIT_OK if args.auto_only else EXIT_PENDING_STEP2
+    return EXIT_OK
 
 
 def _scan_exit_code(report: ScanReport, fail_on: str) -> int:
@@ -281,7 +277,8 @@ def _cmd_scan(args: argparse.Namespace) -> int:
     ig_cols = parse_ignore_cols(args.ignore_table_cols)
     extra = ViScanner.load_custom_rules(args.custom_rules) if args.custom_rules else None
     scanner = ViScanner(extra_rules=extra)
-    targets: list[str] = [str(f) for f in (args.files or ["-"])]
+    raw_targets: list[str] = [str(f) for f in (args.files or ["-"])]
+    targets = list(dict.fromkeys(raw_targets))
     reports = [_scan_single_target(scanner, target, str(args.profile), ig_cols) for target in targets]
     payload = (
         reports[0].to_json(indent=2)
@@ -331,8 +328,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     handlers: dict[str, Callable[[argparse.Namespace], int]] = {
         "check-maintenance": _cmd_check_maintenance,
         "list-rules": _cmd_list_rules,
-        "profile": _cmd_profile,
         "scan": _cmd_scan,
+        "score": _cmd_score,
         "verify": _cmd_verify,
     }
     try:

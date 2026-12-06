@@ -8,8 +8,11 @@ from typing import TYPE_CHECKING
 
 from _vi_algo_rules import VI_DIACRITIC_RE
 from _vi_context_and_echo import check_calque_heading, check_prose_proximity_echo
+from _vi_doc_structure import run_doc_structure_checks
 from _vi_extra_rules import check_audit_structure_extras
 from _vi_masker import SemanticMasker, make_finding
+from _vi_norm_checks import check_norm_hygiene
+from _vi_table_caption_checks import run_table_and_caption_checks
 from _vi_types import Finding, Profile, RuleDefinition, _ScanBuffer
 
 if TYPE_CHECKING:
@@ -32,7 +35,7 @@ _QUICK_HYGIENE_CHECKS: tuple[tuple[stdlib_re.Pattern[str], str, tuple[str, ...] 
         None,
     ),
     (stdlib_re.compile(r"\*\*\*\*"), "Xóa dấu in đậm bị chồng `****`.", None),
-    (stdlib_re.compile(r"#(?:REF|VALUE|NAME|N/A)!"), "Xóa lỗi công thức bảng tính bị rò rỉ ra văn bản.", None),
+    (stdlib_re.compile(r"#(?:REF|VALUE|NAME|N/A)!"), "Xóa lỗi công thức bảng tính còn sót trong văn bản.", None),
     (
         stdlib_re.compile(r"(?i)\bthiếu\s+-\s*\d"),
         "Bỏ dấu trừ sau chữ 'Thiếu' (viết 'Còn thiếu X%' thay vì 'Thiếu -X%').",
@@ -105,8 +108,8 @@ _VI_HYGIENE_CHECKS: tuple[tuple[stdlib_re.Pattern[str], str, tuple[str, ...] | N
             r"(?:tổng\s+chênh\s+lệch\s+bằng\s+0|không\s+còn\s+sai\s+lệch|đảm\s+bảo\s+khớp\s+đúng|hoàn\s+toàn\s+cân\s+đối)\b"
         ),
         (
-            "Tổng chênh lệch ròng bằng 0 do bù trừ qua lại không chứng minh dữ liệu khớp đúng ở cấp giao dịch đơn lẻ; "
-            "cần đối soát theo tổng giá trị tuyệt đối của chênh lệch."
+            "Tổng chênh lệch bằng 0 do bù trừ qua lại chưa chứng minh dữ liệu khớp từng dòng. "
+            "Cần đối soát theo tổng giá trị tuyệt đối của chênh lệch."
         ),
         _ADMIN_PROFS,
     ),
@@ -224,7 +227,7 @@ def _check_prose_and_pct_hygiene(
                         buf.raw_text[abs_off : p_start + m_bp.end()].strip(),
                         custom_suggestion=(
                             "Nêu kèm 'Tử số/Mẫu số (Tỷ lệ %)' khi chốt tỷ lệ hoàn thành hoặc nghiệm thu "
-                            "để tránh hiệu ứng phóng đại mẫu số nhỏ."
+                            "để tránh gây hiểu nhầm khi mẫu số nhỏ."
                         ),
                         override_profiles=("audit_report",),
                     )
@@ -248,7 +251,7 @@ def _find_orphan_subheading(
         if len(direct_children) == 1:
             child_off, child_txt = direct_children[0]
             if _NUMBERED_SUBHEADING_RE.match(child_txt):
-                msg = f"Mục '{h_txt}' chỉ có duy nhất một mục con '{child_txt}'; nên bỏ cấp tiêu đề con lẻ loi này."
+                msg = f"Mục '{h_txt}' chỉ có một mục con đơn lẻ '{child_txt}'; nên bỏ cấp tiêu đề con này."
                 return make_finding(rule, buf, child_off, child_txt, custom_suggestion=msg)
     return None
 
@@ -426,7 +429,7 @@ def _check_mermaid_labels(rule: RuleDefinition, buf: _ScanBuffer, no_en_text: st
                         buf,
                         block.start(1) + m_label.start(1),
                         label[:100],
-                        custom_suggestion="Nhãn cạnh Mermaid nên gọn trong 2–8 từ, nêu đúng luồng dữ liệu.",
+                        custom_suggestion="Nhãn đường nối sơ đồ Mermaid nên gọn trong 2–8 từ, nêu đúng luồng dữ liệu.",
                     )
                 )
     return findings
@@ -468,7 +471,7 @@ def _check_markup_trees_and_backticks(rule: RuleDefinition, buf: _ScanBuffer, *,
                     "<table>...01...02...03...",
                     custom_suggestion=(
                         "Bảng HTML gắn nhãn 01–04 kiểu trang quảng cáo lặp lại bảng chức năng chi tiết; "
-                        "nên xóa hộp tóm tắt trùng lặp này."
+                        "nên xóa khối tóm tắt trùng lặp này."
                     ),
                 )
             )
@@ -483,8 +486,11 @@ def run_document_and_table_hygiene(
     findings = _check_prose_and_pct_hygiene(rule, buf, prof, has_vi=has_vi)
     findings.extend(check_prose_proximity_echo(rule, buf, prof))
     findings.extend(_check_headings_and_colon_lists(rule, buf, has_vi=has_vi))
-    for tbl in _extract_markdown_table_blocks(buf.raw_text):
+    for tbl in _extract_markdown_table_blocks(buf.masked_full):
         findings.extend(_check_single_markdown_table(rule, buf, tbl))
     findings.extend(_check_markup_trees_and_backticks(rule, buf, has_vi=has_vi))
+    findings.extend(check_norm_hygiene(rule, buf, prof, make_finding))
+    findings.extend(run_doc_structure_checks(rule, buf, prof, make_finding))
+    findings.extend(run_table_and_caption_checks(rule, buf, prof, make_finding))
     findings.extend(check_audit_structure_extras(rule, buf, prof, stylo=stylo))
     return findings

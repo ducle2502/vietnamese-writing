@@ -104,7 +104,7 @@ class TestViScannerRulesAndProfiles(unittest.TestCase):
 
         doc_struct = (
             "## 1. Hồ Sơ Dự Án Chọn Lọc\n### 1.1. Mục con duy nhất\n"
-            "- Xem chi tiết tại [tài liệu gốc](file:///d:/Experiment/vietnamese-writing/README.md).\n\n"
+            "- Xem chi tiết tại [tài liệu gốc](file:///example/README.md).\n\n"
             "| Khách hàng | Số dư |\n| --- | --- |\n| Bạn A | 100 |\n| Khách B | 200 |\n| Tổng cộng | 250 |\n"
         )
         struct_hits = [
@@ -308,7 +308,7 @@ class TestViScannerSupersetAndDocx(unittest.TestCase):
             "vì khách hàng có thể bị tính sai số dư.\n"
         )
         sc = score_text(gatekeeper_doc, audience="executive", label="gatekeeper_sample")
-        self.assertEqual(sc["schema_version"], "3.0.0")
+        self.assertEqual(sc["schema_version"], "3.1.0")
         dm = sc["audit_evidence"]
         self.assertGreaterEqual(dm["ranh_gioi_bang_chung_d12"], 2)
         self.assertGreaterEqual(dm["cong_chan_dieu_kien_d6"], 2)

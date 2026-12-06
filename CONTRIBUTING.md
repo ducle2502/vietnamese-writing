@@ -14,7 +14,7 @@ python -B scripts/vi_scanner.py selftest
 python -B -m pytest -v
 ```
 
-> Lưu ý: Truyền thêm cờ `-B` (`python -B`) khi chạy lệnh cục bộ để Python không sinh thư mục `__pycache__` trong cây thư mục.
+> Lưu ý: Truyền thêm cờ `-B` (`python -B`) khi chạy lệnh trên máy cá nhân để Python không sinh thư mục `__pycache__` trong cây thư mục.
 
 ## 2. Nguyên tắc thiết kế quy tắc mới
 

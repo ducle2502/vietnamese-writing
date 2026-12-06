@@ -15,6 +15,7 @@ from _vi_algo_rules import (
     run_loanword_and_jargon_rule,
     run_monotony_rule,
 )
+from _vi_doc_structure import check_extended_placeholders
 from _vi_docx_dhdna import compute_stylometry, max_table_sentence_words
 from _vi_extra_rules import deduplicate_overlapping_findings, run_fake_roadmap_rule, run_sov_review_rule
 from _vi_hygiene_rules import run_document_and_table_hygiene
@@ -26,6 +27,7 @@ from _vi_masker import (
     make_finding,
     offset_to_line_col,
 )
+from _vi_norm_checks import prepare_fmt003_target, select_fmt002_consecutive_hits
 from _vi_phrase_matcher import (
     GroupedSpanMatch,
     PhraseHit,
@@ -74,7 +76,7 @@ _BRIDGE_NEGATION_RE = stdlib_re.compile(
     r"không\s+có\s+nghĩa\s+là|không\s+phải\s+là\s+hai\s+cực\s+đối\s+lập)\b"
 )
 _DECIMAL_COMMA_RE = stdlib_re.compile(r"(?<=\d),(?=\d)")
-_LEAD_SENT_PUNCT_RE = stdlib_re.compile(r"^[.!?…]+\s+")
+_LEAD_SENT_PUNCT_RE = stdlib_re.compile(r"^(?:[ \t]*\|[ \t]*|[.!?…]+\s+|(?:[-*•◦–]|\d+[.)])\s+|[ \t]+)")
 _SENT_SEP_CHARS = frozenset(".!?…\n")
 _AI007_ROLE_LIST_RE = compile_rule_regex(
     r"(?i)\b(?:dù|cho\s+dù|bất\s+kể)\s+bạn\s+là\s+[^.;:!?\n]{2,90},\s*(?:bạn|nội\s+dung|bài\s+viết|hướng\s+dẫn)\b"
@@ -165,34 +167,32 @@ def _select_triggered_matches(
     raw_text: str = "",
 ) -> list[_RegexMatch]:
     """Lọc kết quả vượt ngưỡng bằng thuật toán hai con trỏ tuyến tính O(P + M)."""
+    out: list[_RegexMatch] = list(valid_matches)
     if thresh.per_para is not None:
         triggered = _select_para_threshold_matches(valid_matches, para_spans, word_count, thresh, raw_text)
         if not triggered and rule_id == "VIS-TRANS-010" and len(valid_matches) >= 2:
             pair_hit = _has_same_sentence_pair(valid_matches, raw_text)
-            return [pair_hit] if pair_hit is not None else []
-        return triggered
-    if thresh.per_doc is not None:
-        return (
+            out = [pair_hit] if pair_hit is not None else []
+        elif not triggered and rule_id == "VIS-FMT-002" and len(valid_matches) >= 2:
+            out = select_fmt002_consecutive_hits(valid_matches, raw_text)
+        else:
+            out = triggered
+    elif thresh.per_doc is not None:
+        out = (
             (list(valid_matches) if thresh.per_doc == 1 else [valid_matches[0]])
             if len(valid_matches) >= thresh.per_doc
             else []
         )
-    if thresh.per_1000_words is not None:
+    elif thresh.per_1000_words is not None:
         dense = (len(valid_matches) * 1000.0 / max(word_count, 1)) >= thresh.per_1000_words
-        return list(valid_matches) if dense else []
-    return list(valid_matches)
+        out = list(valid_matches) if dense else []
+    return out
 
 
 def _prepare_rule_target_text(rid: str, buf: _ScanBuffer) -> str:
     target_text = buf.masked_no_code if rid == "VIS-AI-002" else buf.masked_prose
-    if rid == "VIS-FMT-003" and "—" in target_text:
-        pairs = zip(buf.raw_text.splitlines(keepends=True), target_text.splitlines(keepends=True), strict=True)
-        out_lines: list[str] = []
-        for r, ln in pairs:
-            body = ln.rstrip("\r\n")
-            eol = ln[len(body) :]
-            out_lines.append((" " * len(body)) + eol if r.lstrip().startswith("—") else ln)
-        return "".join(out_lines)
+    if rid == "VIS-FMT-003" and ("—" in target_text or ";" in target_text):
+        return prepare_fmt003_target(buf.raw_text, target_text)
     if rid == "VIS-FMT-004" and "," in target_text:
         return _DECIMAL_COMMA_RE.sub(".", target_text)
     return target_text
@@ -250,7 +250,7 @@ def _build_regex_findings(
 
 
 class ViScanner:
-    """Máy quét câu chữ tiếng Việt v3.0.0 (mặc định `profile="all"` xuất đủ 100% tín hiệu của 7 nhóm)."""
+    """Máy quét câu chữ tiếng Việt v3.1.0 (mặc định `profile="all"` xuất đủ 100% tín hiệu của 7 nhóm)."""
 
     VERSION: ClassVar[str] = VERSION
     SCHEMA_VERSION: ClassVar[str] = SCHEMA_VERSION
@@ -401,13 +401,16 @@ class ViScanner:
                 )
                 return [make_finding(rule, buf, grp.start(), grp.display_text, custom_suggestion=grp.custom_hint)]
             return []
-        if not valid_matches:
-            return []
-
-        triggered = _select_triggered_matches(
-            valid_matches, buf.para_spans, buf.word_count, rule.threshold, rule_id=rid, raw_text=buf.raw_text
-        )
-        return _build_regex_findings(rule, buf, triggered, self.vocab.phrase_hints)
+        findings: list[Finding] = []
+        if valid_matches:
+            triggered = _select_triggered_matches(
+                valid_matches, buf.para_spans, buf.word_count, rule.threshold, rule_id=rid, raw_text=buf.raw_text
+            )
+            findings = _build_regex_findings(rule, buf, triggered, self.vocab.phrase_hints)
+        if rid == "VIS-AI-002":
+            spans = [(m.start(), m.end()) for m in valid_matches]
+            findings.extend(check_extended_placeholders(rule, buf, make_finding, spans))
+        return findings
 
     def _run_rule(
         self,
@@ -447,10 +450,7 @@ class ViScanner:
         report.category_breakdown = dict(collections.Counter(f.category for f in report.findings))
 
     def scan_text(
-        self,
-        text: str,
-        profile: Profile | str = "all",
-        active_rule_ids: set[str] | None = None,
+        self, text: str, profile: Profile | str = "all", active_rule_ids: set[str] | None = None
     ) -> ScanReport:
         t0 = time.perf_counter()
         prof: Profile | None = (

@@ -330,7 +330,7 @@ def _reject_json_nan(token: str) -> Any:
 
 
 def load_step2_review(path: Path | None) -> Step2ReviewData | None:
-    """Đọc và kiểm định chặt bằng chứng đọc tài liệu + đọc lạnh trong tệp JSON `--step2-review`."""
+    """Đọc và kiểm định chặt bằng chứng đọc tài liệu + đọc soát độc lập trong tệp JSON `--step2-review`."""
     if path is None:
         return None
     raw = json.loads(path.read_text(encoding="utf-8-sig"), parse_constant=_reject_json_nan)
@@ -365,7 +365,7 @@ def load_step2_review(path: Path | None) -> Step2ReviewData | None:
         *(d["rationale"] for d in disps),
     ]
     if len({_norm_text(t) for t in all_texts}) < len(all_texts):
-        msg = "Không được sao chép trùng giải trình giữa các cổng, tiêu chí, tham chiếu và đoạn loãng."
+        msg = "Không được sao chép trùng giải trình giữa các cổng, tiêu chí, tham chiếu và đoạn thiếu dữ kiện."
         raise ValueError(msg)
     return {
         "target_sha256_16": sha_val,
@@ -415,7 +415,7 @@ def _validate_doc_grounding(
 
 
 def validate_step2_against_report(review: Step2ReviewData, report: ScoreReport, doc_tokens: frozenset[str]) -> None:
-    """Đối chiếu `--step2-review` với mã băm, vai đọc lạnh, đường dẫn định tuyến, dữ kiện gốc và `thin_paragraphs`."""
+    """Đối chiếu `--step2-review` với mã băm, vai đọc soát, đường dẫn định tuyến, dữ kiện gốc và `thin_paragraphs`."""
     if review["target_sha256_16"] != report["sha256_16"]:
         msg = f"'target_sha256_16' ({review['target_sha256_16']}) không khớp tài liệu ({report['sha256_16']})."
         raise ValueError(msg)
@@ -435,7 +435,7 @@ def validate_step2_against_report(review: Step2ReviewData, report: ScoreReport, 
     exp_ids = [tp["para_id"] for tp in thin_paras]
     disp_ids = [d["para_id"] for d in review["thin_paragraph_dispositions"]]
     if len(disp_ids) != len(set(disp_ids)) or set(disp_ids) != set(exp_ids):
-        msg = f"'thin_paragraph_dispositions' phải khớp đúng danh sách đoạn loãng {exp_ids} (nhận {disp_ids})."
+        msg = f"'thin_paragraph_dispositions' phải khớp đúng danh sách đoạn thiếu dữ kiện {exp_ids} (nhận {disp_ids})."
         raise ValueError(msg)
     ev = report["audit_evidence"]
     pct_tot, pct_bare = ev["tong_so_ty_le_phan_tram"], ev["so_cau_phan_tram_khong_neo"]
@@ -451,7 +451,7 @@ def print_score_report(report: ScoreReport, *, auto_only: bool = False) -> None:
     print(f"CHẤM ĐIỂM ({report['file']}) | Đối tượng: {report['audience']} (hồ sơ: {report['scan_profile']})")
     print(f"Độ dài: {auto['syllable_count']} âm tiết ({auto['word_count']} từ) | sha256_16: {report['sha256_16']}")
     print(
-        f"Cổng máy quét: {'ĐẠT' if sg['passed'] else 'KHÔNG ĐẠT'} "
+        f"Kiểm tra máy quét: {'ĐẠT' if sg['passed'] else 'KHÔNG ĐẠT'} "
         f"(chặn={sg['blocking_error_count']}, nhắc={sg['advisory_length_count']}, cảnh báo={sg['warning_count']})"
     )
     band = str(report["band"])
@@ -464,12 +464,14 @@ def print_score_report(report: ScoreReport, *, auto_only: bool = False) -> None:
             else ("KHÔNG ĐẠT" if band == "FAIL_SCAN_ERRORS" else "CHỜ BƯỚC 2")
         )
     )
-    print(f"Điểm tự động (bề mặt): {auto['earned']}/{auto['max_possible']} | Tổng: {total_str} [{band}]")
+    print(f"Điểm tự động (hình thức): {auto['earned']}/{auto['max_possible']} | Tổng: {total_str} [{band}]")
     for c in report["criteria"]:
         sc = f"{c['score']}/{c['weight']}" if c["score"] is not None else f"CHỜ/{c['weight']}"
         print(f"  - {c['id']} ({c['name_vi']}): {sc} [{c['measured']}]")
     if report["thin_paragraphs"]:
-        print(f"Đoạn loãng tin ({len(report['thin_paragraphs'])} đoạn — xử lý Cắt gọn [cut] hoặc Đào sâu [deepen]):")
+        print(
+            f"Đoạn thiếu dữ kiện ({len(report['thin_paragraphs'])} đoạn - Rút gọn [cut] hay Bổ sung số liệu [deepen]):"
+        )
         for tp in report["thin_paragraphs"]:
             info = (
                 f"{tp['para_id']} (dòng {tp['line']}-{tp['end_line']}, "

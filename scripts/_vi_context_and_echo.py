@@ -89,6 +89,45 @@ _PHYSICAL_LOCK_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
 _PHYSICAL_RIGID_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?i)\b(?:ốc\s+vít|bu\s+lông|bê\s+tông|khớp\s+nối|bản\s+lề|trục|vật\s+liệu|nền\s+đất|khung\s+sắt|vách)\b"
 )
+_CIRCUIT_BREAKER_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
+    r"(?i)\b(?:aptomat|rơ-le|cầu\s+dao|tủ\s+điện|nguồn\s+điện|đóng\s+cắt\s+mạch|lưới\s+điện|máy\s+biến\s+áp)\b"
+)
+_MATERIAL_CURE_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
+    r"(?i)\b(?:bê\s+tông|keo|vữa|xi\s+măng|nhựa|nhũ\s+tương|sơn|đông\s+tụ)\b"
+)
+_IT_POWER_OPS_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
+    r"(?i)\b(?:máy\s+chủ|server|thiết\s+bị|hạ\s+tầng|node|rack|ups|hệ\s+điều\s+hành|nguồn\s+vật\s+lý)\b"
+)
+_CUT_STRAIGHT_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
+    r"(?i)\b(?:mặt\s+cắt|tấm\s+thép|đường\s+cắt|góc\s+vuông|đường\s+mổ|khu\s+đất|tuyến\s+đường|tiền\s+lương|lương)\b"
+)
+_LIGHTNING_RUST_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"(?i)\bxem\s+sét\s+(?:đánh|gỉ|rỉ)\b")
+_MECH_RIGID_TERMS: frozenset[str] = frozenset({"chặn cứng", "gắn cứng", "khóa cứng", "ép cứng", "neo cứng"})
+_EXACT_POLYSEMY_EXEMPT: dict[str, stdlib_re.Pattern[str]] = {
+    "ngắt cứng": _CIRCUIT_BREAKER_CTX_RE,
+    "đóng cứng": _MATERIAL_CURE_CTX_RE,
+    "tắt cứng": _IT_POWER_OPS_CTX_RE,
+    "cắt thẳng": _CUT_STRAIGHT_CTX_RE,
+    "xem sét": _LIGHTNING_RUST_CTX_RE,
+    "luật cứng": stdlib_re.compile(
+        r"(?i)\b(?:luật\s+quốc\s+tế|điều\s+ước|công\s+ước|basel|wto|an\s+toàn\s+vốn|tính\s+ràng\s+buộc)\b"
+    ),
+    "rào cứng": stdlib_re.compile(r"(?i)\b(?:công\s+trường|giao\s+thông|chắn\s+đường|bê\s+tông|thép|lắp\s+đặt)\b"),
+    "để trắng": stdlib_re.compile(
+        r"(?i)\b(?:răng|làn\s+da|vải|áo|tường|màu\s+sơn|nhuộm|nền\s+để\s+trắng|"
+        r"trang\s+(?:trắng|cuối|giấy)|mặt\s+sau|tờ\s+khai|ô\s+ghi\s+chú)\b"
+    ),
+    "bỏ trắng": stdlib_re.compile(r"(?i)\b(?:tờ\s+khai|ô\s+ghi\s+chú|trang\s+(?:cuối|trắng)|mặt\s+sau|biểu\s+mẫu)\b"),
+    "chạy khô": stdlib_re.compile(
+        r"(?i)\b(?:máy\s+bơm|động\s+cơ|bạc\s+đạn|dầu\s+bôi\s+trơn|khô\s+dầu|không\s+có\s+nước|trục\s+bơm)\b"
+    ),
+    "gán cứng": stdlib_re.compile(
+        r"(?i)\b(?:mã\s+nguồn|source\s+code|hardcode|biến\s+môi\s+trường|api\s+key|mật\s+khẩu|token)\b"
+    ),
+    "xóa mềm": stdlib_re.compile(r"(?i)\b(?:sql|orm|cơ\s+sở\s+dữ\s+liệu|csdl|deleted_at|is_deleted)\b"),
+    "dữ liệu sống": stdlib_re.compile(r"(?i)\b(?:sinh\s+học|tế\s+bào|lâm\s+sàng|bệnh\s+nhân|cảm\s+biến|telemetry)\b"),
+    "danh sách trắng": stdlib_re.compile(r"(?i)\b(?:tường\s+lửa|firewall|rfc|tên\s+miền|an\s+ninh\s+mạng|\bip\b)\b"),
+}
 _BAO_TOAN_VALID_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?i)\b(?:định\s+luật\s+bảo\s+toàn|bảo\s+toàn\s+(?:vốn|năng\s+lượng|khối\s+lượng|động\s+lượng|điện\s+tích))\b"
 )
@@ -223,7 +262,7 @@ def is_lex001_context_exempt(target_text: str, start: int, end: int) -> bool:
     pattern: stdlib_re.Pattern[str] | None = None
     if "thực chứng" in low_hit:
         pattern = stdlib_re.compile(r"(?i)\b(?:chủ\s+nghĩa|triết\s+học|trường\s+phái)\s+thực\s+chứng\b")
-    elif low_hit.endswith(" cứng"):
+    elif low_hit in _MECH_RIGID_TERMS:
         pattern = _PHYSICAL_RIGID_CTX_RE
     elif low_hit.endswith(" thẳng"):
         pattern = _PHYSICAL_STRAIGHT_CTX_RE
@@ -276,6 +315,9 @@ def _check_legacy_homograph(key: str, prose_text: str, start: int, end: int, pro
 
 def _check_polysemy_term(key: str, sent: str, lead: str, tail: str, prof: Profile | None) -> bool | None:
     res: bool | None = None
+    exact_re = _EXACT_POLYSEMY_EXEMPT.get(key)
+    if exact_re is not None:
+        return not bool(exact_re.search(sent))
     if key == "sồn sã":
         res = not bool(_SON_SA_VALID_CTX_RE.search(sent))
     elif key == "miễn trừ":
@@ -288,7 +330,7 @@ def _check_polysemy_term(key: str, sent: str, lead: str, tail: str, prof: Profil
         res = not bool(_CHUAN_MUC_VALID_TAIL_RE.match(tail))
     elif key == "đòn bẩy":
         res = not bool(_DON_BAY_VALID_LEAD_RE.search(lead) or _DON_BAY_VALID_TAIL_RE.match(tail))
-    elif key.endswith(" cứng"):
+    elif key in _MECH_RIGID_TERMS:
         res = not bool(_PHYSICAL_RIGID_CTX_RE.search(sent))
     elif key in _LITERAL_METAPHOR_CTX:
         target = tail if key == "mở khóa" else sent

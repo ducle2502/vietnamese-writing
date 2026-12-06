@@ -8,6 +8,13 @@ from typing import TYPE_CHECKING
 
 from _vi_context_and_echo import is_lex001_context_exempt, is_trans015_context_exempt
 from _vi_masker import SemanticMasker, make_finding, sentence_around
+from _vi_norm_checks import (
+    check_inline_two_word_openers,
+    is_r021_exempt,
+    is_r038_exempt,
+    is_r040_exempt,
+    is_r041_exempt,
+)
 from _vi_phrase_matcher import PhraseHit, select_first_reverse_calque, tokenize_prose
 from _vi_rules_data import DEFAULT_VOCAB
 from _vi_types import Finding, Profile, RuleDefinition, VocabCatalog, _ScanBuffer
@@ -37,8 +44,16 @@ _SENT_EXEMPT_PATTERNS: dict[str, stdlib_re.Pattern[str]] = {
     "VIS-RHET-003": _EX_RHET003_RE,
     "VIS-TRANS-001": _EX_TRANS001_RE,
 }
-_EXEMPT_GROUP_A = ("VIS-AI-003", "VIS-LEX-001", "VIS-RHET-004", "VIS-RHET-005")
-_EXEMPT_GROUP_B = ("VIS-CLICHE-001", "VIS-CLICHE-004", "VIS-TRANS-005", "VIS-TRANS-007", "VIS-TRANS-015")
+_EXEMPT_GROUP_A = ("VIS-AI-003", "VIS-LEX-001", "VIS-RHET-004", "VIS-RHET-005", "VIS-STRUCT-001")
+_EXEMPT_GROUP_B = (
+    "VIS-CLICHE-001",
+    "VIS-CLICHE-004",
+    "VIS-TRANS-004",
+    "VIS-TRANS-005",
+    "VIS-TRANS-007",
+    "VIS-TRANS-008",
+    "VIS-TRANS-015",
+)
 _LINGUISTIC_EXEMPT_RULES: frozenset[str] = frozenset({*_EXEMPT_GROUP_A, *_EXEMPT_GROUP_B, *_SENT_EXEMPT_PATTERNS})
 
 _EX_MKT_PRAISE_RE = stdlib_re.compile(r"(?i)\b(?:minh\s+chứng\s+sống\s+động|vai\s+trò\s+then\s+chốt)\b")
@@ -122,19 +137,31 @@ def _is_direct_slice_exempt(rule_id: str, target_text: str, start: int, end: int
 
 def is_linguistically_exempt(rule_id: str, target_text: str, start: int, end: int) -> bool:
     """Các trường hợp loại trừ phổ quát về mặt ngôn ngữ học (không gắn tên riêng dự án)."""
-    if rule_id not in _LINGUISTIC_EXEMPT_RULES:
-        return False
+    res = False
     if rule_id in ("VIS-LEX-001", "VIS-TRANS-015"):
         fn = is_lex001_context_exempt if rule_id == "VIS-LEX-001" else is_trans015_context_exempt
-        return fn(target_text, start, end)
-    if _is_direct_slice_exempt(rule_id, target_text, start, end):
-        return True
-    sent = sentence_around(target_text, start, end)
-    if rule_id == "VIS-AI-003":
-        span = target_text[start:end]
-        return bool(_EX_YEAR_RE.search(sent) and _EX_PCT_RE.search(sent) and not _EX_AI003_GROWTH_RE.search(span))
-    pat = _SENT_EXEMPT_PATTERNS.get(rule_id)
-    return bool(pat and pat.search(sent))
+        res = fn(target_text, start, end)
+    elif rule_id in _LINGUISTIC_EXEMPT_RULES:
+        hook = {"VIS-STRUCT-001": is_r021_exempt, "VIS-TRANS-004": is_r038_exempt, "VIS-TRANS-008": is_r040_exempt}.get(
+            rule_id
+        )
+        if (
+            (hook is not None and hook(target_text, start, end))
+            or _is_direct_slice_exempt(rule_id, target_text, start, end)
+            or (rule_id == "VIS-TRANS-005" and is_r041_exempt(target_text, start, end))
+        ):
+            res = True
+        else:
+            sent = sentence_around(target_text, start, end)
+            if rule_id == "VIS-AI-003":
+                span = target_text[start:end]
+                res = bool(
+                    _EX_YEAR_RE.search(sent) and _EX_PCT_RE.search(sent) and not _EX_AI003_GROWTH_RE.search(span)
+                )
+            else:
+                pat = _SENT_EXEMPT_PATTERNS.get(rule_id)
+                res = bool(pat and pat.search(sent))
+    return res
 
 
 def is_profile_exempt(rule_id: str, target_text: str, start: int, end: int, prof: Profile | None) -> bool:
@@ -228,7 +255,7 @@ def _check_table_verb_rotation(rule: RuleDefinition, buf: _ScanBuffer) -> list[F
                     hit = f"Xoay vòng động từ đầu cột {col_idx + 1}: {', '.join(first_words[:5])}"
                     msg = (
                         "Trong bảng kỹ thuật hoặc bảng phân công, bỏ động từ dẫn đầu "
-                        "và ghi thẳng tên tệp, lớp hoặc đầu việc."
+                        "và ghi trực tiếp tên tệp, lớp hoặc đầu việc."
                     )
                     findings.append(make_finding(rule, buf, body[0][0], hit, custom_suggestion=msg))
             table_rows = []
@@ -241,7 +268,7 @@ def run_monotony_rule(rule: RuleDefinition, buf: _ScanBuffer, _prof: Profile | N
     cv_finding = _check_paragraph_cv(rule, buf)
     if cv_finding is not None:
         findings.append(cv_finding)
-    opener_finding = _check_consecutive_openers(rule, buf)
+    opener_finding = _check_consecutive_openers(rule, buf) or check_inline_two_word_openers(rule, buf, make_finding)
     if opener_finding is not None:
         findings.append(opener_finding)
     findings.extend(_check_table_verb_rotation(rule, buf))
@@ -401,7 +428,7 @@ def _format_bloat_suggestion(reasons: Sequence[str], *, has_len: bool, has_rb: b
             "mỗi câu một chủ thể và một động từ chính."
         )
     else:
-        act = "Hãy cắt bỏ cụm mở đầu vòng vo, đưa thẳng chủ thể và động từ chính lên đầu câu."
+        act = "Hãy cắt bỏ cụm mở đầu vòng vo, đưa trực tiếp chủ thể và động từ chính lên đầu câu."
     return f"Phát hiện {'; '.join(reasons)}. {act}"
 
 

@@ -2,20 +2,40 @@
 
 Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) và quy tắc đánh số phiên bản [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-06
+
+### Thêm mới (Added)
+
+- Bổ sung `1` quy tắc mới (`VIS-STRUCT-005`) và nâng cấp `9` biểu thức trong bộ `56` quy tắc tương thích `google-re2`. Đồng thời thêm [scripts/_vi_norm_checks.py](scripts/_vi_norm_checks.py) để rà dấu thanh, thể thức Nghị định `30/2020/NĐ-CP`, số thập phân và khoảng cách đơn vị `SI`. Mô-đun này cũng kiểm tra chữ viết tắt và cụm lặp mở câu.
+- Bổ sung kiểm tra cấu trúc tài liệu và bảng biểu tại [scripts/_vi_doc_structure.py](scripts/_vi_doc_structure.py) và [scripts/_vi_table_caption_checks.py](scripts/_vi_table_caption_checks.py). Hai mô-đun này rà tiêu đề nhảy cấp hay rỗng xếp chồng, nhãn ngắn ở `audit_report`, cấu trúc danh sách và thẻ giữ chỗ mở rộng. Máy quét đồng thời kiểm tra ô bảng trống trên mọi văn bản, cùng đơn vị, kỳ và dấu `+` biến động ở `audit_report`. Quy tắc này cũng rà chú thích biểu đồ, dẫn chiếu chéo và Phụ lục La Mã ở `legal`.
+- Bổ sung `6` quy tắc kiểm duyệt Bước 2 tại [SKILL.md](SKILL.md) và [references/pattern-bank.md](references/pattern-bank.md). Nội dung gồm gắn cờ `NEEDS_AUTHOR_DECISION`, giải nghĩa viết tắt, rà thể thời gian, giữ nguyên trích dẫn, bỏ kết bài lặp ý và chấm `C2`.
+- Thêm `75` mục từ ròng (`40` từ đợt 1 và `35` từ đợt chống ghép tính từ vật lý dịch sát, đưa [data/vocab.csv](data/vocab.csv) từ `2.252` lên `2.327` mục) cùng hai bộ kiểm thử [tests/test_v31_wave1.py](tests/test_v31_wave1.py) và [tests/test_v31_wave2.py](tests/test_v31_wave2.py).
+
+### Thay đổi (Changed)
+
+- Nâng cấp phiên bản và `schema_version` lên `3.1.0` trên toàn bộ cấu hình gói, biểu ngữ SVG, [SKILL.md](SKILL.md), [scripts/_vi_types.py](scripts/_vi_types.py) và kiểm thử phát hành (bổ sung trường `borderless_layout_tables` trong kết quả `.docx`).
+- Chuẩn hóa nguyên tắc chống ghép tính từ vật lý dịch sát gồm `cứng, trắng, sạch, mềm, chết, trần, lạnh, khô, sống, lõi, gắt, thẳng`. Đồng thời tách các ví dụ xấu tự đặt khỏi [SKILL.md](SKILL.md) sang khối mã tại [references/pattern-bank.md](references/pattern-bank.md).
+- Cập nhật [scripts/_vi_docx_dhdna.py](scripts/_vi_docx_dhdna.py) để chuyển bảng bố cục không viền Nghị định 30 trong `.docx` thành dòng văn bản. Khi đọc `.docx`, máy quét xử lý đoạn văn, kiểu `Heading 1–6` và bảng, còn thẻ vẽ (`<w:drawing>`, `<c:chart>`) và danh sách Word (`<w:numPr>`, `<w:b/>`) bị bỏ qua nên chỉ kiểm tra trên Markdown.
+
+### Sửa lỗi (Fixed)
+
+- Rà sửa toàn bộ tài liệu hướng dẫn, thông báo dòng lệnh, mô tả quy tắc và `2.327` gợi ý trong CSV để tự quét sạch về `0` cảnh báo. Chuyển bước che dấu chấm phẩy trong ngoặc đơn khỏi biểu thức `VIS-FMT-003` nhằm giữ an toàn `google-re2`.
+- Khắc phục cơ chế che khối mã nguồn lồng nhau hoặc dùng dấu `~~~` tại [scripts/_vi_masker.py](scripts/_vi_masker.py). Sửa lọc cột bảng ở [scripts/_vi_hygiene_rules.py](scripts/_vi_hygiene_rules.py) và bỏ qua thẻ giấy tờ nội bộ `[Phụ lục ...]` khỏi lỗi dẫn chiếu.
+
 ## [3.0.0] - 2026-12-05
 
 ### Thay đổi không tương thích ngược (Breaking Changes)
 
 - Bỏ lệnh `profile` cùng các chỉ số cũ (`MATTR-50`, `do_nen_zlib`, `TTR`, `weighted_density_score`, `info_count`, `skew` và `VoiceArchetype`). Hãy chuyển sang `score --audience <general|executive|technical|operational|public> --auto-only`.
 - Lệnh `score` (`schema_version = "3.0.0"`) chấm mặc định theo âm tiết cho `5` đối tượng đọc (`executive` tự ánh xạ `audit_report`, `technical` sang `academic`, các nhóm còn lại sang `general`). Văn bản `legal` cần tiếp tục dùng `scan --profile legal` để giữ ngưỡng `45` từ/câu.
-- Khi thiếu `--step2-review`, `score` trả mã thoát `3` (`PENDING_GATES_AND_STEP2`), còn `0` khi đạt hoặc dùng `--auto-only`, `1` khi rớt cổng và `2` khi `--step2-review` sai định dạng. Bỏ `normalized_auto_100` để chỉ xuất `earned/max_possible` (`final_score` giữ `null` dưới `--auto-only`).
-- Đổi giấy phép sang [PolyForm Noncommercial License 1.0.0](LICENSE) (`PolyForm-Noncommercial-1.0.0`) áp dụng từ `v3.0.0` trở đi. Dùng thương mại hoặc nội bộ doanh nghiệp cần thỏa thuận riêng với tác giả, hoặc tiếp tục ghim bản `<= v2.8.0` (commit `036d715`) dưới giấy phép `MIT`.
+- Khi thiếu `--step2-review`, `score` trả mã trạng thái `3` (`PENDING_GATES_AND_STEP2`), còn `0` khi đạt hoặc dùng `--auto-only`, `1` khi không đạt cổng kiểm tra và `2` khi `--step2-review` sai định dạng. Bỏ `normalized_auto_100` để chỉ xuất `earned/max_possible` (`final_score` giữ `null` dưới `--auto-only`).
+- Đổi giấy phép sang [PolyForm Noncommercial License 1.0.0](LICENSE) (`PolyForm-Noncommercial-1.0.0`) áp dụng từ `v3.0.0` trở đi. Dùng thương mại hoặc nội bộ doanh nghiệp cần thỏa thuận riêng với tác giả, hoặc giữ cố định bản `<= v2.8.0` (commit `036d715`) dưới giấy phép `MIT`.
 
 ### Thêm mới (Added)
 
 - Bổ sung hệ thống chấm báo cáo `100` điểm (`C1–C9`, `3` Cổng bắt buộc) và khối `audit_evidence` (`%` thiếu mẫu số, lệch mẫu số, rào đón, `d1/d6/d11/d12`) tại [scripts/_vi_report_score.py](scripts/_vi_report_score.py).
 - Bổ sung phát hiện đoạn loãng tin `thin_paragraphs` (`>= 50` âm tiết với `0` dữ kiện hoặc mật độ `< 1,0/100` âm tiết) kèm quy tắc Cắt gọn (`cut`) và Đào sâu (`deepen`) trong [SKILL.md](SKILL.md) và [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md).
-- Bổ sung kiểm định bằng chứng đọc tài liệu và đọc lạnh cho `--step2-review` tại [scripts/_vi_score_step2.py](scripts/_vi_score_step2.py).
+- Bổ sung kiểm định bằng chứng đọc tài liệu và đọc soát độc lập cho `--step2-review` tại [scripts/_vi_score_step2.py](scripts/_vi_score_step2.py).
 - Bổ sung `22` cụm `"công văn hóa"` vào [data/vocab.csv](data/vocab.csv) (`2.252` mục). Đồng thời cập nhật bộ tiêu chí `100` điểm, bản chấm nhanh `50×2`, `5` thói quen cần bỏ và `4` cặp `M1–M4` trong [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md).
 - Bổ sung Thỏa thuận quyền đóng góp (CLA) tại [CONTRIBUTING.md](CONTRIBUTING.md) và ô xác nhận CLA trong [mẫu Pull Request](.github/PULL_REQUEST_TEMPLATE.md).
 
@@ -40,21 +60,21 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 
 ### Thay đổi (Changed)
 
-- Dọn sạch cách diễn đạt lặp chữ *thẳng* và động từ *khóa* trừu tượng trong gợi ý sửa lỗi ([scripts/_vi_regex_anchors.py](scripts/_vi_regex_anchors.py), [data/vocab.csv](data/vocab.csv)) và toàn bộ `11` tệp `.md` của kho mã.
+- Sửa hết cách diễn đạt lặp chữ *thẳng* và động từ *khóa* trừu tượng trong gợi ý sửa lỗi ([scripts/_vi_regex_anchors.py](scripts/_vi_regex_anchors.py), [data/vocab.csv](data/vocab.csv)) và toàn bộ `11` tệp `.md` của kho mã.
 
 ## [2.7.0] - 2026-11-27
 
 ### Thay đổi (Changed)
 
-- Xóa sạch mức `info` khỏi `55` quy tắc hoạt động trong [data/grammar.csv](data/grammar.csv). Chuyển `13` lỗi cấu trúc rõ sang `error` (`16` quy tắc) và `10` quy tắc ngữ cảnh sang `warning` (`39` quy tắc).
+- Gỡ bỏ hoàn toàn mức `info` khỏi `55` quy tắc hoạt động trong [data/grammar.csv](data/grammar.csv). Chuyển `13` lỗi cấu trúc rõ sang `error` (`16` quy tắc) và `10` quy tắc ngữ cảnh sang `warning` (`39` quy tắc).
 - Mở rộng quy tắc `VIS-FMT-003` (`error`) cho toàn bộ `7` nhóm văn bản để chặn `—`, `--` và cặp dấu ` – ` nối mệnh đề ngoài lời thoại. Giữ nguyên cụm viết hoa (`Bắc – Nam`), cặp đối xứng (`nhập – xuất`) và khoảng số (`7–10`).
-- Sửa cơ chế tách lời thoại trong [scripts/_vi_scanner_core.py](scripts/_vi_scanner_core.py) dựa trên văn bản gốc và bổ sung hỗ trợ mỏ neo `–` tại [scripts/_vi_regex_anchors.py](scripts/_vi_regex_anchors.py). Cập nhật đồng bộ [SKILL.md](SKILL.md), [AGENTS.md](AGENTS.md), [README.md](README.md) và bộ kiểm thử.
+- Sửa cơ chế tách lời thoại trong [scripts/_vi_scanner_core.py](scripts/_vi_scanner_core.py) dựa trên văn bản gốc và bổ sung hỗ trợ ký tự đánh dấu `–` tại [scripts/_vi_regex_anchors.py](scripts/_vi_regex_anchors.py). Cập nhật đồng bộ [SKILL.md](SKILL.md), [AGENTS.md](AGENTS.md), [README.md](README.md) và bộ kiểm thử.
 
 ## [2.6.0] - 2026-11-27
 
 ### Thêm mới (Added)
 
-- Bổ sung quy trình kiểm duyệt 2 bước kèm vòng đọc lạnh `2–3` `subagent` theo vai người đọc tại [SKILL.md](SKILL.md), [AGENTS.md](AGENTS.md) và [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md). Mỗi vai chấm bản thảo trên `4` trục: tự nhiên ngôn ngữ, hiểu nhanh, nhất quán và không thể hiểu sai.
+- Bổ sung quy trình kiểm duyệt 2 bước kèm vòng đọc soát độc lập `2–3` `subagent` theo vai người đọc tại [SKILL.md](SKILL.md), [AGENTS.md](AGENTS.md) và [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md). Mỗi vai chấm bản thảo trên `4` tiêu chí: ngôn ngữ tự nhiên, hiểu nhanh, nhất quán và không thể hiểu sai.
 - Thêm trường `next_step` vào đầu ra JSON và dòng nhắc `BƯỚC 2 (BẮT BUỘC)` trong [scripts/vi_scanner.py](scripts/vi_scanner.py). Nhắc nhở này bật khi văn bản đạt `0` lỗi và có từ `300` từ trở lên hoặc thuộc nhóm `audit_report`, `legal`.
 
 ## [2.5.0] - 2026-11-26
@@ -71,13 +91,13 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 ### Thêm mới (Added)
 
 - Bổ sung `66` cụm từ vựng mới (`61` cụm AI dịch ngầm và `5` cụm dịch đặc tả kỹ thuật) vào [data/vocab.csv](data/vocab.csv) (`2.155` mục) cùng `4` quy tắc (`VIS-TRANS-015`, `VIS-TONE-003`, `VIS-RHET-010`, `VIS-STRUCT-004`) vào [data/grammar.csv](data/grammar.csv) (`55` quy tắc).
-- Thêm bộ khử nổ kép xuyên quy tắc `deduplicate_overlapping_findings` trong [scripts/_vi_extra_rules.py](scripts/_vi_extra_rules.py) và ngoại lệ nghĩa đen cho 7 ẩn dụ ngắn mới.
+- Thêm bộ loại bỏ cảnh báo trùng lặp giữa các quy tắc `deduplicate_overlapping_findings` trong [scripts/_vi_extra_rules.py](scripts/_vi_extra_rules.py) và ngoại lệ nghĩa đen cho 7 ẩn dụ ngắn mới.
 - Thêm kiểm tra mật độ đoạn, biến thiên độ dài câu, trùng lặp bảng tóm tắt, trích dẫn cộc lốc và mở đầu cột ghi chú bảng kiểm trong `VIS-STRUCT-002`.
 - Tích hợp quy chuẩn báo cáo kiểm toán 3 lớp, khung 5C, chống nói quá/nói nhẹ và 10 quy tắc viết cột ghi chú bảng kiểm vào [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md).
 
 ### Thay đổi (Changed)
 
-- Viết lại tự nhiên toàn bộ mặt tiền [README.md](README.md), [SKILL.md](SKILL.md), [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) và `references/`. Cập nhật ví dụ trước/sau cùng số liệu đồng bộ lên `v2.4.0`.
+- Viết lại tự nhiên toàn bộ tài liệu giới thiệu chính gồm [README.md](README.md), [SKILL.md](SKILL.md), [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) và `references/`. Cập nhật ví dụ trước/sau cùng số liệu đồng bộ lên `v2.4.0`.
 - Chuẩn hóa đầu vào: Agent chuyển mọi tệp nguồn sang `TEN_GOC.raw.md` kèm `TEN_GOC.raw.meta.json` trước khi quét. Công cụ chuyển đổi trực tiếp chạy trước, `vision` chỉ dùng khi công cụ thất bại và phải ghi `deterministic=false` cùng `needs_review=true`.
 - Vá 4 lỗ hổng chuẩn tối thiểu chung (`VIS-FMT-008`, `VIS-TRANS-012`, `VIS-TRANS-013`, `VIS-TRANS-014`) về `profiles=all` để mọi nhóm đều đạt mức nền tối thiểu.
 
@@ -94,7 +114,7 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 ### Thay đổi (Changed)
 
 - `BUREAUCRATIC_OR_MONOTONE_DRAFT` không còn là mã riêng, nhánh `CLEAN_GENERAL_VIETNAMESE` trả mã này trong `warnings`.
-- Đặt trần `8` chữ cho `alt` và nhãn Mermaid, khuyến nghị `2–8` chữ.
+- Đặt giới hạn `8` chữ cho `alt` và nhãn Mermaid, khuyến nghị `2–8` chữ.
 - Bổ sung từ vựng AI, `convert` và ngữ cảnh kiểm toán, `vocab.csv` tăng lên `2.089` mục.
 
 ### Sửa lỗi (Fixed)
@@ -115,7 +135,7 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 
 ### Thay đổi (Changed)
 
-- Hạ trần độ dài câu `VIS-LEN-001` xuống `35` từ (`45` từ với văn bản pháp lý) và quét cả câu trong ô bảng. Cả hai lệnh `scan` và `profile` đều trả mã lỗi `1` ngay khi gặp câu vượt ngưỡng.
+- Hạ ngưỡng tối đa độ dài câu `VIS-LEN-001` xuống `35` từ (`45` từ với văn bản pháp lý) và quét cả câu trong ô bảng. Cả hai lệnh `scan` và `profile` đều trả mã lỗi `1` ngay khi gặp câu vượt ngưỡng.
 
 ### Sửa lỗi (Fixed)
 
@@ -127,7 +147,7 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 ### Thêm mới (Added)
 
 - Tích hợp 100% tập mẫu P0/P1/P2 và 18 chỉ số nhịp câu (`stylometry`) của `viet-humanize` vào báo cáo JSON của [scripts/vi_scanner.py](scripts/vi_scanner.py).
-- Mở rộng `SemanticMasker` để quét bên trong bảng Markdown, bảng HTML và chú thích tiếng Việt sau dấu `#` trong cây thư mục (`├──`, `└──`), đồng thời tự che phần tiếng Anh sau neo `<a id="english"></a>` trong tài liệu song ngữ.
+- Mở rộng `SemanticMasker` để quét bên trong bảng Markdown, bảng HTML và chú thích tiếng Việt sau dấu `#` trong cây thư mục (`├──`, `└──`), đồng thời tự che phần tiếng Anh sau thẻ đánh dấu `<a id="english"></a>` trong tài liệu song ngữ.
 - Bổ sung bộ nhận diện cụm dịch từng chữ trong tài liệu kỹ thuật (`khung hợp đồng`, `khung vận hành`, `khóa hợp đồng`, `giao kèo dữ liệu`, `khung chạy sẵn`, `hiện thực lớp`). Máy quét kiểm tra thêm lỗi xoay vòng động từ đầu cột bảng (`VIS-FMT-005`), thuộc tính `alt` ảnh nhồi từ khóa, chú thích cây thư mục quá `10` từ, hộp HTML `01` đến `04` trùng lặp và bọc dấu nháy ngược quanh từ tiếng Việt thường (`VIS-STRUCT-002`).
 
 ## [2.0.0] - 2026-11-10

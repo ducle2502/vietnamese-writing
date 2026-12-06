@@ -122,7 +122,7 @@ def selftest() -> int:
 def _add_scan_and_score_parsers(sub: Any, profile_choices: Sequence[str]) -> None:
     scan_p = sub.add_parser(
         "scan",
-        help=("Quét Markdown thô hoặc tệp UTF-8; tệp .docx tự đọc trực tiếp bằng mã (mặc định rà đủ các nhóm văn bản)"),
+        help=("Quét Markdown thô hoặc tệp UTF-8; tự động đọc trực tiếp tệp .docx (mặc định rà đủ các nhóm văn bản)"),
     )
     scan_p.add_argument("files", metavar="file", nargs="*", default=["-"], help="Một hoặc nhiều tệp hoặc '-' (stdin)")
     scan_p.add_argument("--profile", choices=profile_choices, default="all")
@@ -141,7 +141,7 @@ def _add_scan_and_score_parsers(sub: Any, profile_choices: Sequence[str]) -> Non
     mode_grp.add_argument(
         "--auto-only",
         action="store_true",
-        help="Chạy khô phần tự động và trả mã thoát 0 nếu qua scan_gate (không cấp điểm 100)",
+        help="Chạy thử phần tự động và trả mã trạng thái 0 nếu đạt scan_gate (chưa tính tổng điểm 100)",
     )
     score_p.add_argument("--json", action="store_true")
     score_p.add_argument("--output", type=Path)
@@ -163,7 +163,7 @@ def build_parser() -> argparse.ArgumentParser:
     ver_p.add_argument("--json", action="store_true")
     ver_p.add_argument("--output", type=Path)
 
-    list_p = sub.add_parser("list-rules", help="Liệt kê danh mục 55 quy tắc hiện có")
+    list_p = sub.add_parser("list-rules", help="Liệt kê danh mục 56 quy tắc hiện có")
     list_p.add_argument("--profile", choices=profile_choices, default="all")
     list_p.add_argument("--json", action="store_true")
 

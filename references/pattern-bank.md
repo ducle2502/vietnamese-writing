@@ -10,31 +10,31 @@ Phần này liệt kê 25 cấu trúc đặc trưng, 250 khuôn câu lắp ghép
 
 | Mã | Tên cấu trúc | Rule xử lý |
 | :--- | :--- | :--- |
-| `C01` | Cấu trúc Bánh kẹp 5 đoạn (5-Paragraph Sandwich) | `VIS-STRUCT-001`, `VIS-AI-005` |
+| `C01` | Cấu trúc mở–thân–kết 5 đoạn (5-Paragraph Sandwich) | `VIS-STRUCT-001`, `VIS-AI-005` |
 | `C02` | Nhịp đoạn văn Máy đếm nhịp (Paragraph Metronome) | `VIS-FMT-005` |
 | `C03` | Song hành phủ định sáo rỗng (Negative Parallelism) | `VIS-RHET-001` |
 | `C04` | Đóng khung nâng tầm kiểu Claude (More-than Framing) | `VIS-RHET-006` |
 | `C05` | Đóng khung đính chính kiểu GPT (Corrective Framing) | `VIS-RHET-008` |
 | `C06` | Đuôi phân từ bình luận hời hợt (Participial Tail) | `VIS-FMT-007`, `VIS-RHET-002` |
 | `C07` | Hội chứng né tránh từ "Là" & "Có" (Copula Avoidance) | `VIS-CLICHE-002` |
-| `C08` | Quy tắc Số 3 cưỡng bức (Compulsive Rule of Three) | `VIS-FMT-004` |
+| `C08` | Quy tắc Số 3 máy móc (Compulsive Rule of Three) | `VIS-FMT-004` |
 | `C09` | Dải phổ bao quát giả tạo (False Ranges) | `VIS-RHET-004` |
 | `C10` | Lạm dụng dấu gạch ngang dài (Formulaic Em-Dash `—`) | `VIS-FMT-003` |
 | `C11` | Danh sách Bullet In đậm + Hai chấm (Bold-Colon Listitis) | `VIS-FMT-001` |
 | `C12` | Nhịp câu cụt giả triết lý (Staccato Fragments) | `VIS-FMT-006`, `VIS-FMT-008` |
 | `C13` | Câu hỏi 1 chữ tự biên tự diễn (Fake-Suspense Q&A) | `VIS-FMT-008` |
-| `C14` | Giải thích "vì sao quan trọng" cưỡng bức (Matter-Claiming) | `VIS-RHET-008` |
+| `C14` | Giải thích tầm quan trọng gượng ép (Matter-Claiming) | `VIS-RHET-008` |
 | `C15` | Kết bài "Mặc dù thách thức... tương lai hứa hẹn" | `VIS-AI-005` |
 | `C16` | Lập luận "Ba phải – Dĩ hòa vi quý" (Fence-Sitting) | `VIS-RHET-009` |
 | `C17` | Cấu trúc đối xứng giả biện chứng (Tưởng chừng... nhưng...) | `VIS-RHET-007` |
 | `C18` | Ẩn dụ mở màn "Hãy tưởng tượng" (Forced Analogy) | `VIS-AI-006` |
 | `C19` | Câu điều kiện gom mọi độc giả | `VIS-AI-007` |
-| `C20` | Khoe phủ sóng truyền thông thừa thãi (Metacoverage) | `VIS-RHET-009` |
+| `C20` | Khoe được báo chí nhắc tới thừa thãi (Metacoverage) | `VIS-RHET-009` |
 | `C21` | Ví dụ giả định vô danh (Placeholder Examples) | `VIS-AI-002` và rà thủ công |
 | `C22` | Lặp luận điểm bằng cách tráo từ (Paraphrase Looping) | rà thủ công |
 | `C23` | Khen nịnh tâm lý người đọc quá đà (Dramatic Flattery) | `VIS-RHET-009` |
 | `C24` | Viết hoa Tiêu đề kiểu Tiếng Anh (Title Case) | `VIS-STRUCT-002` |
-| `C25` | Bội thực In đậm, Markdown sống & Emoji | `VIS-STRUCT-002` |
+| `C25` | Lạm dụng chữ in đậm, cú pháp Markdown thô và Emoji | `VIS-STRUCT-002` |
 
 ### 2. 250 khuôn câu AI
 
@@ -348,7 +348,7 @@ Cảm ơn bạn đã đồng hành đến cuối bài viết chuyên sâu này12
 | 4 | Tự bịa mục so sánh với công cụ lớn và mục "khi nào chọn công cụ khác". | Xóa mục không có dữ liệu kiểm chứng. |
 | 5 | Tự bịa bảng tiến độ `G1–G4` sáo rỗng. | Xóa bảng, thay bằng mốc số liệu thực tế. |
 | 6 | Xoay vòng động từ đồng nghĩa ở đầu ô bảng để lách cờ lặp từ. | Bỏ động từ dẫn đầu, ghi rõ tên tệp hoặc lớp. |
-| 7 | Dịch can thuật ngữ lập trình sang cụm tiếng Việt kỳ dị. | Dùng từ quen thuộc của lập trình viên hoặc giữ nguyên thuật ngữ. |
+| 7 | Dịch sát từng chữ thuật ngữ lập trình sang cụm tiếng Việt kỳ dị. | Dùng từ quen thuộc của lập trình viên hoặc giữ nguyên thuật ngữ. |
 | 8 | Phóng đại thao tác bình thường trong bảng chức năng và bảng phím tắt. | Ghi đúng thao tác, bỏ tính từ quảng cáo. |
 | 9 | Nhét tính từ quảng cáo rỗng vào tài liệu kỹ thuật. | Thay bằng thông số hoặc mô tả cơ chế. |
 | 10 | Tự phong chức danh tập đoàn và thuật ngữ quản trị dự án cho nhóm nhỏ. | Dùng chức danh thật và phạm vi thật. |
@@ -357,7 +357,7 @@ Cảm ơn bạn đã đồng hành đến cuối bài viết chuyên sâu này12
 | 13 | Chú thích cây thư mục và nhãn Mermaid viết dài như văn xuôi. | Giữ nhãn tối đa `8` chữ. |
 | 14 | Đặt tên tiêu đề và thanh điều hướng rườm rà kiểu sách giáo khoa. | Dùng tiêu đề ngắn, đúng chức năng mục. |
 | 15 | Tự thuyết minh bố cục tài liệu ở đầu hoặc cuối bài. | Xóa câu mô tả mục lục và câu kết lặp liên kết. |
-| 16 | Dựng kịch bản hù dọa rủi ro và phương án bù nhìn. | Nêu điều kiện và hệ quả cụ thể, bỏ phương án bù nhìn. |
+| 16 | Dựng kịch bản hù dọa rủi ro và phương án giả định yếu. | Nêu điều kiện và hệ quả cụ thể, bỏ phương án dựng sẵn để bác bỏ. |
 
 ### 4. Cách dùng
 
@@ -395,7 +395,7 @@ Phần này liệt kê 25 cấu trúc cú pháp dịch sát, 250 khuôn câu và
 | `G22` | Liên từ đặt lùi sau Chủ ngữ & dịch cào bằng | `VIS-TRANS-007`, `VIS-TRANS-012` |
 | `G23` | Giới từ phân công 由 (Do) dịch thành câu bị động | `VIS-TRANS-012` |
 | `G24` | Hậu tố "Mang tính..." & Bị động chắp dính Hàn – Nhật | `VIS-TRANS-010` |
-| `G25` | Mệnh đề SOV Nhật – Hàn dồn động từ xuống đáy câu | `VIS-TRANS-014` |
+| `G25` | Mệnh đề SOV Nhật – Hàn dồn động từ xuống cuối câu | `VIS-TRANS-014` |
 
 ### 2. 250 khuôn câu dịch thô
 
@@ -429,7 +429,7 @@ Tiến hành một cuộc điều tra toàn diện về
 Thực hiện một sự quan sát kỹ lưỡng đối với49.
 ```
 
-#### 02. Trạng ngữ "Một cách..." & Cụm giới từ tiếng Anh dịch can (25 mẫu)
+#### 02. Trạng ngữ "Một cách..." & Cụm giới từ tiếng Anh dịch sát cấu trúc (25 mẫu)
 
 ```text
 Một cách nhanh chóng
@@ -742,4 +742,38 @@ Phần này tổng hợp các nhóm lỗi mới tích hợp từ khảo sát bá
 [Khẳng định tuyệt đối]  trái luật         -> chưa phù hợp với quy định
 [Tiêu đề listicle]      Bảy khái niệm...  -> Khái niệm cơ bản
 [Câu cụt kéo CV]        Nổi lên ba tồn tại. Cần xử lý ngay. -> KTNB ghi nhận ba tồn tại.
+```
+
+### Danh sách kiểm tra bổ sung ở Bước 2
+
+| Điểm kiểm tra | Điều kiện gắn lỗi | Cách xử lý |
+| :--- | :--- | :--- |
+| Lệch thể thời gian | Cùng một phát hiện nhưng phần mô tả, bảng tiến độ và kiến nghị dùng lẫn "đã", "đang", "sẽ", "chưa". | Thống nhất trạng thái theo cùng mốc ngày xác nhận. |
+| Đồng hóa trích dẫn | Ý kiến giải trình trong ngoặc kép của đơn vị bị viết lại thành giọng văn bóng bẩy giống phần thân báo cáo. | Giữ nguyên văn phần trích dẫn trong ngoặc kép. Chỉ tóm gọn phần tường thuật gián tiếp khi giữ nguyên cam kết. |
+| Đoạn kết tóm tắt lặp ý | Báo cáo kiểm toán hoặc quản trị khép lại bằng đoạn tóm tắt lặp thân bài mà thiếu quyết định, đầu mối hay hạn xử lý. | Xóa đoạn tóm tắt lặp ý, kết bằng quyết định cần duyệt và đầu mối (trừ điều khoản hiệu lực và Kết luận kiểm toán QĐ `08/2024/QĐ-KTNN`). |
+
+### Chống lỗi ghép tính từ vật lý dịch sát
+
+Bảng này là nguồn chuẩn về cặp mẫu sửa và toàn bộ ngoại lệ giữ nguyên cho nhóm tính từ vật lý dịch sát.
+
+| Nhóm tính từ | Câu vướng lỗi dịch sát | Cách viết rõ nghĩa theo trạng thái thật | Ngoại lệ giữ nguyên |
+| :--- | :--- | :--- | :--- |
+| `cứng` | "Hệ thống khóa cứng, chốt cứng ngày 15/10." | Hệ thống khóa cố định, bắt buộc chốt hạn 15/10 không ngoại lệ. | "ổ cứng", "bản cứng", "phần cứng", "cứng rắn", quy phạm công ước quốc tế, hàng rào công trường |
+| `trắng` | "Kỹ sư xóa trắng bảng và gỡ trắng danh sách." | Kỹ sư xóa toàn bộ dữ liệu bảng và gỡ hết danh sách cho phép. | "mất trắng", "trắng tay", "tẩy trắng", "giấy trắng mực đen", "màn hình trắng", "trang trắng", "áo trắng", "nền trắng" |
+| `mềm` | "Tạm thời xóa mềm bản ghi và đặt hạn mềm." | Tạm ẩn bản ghi khỏi giao diện và đặt mốc nhắc dự kiến. | "phần mềm", "luật mềm" quốc tế, "xóa mềm" trong SQL/ORM |
+| `chết` | "Hồ sơ kẹt chết vì quá hạn chết ngày 20/11." | Hồ sơ ngừng xử lý hẳn vì quá thời hạn bắt buộc ngày 20/11. | "người chết", nghĩa y học hay ngành cơ khí |
+| `trần` | "Áp dụng số trần 5% theo quy định nội bộ." | Áp dụng giới hạn tối đa 5% theo quy định nội bộ. | "giá trần", "lãi suất trần", "số tiền trần", "trần nhà" |
+| `lạnh/khô/sống` | "Chạy khô quy trình bằng dữ liệu sống rồi đọc lạnh." | Chạy thử quy trình trên bản sao tách biệt trước khi đọc soát độc lập. | "chạy khô" máy bơm/khô dầu, "kho lạnh", "đóng băng", "làm sạch dữ liệu", "dữ liệu sống" sinh học |
+| `lõi` | "Xử lý hai vấn đề lõi và lỗi lõi trước tuần sau." | Xử lý hai vấn đề trọng tâm và lỗi nghiêm trọng nhất trước tuần sau. | "giá trị cốt lõi", "công nghệ lõi" kỹ thuật |
+| `gắt` | "Đơn vị siết gắt đầu vào và lọc gắt hồ sơ." | Đơn vị kiểm soát nghiêm ngặt đầu vào và sàng lọc chặt chẽ hồ sơ. | Không có ngoại lệ sau động từ xử lý (chỉ giữ nghĩa gốc như "nắng gắt", "giọng gắt") |
+
+Các biến thể mới hay khẩu ngữ đặt sai chuẩn đều quy chiếu theo năm trục thay thế trong bảng trên.
+
+```text
+[Chỉnh từ ghép mới]  bóp cứng hạn mức    -> giới hạn chặt hạn mức
+[Chỉnh từ ghép mới]  cắt trắng quyền     -> thu hồi toàn bộ quyền
+[Chỉnh từ ghép mới]  khóa sạch tài khoản -> khóa toàn bộ tài khoản
+[Chỉnh từ ghép mới]  đẩy thẳng sang prod -> chuyển trực tiếp sang vận hành
+[Chỉnh từ ghép mới]  lọc mềm điều kiện   -> lọc tạm theo điều kiện
+[Tránh khẩu ngữ]     lọc rát / chạy tươi -> sàng lọc chặt chẽ / chạy bản mới nhất
 ```

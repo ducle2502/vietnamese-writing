@@ -18,8 +18,16 @@ def _tracked_files() -> list[Path]:
     if git_exe is None:
         return [p for p in ROOT.rglob("*") if p.is_file() and "raw" not in p.parts and ".git" not in p.parts]
     try:
-        out = subprocess.run(  # noqa: S603
+        tracked = subprocess.run(  # noqa: S603
             [git_exe, "ls-files", "-z"],
+            cwd=ROOT,
+            capture_output=True,
+            check=True,
+            text=True,
+            encoding="utf-8",
+        ).stdout
+        untracked = subprocess.run(  # noqa: S603
+            [git_exe, "ls-files", "--others", "--exclude-standard", "-z"],
             cwd=ROOT,
             capture_output=True,
             check=True,
@@ -28,7 +36,8 @@ def _tracked_files() -> list[Path]:
         ).stdout
     except (OSError, subprocess.CalledProcessError):
         return [p for p in ROOT.rglob("*") if p.is_file() and "raw" not in p.parts and ".git" not in p.parts]
-    return [ROOT / rel for rel in out.split("\0") if rel and not rel.startswith("raw/")]
+    rels = [r for r in (tracked + "\0" + untracked).split("\0") if r and not r.startswith("raw/")]
+    return [ROOT / rel for rel in sorted(set(rels))]
 
 
 class TestNdaGuard(unittest.TestCase):

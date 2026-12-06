@@ -1,13 +1,13 @@
-# Danh mục 55 quy tắc trong `scripts/vi_scanner.py`
+# Danh mục 56 quy tắc trong `scripts/vi_scanner.py`
 
-Bảng tra cứu nhanh 55 mã quy tắc thuộc 6 nhóm khi đọc kết quả JSON từ lệnh `python scripts/vi_scanner.py scan`.
+Bảng tra cứu nhanh 56 mã quy tắc thuộc 6 nhóm khi đọc kết quả JSON từ lệnh `python scripts/vi_scanner.py scan`.
 
 ## Nhóm 1: Rào đón và dàn dựng kiểu chatbot (`AI_META_AND_STAGING`)
 
 | Mã quy tắc | Mức | Dấu hiệu nhận diện | Cách viết lại tự nhiên |
 | :--- | :---: | :--- | :--- |
 | `VIS-AI-001` | `error` | Câu rào đón hoặc nịnh người dùng của chatbot (`Chắc chắn rồi! Dưới đây là`, `Một câu hỏi rất hay`, `Hy vọng thông tin này hữu ích`, `Là một mô hình ngôn ngữ`) hoặc hộp răn đe pháp lý tự phát. | Cắt bỏ hoàn toàn câu giao tiếp với người nhập lệnh và hộp giảng đạo lý thừa, vào trực tiếp thông tin chính. |
-| `VIS-AI-002` | `error` | Chỗ trống chưa điền (`[Điền tên...]`, `[Chèn...]`) hoặc đuôi theo dõi nguồn chatbot (`utm_source=chatgpt.com`). | Điền thông tin thật hoặc xóa bỏ phần đuôi theo dõi trong đường dẫn. |
+| `VIS-AI-002` | `error` | Chỗ trống chưa điền (`TODO`, `TBD`, `FIXME`, `[Điền tên...]`, `[Chèn...]`, `[TBA]`, `[cần bổ sung]`, `[chờ số liệu]`, `[cập nhật sau]`, `[tên đơn vị]`, `[số liệu]`, `???`) hoặc đuôi theo dõi (`utm_source=chatgpt.com`). | Điền thông tin thật, xóa thẻ giữ chỗ hoặc xóa phần đuôi theo dõi trong đường dẫn. |
 | `VIS-AI-003` | `warning` | Mở bài chung chung sáo rỗng (`Trong bối cảnh... ngày càng phát triển`). | Mở trực tiếp bằng sự kiện, con số hoặc vấn đề thực tế của chủ thể. |
 | `VIS-AI-004` | `error` | Câu dẫn dắt vòng vo (`Hãy cùng khám phá...`, `Câu hỏi đặt ra là... Câu trả lời là`, `Đó mới là điều quan trọng`, `thành thật mà nói`, `nói thẳng ra`, `điều thú vị là`, `mấu chốt nằm ở chỗ`). | Nêu rõ luận điểm hoặc số liệu ngay từ câu đầu. |
 | `VIS-AI-005` | `warning` | Đoạn kết hứa hẹn tương lai chung chung (`Tóm lại... hứa hẹn mở ra kỷ nguyên mới`, `Dù đối mặt thách thức... vẫn vươn lên`). | Kết bằng kết luận giới hạn trong bằng chứng hoặc bước hành động cụ thể. |
@@ -26,21 +26,21 @@ Bảng tra cứu nhanh 55 mã quy tắc thuộc 6 nhóm khi đọc kết quả J
 | `VIS-RHET-006` | `warning` | Khung nâng tầm nhận định thiếu bằng chứng (`Hơn cả một X, đây là Y`, `Không phải X, mà chính là Y`). | Mô tả trực tiếp đầu ra hoặc tác nghiệp thực tế của công cụ. |
 | `VIS-RHET-007` | `warning` | Cấu trúc tạo kịch tính giả (`Tưởng chừng..., nhưng...`, `Thoạt nhìn..., song...`) lặp lại dày đặc trong văn bản. | Ghi rõ quy mô lỗi, số bản ghi ảnh hưởng và bước xử lý cần làm. |
 | `VIS-RHET-008` | `warning` | Khung đính chính (`Thay vì chỉ dựa vào X...`, `Điều này quan trọng vì...`) không kèm số liệu đối chiếu. | Bỏ vế đính chính hiển nhiên, giữ số liệu so sánh hai phương án. |
-| `VIS-RHET-009` | `error` | Lập luận ba phải, khen nịnh người đọc hoặc khoe phủ sóng truyền thông thay cho bằng chứng. | Chọn một kết luận, nêu tiêu chí phân ranh và dẫn nguồn báo chí cụ thể. |
-| `VIS-RHET-010` | `warning` | Phản biện khống tự dựng ý kiến giả định (`Nhiều người có thể cho rằng...`, `Điều này không có nghĩa là...`) hoặc câu triết lý sáo (`là ngôn ngữ của`). | Bỏ ý kiến giả định và câu triết lý sáo. Nêu rõ số liệu đối chiếu và điều kiện thực tế. |
+| `VIS-RHET-009` | `error` | Lập luận ba phải, khen nịnh người đọc hoặc khoe được báo chí nhắc tới thay cho bằng chứng. | Chọn một kết luận, nêu tiêu chí phân ranh và dẫn nguồn báo chí cụ thể. |
+| `VIS-RHET-010` | `warning` | Tự dựng ý kiến phản đối giả định (`Nhiều người có thể cho rằng...`, `Điều này không có nghĩa là...`) hoặc câu triết lý sáo (`là ngôn ngữ của`). | Bỏ ý kiến giả định và câu triết lý sáo. Nêu rõ số liệu đối chiếu và điều kiện thực tế. |
 
 ## Nhóm 3: Định dạng và nhịp đoạn máy móc (`AI_STRUCTURAL_AND_FORMATTING`)
 
 | Mã quy tắc | Mức | Dấu hiệu nhận diện | Cách viết lại tự nhiên |
 | :--- | :---: | :--- | :--- |
-| `VIS-FMT-001` | `warning` | Từ 3 dòng danh sách liên tiếp đóng khuôn `- **Nhãn in đậm:**` hoặc `- **Nhãn.**` rồi giải thích rập khuôn. | Bỏ nhãn giả đầu dòng, viết thành câu hoàn chỉnh hoặc gộp gọn các ý cùng loại. |
+| `VIS-FMT-001` | `warning` | Từ 3 dòng danh sách liên tiếp hoặc từ 5 mục chiếm từ 80% đóng khuôn nhãn in đậm đầu dòng (loại trừ bảng thuật ngữ, thẻ phát hiện kiểm toán 3–7 trường hoặc `Bên A/Bên B`). | Bỏ nhãn giả đầu dòng, viết thành câu hoàn chỉnh hoặc gộp gọn các ý cùng loại. |
 | `VIS-FMT-002` | `warning` | Đặt quá nhiều từ nối sách vở đầu câu (`Hơn nữa,`, `Thêm vào đó,`, `Bên cạnh đó,`, `Ngoài ra,`) từ 3 lần trong một đoạn. | Mở câu bằng chủ thể thực hiện hành động hoặc nối nhân quả trực tiếp. |
 | `VIS-FMT-003` | `error` | Dùng dấu gạch ngang dài (`—`, `--`), gạch ngang nối mệnh đề (` – `) hoặc dấu chấm phẩy (`;`) kiểu tiếng Anh trên cả 7 nhóm. | Thay bằng dấu phẩy, dấu hai chấm, ngoặc đơn hoặc tách câu ngắn. |
 | `VIS-FMT-004` | `error` | Xếp chồng 3 tính từ khen ngợi theo nhịp văn mẫu (`nhanh chóng, chính xác và hiệu quả`, `chạy mượt mà trên cả`). | Thay bằng chỉ tiêu định lượng cụ thể (thời gian, số lượng, tỷ lệ lỗi). |
 | `VIS-FMT-005` | `warning` | Từ 4 đoạn liên tiếp có độ dài quá đều (`CV < 0,15`) hoặc 3 câu liền nhau mở đầu cùng một từ (trừ dòng bảng và mục `Bước/Phần/Điều`). Nhận diện cả lỗi xoay vòng động từ đồng nghĩa đầu cột bảng để lách máy quét. | Chia đoạn theo ý thực tế, đổi chủ ngữ mở câu tự nhiên và bỏ động từ dẫn đầu trong ô bảng kỹ thuật. |
-| `VIS-FMT-006` | `error` | Chuỗi từ 3 câu cực ngắn liên tiếp dưới `6` từ mỗi câu dùng như khẩu hiệu (`Không ngoại lệ. Không trì hoãn. Không thỏa hiệp.`) hoặc câu cụt thiếu chủ ngữ dùng để kéo `CV` trong `audit_report` (`"Nổi lên ba tồn tại."`). | Gộp hoặc viết thành câu `7–10` từ đủ chủ ngữ, vị ngữ, hành động và thời hạn rõ ràng. |
-| `VIS-FMT-007` | `warning` | Đuôi phân từ bình luận sau dấu phẩy (`..., từ đó khẳng định`, `..., góp phần thúc đẩy`) không bổ sung dữ kiện mới. | Chấm câu ngay sau dữ kiện hoặc thay vế đuôi bằng số liệu mới. |
-| `VIS-FMT-008` | `error` | Câu hỏi mồi một chữ tự biên tự diễn (`Và phần tuyệt vời nhất?`, `Kết quả?`) đi cùng chuỗi câu cụt. | Bỏ câu hỏi mồi và nối trực tiếp hai mệnh đề thành câu đủ chủ ngữ, vị ngữ. |
+| `VIS-FMT-006` | `error` | Chuỗi từ 3 câu cực ngắn liên tiếp dưới `6` từ mỗi câu dùng như khẩu hiệu (`Không ngoại lệ. Không trì hoãn. Không thỏa hiệp.`) hoặc câu cụt thiếu chủ ngữ dùng để tăng biến thiên độ dài câu (`CV`) trong `audit_report` (`"Nổi lên ba tồn tại."`). | Gộp hoặc viết thành câu `7–10` từ đủ chủ ngữ, vị ngữ, hành động và thời hạn rõ ràng. |
+| `VIS-FMT-007` | `warning` | Vế bình luận nối sau dấu phẩy (`..., từ đó khẳng định`, `..., góp phần thúc đẩy`) không bổ sung dữ kiện mới. | Chấm câu ngay sau dữ kiện hoặc thay vế nối bằng số liệu mới. |
+| `VIS-FMT-008` | `error` | Câu hỏi tu từ ngắn tự hỏi tự đáp (`Và phần tuyệt vời nhất?`, `Kết quả?`) đi cùng chuỗi câu cụt. | Bỏ câu hỏi tu từ và nối trực tiếp hai mệnh đề thành câu đủ chủ ngữ, vị ngữ. |
 
 ## Nhóm 4: Dịch từng chữ từ tiếng Anh (`TRANSLATIONESE_EN_VI`)
 
@@ -76,19 +76,20 @@ Bảng tra cứu nhanh 55 mã quy tắc thuộc 6 nhóm khi đọc kết quả J
 
 | Mã quy tắc | Mức | Dấu hiệu nhận diện | Cách viết lại tự nhiên |
 | :--- | :---: | :--- | :--- |
-| `VIS-LEX-001` | `warning` | Dùng sai nghĩa từ Hán - Việt (`thực chứng`, `yếu điểm`, `miễn trừ`, `chuẩn mực`) hoặc sai chính tả (`sồn sã`, `chỉnh chu`, `cập nhập`, `khuyên góp`, `bất chắc`). Nhận diện cả khung dịch từng chữ (`khung + <danh từ>`, `hiện thực + <danh từ>`, `chặn cứng`), `"khoảng trống"` trừu tượng, rác AI (`nói thẳng`, `ghi nhận thẳng`, `nhìn thẳng vào vấn đề`, `khóa số liệu`, `neo/nén/siết/đóng khung/bóc tách`; giữ ngoại lệ `đi thẳng vào vấn đề/nội dung`) và từ lậm convert. | Dùng đúng từ chuẩn (`dựa trên bằng chứng`, `điểm yếu`, `chỉn chu`, `quyên góp`, `bất trắc`, phần còn thiếu), bỏ chữ `thẳng` dư thừa và đổi sang động từ tự nhiên (`xác định rõ`, `phân tích`, `rút gọn`). |
+| `VIS-LEX-001` | `warning` | Dùng sai nghĩa từ Hán - Việt (`thực chứng`, `yếu điểm`, `miễn trừ`, `chuẩn mực`) hoặc sai chính tả (`sồn sã`, `chỉnh chu`, `cập nhập`, `khuyên góp`, `bất chắc`). Nhận diện cả khung dịch từng chữ (`khung + <danh từ>`, `hiện thực + <danh từ>`, `chặn cứng`), `"khoảng trống"` trừu tượng, rác AI (`nói thẳng`, `ghi nhận thẳng`, `nhìn thẳng vào vấn đề`, `khóa số liệu`, `neo/nén/siết/đóng khung/bóc tách`; giữ ngoại lệ `đi thẳng vào vấn đề/nội dung`) và từ dịch máy Hán - Việt thô. | Dùng đúng từ chuẩn (`dựa trên bằng chứng`, `điểm yếu`, `chỉn chu`, `quyên góp`, `bất trắc`, phần còn thiếu), bỏ chữ `thẳng` dư thừa và đổi sang động từ tự nhiên (`xác định rõ`, `phân tích`, `rút gọn`). |
 | `VIS-LEX-002` | `warning` | Dịch ngược từ tiếng Anh đã quen dùng (`thư điện tử`, `yêu cầu kéo`, `trang mạng`), chêm tiếng Anh tùy tiện (`booking lịch`, `workaround`) hoặc bê nguyên mã bảng, công thức kỹ thuật vào văn xuôi. | Giữ nguyên từ đã quen dùng (`email`, `pull request`, `web`, `placeholder`), diễn đạt bằng tiếng Việt cho từ chêm tùy tiện và giải thích thuật ngữ theo ngôn ngữ nghiệp vụ. |
 | `VIS-TONE-001` | `warning` | Chào sồn sã (`Anh X ơi,`), dùng khẩu ngữ suồng sã (`rủi ro sát sườn`, `cố bấm nút`, `trực chiến 24/7`, `tử huyệt`), từ rút gọn sổ ghi chú (`rà`, `trình duyệt` dạng động từ, `chốt`, `vướng`, `hạn gửi`, `tiến độ thật`), `chuẩn chỉnh`, tự khoe xếp loại hoặc khen xã giao. | Giữ giọng điềm tĩnh, mở rộng động từ đầy đủ (`rà soát`, `trình phê duyệt`, `xác định`, `vướng mắc`, `thời hạn phát hành`, `đúng chuẩn`) và bỏ câu tự khen. |
 | `VIS-TONE-002` | `warning` | Bê động từ điều tra hình sự, cổ văn hoặc báo chí (`phát lộ`, `phát giác`, `bại lộ`, `vạch trần`, `phơi bày`, `hé lộ`) vào báo cáo, dữ liệu kỹ thuật. Chặn cả cụm kịch tính hóa sự cố hoặc con số (`sập API`, `gây tê liệt`, `khủng hoảng hệ thống`, `vỏn vẹn`, `giậm chân tại chỗ`). | Dùng động từ trung tính (`phát hiện`, `ghi nhận`, `bộc lộ`), mô tả đúng hiện tượng kỹ thuật (`mất kết nối`, `giữ nguyên ở mức`) và bỏ từ bình phẩm số liệu. |
 | `VIS-TONE-003` | `warning` | Khẳng định tuyệt đối (`lỗi thời so với pháp luật`, `trái với pháp luật`, `trái luật`, `sai luật`, `đối chiếu 100%`) hoặc quy kết động cơ (`cố tình che giấu`, `thiếu trách nhiệm`) vượt quá bằng chứng. | Nêu rõ văn bản hiệu lực, cỡ mẫu kiểm tra và ngoại lệ đã xác minh, hoặc dùng diễn đạt thận trọng (`chưa phù hợp với quy định`). |
 | `VIS-STRUCT-001` | `warning` | Tự thuyết minh bố cục hoặc tài liệu (`Để tránh trùng lặp...`, `Bảng dưới đây trình bày...`, `Tài liệu X mô tả chi tiết...`, `ghi lại lý do chọn`), lộ nhãn dàn ý (`Điểm nghẽn:`, `Bước ngoặt tư duy:`) hoặc đếm tuần tự né máy quét. | Xóa câu giải thích bố cục và nhãn dàn ý, nối trực tiếp mạch nội dung hoặc gộp liên kết vào danh sách. |
-| `VIS-STRUCT-002` | `warning` | Ký tự ẩn, chồng dấu `****`, lỗi `#REF!`, viết `Thiếu -10%`, mũi tên `->`, emoji trang trí và phần trăm dấu chấm `59.9%`. Bao gồm tiêu đề Title Case kiểu Anh, tiêu đề dịch thô (`Cách sử dụng dòng lệnh`, `Bảng nội dung`), mục con đơn độc, lặp từ gần nhau, `alt` ảnh nhồi từ khóa và hộp HTML `01` đến `04` lặp bảng. Kiểm tra thêm chú thích `#` cây thư mục quá `10` từ, nháy ngược bọc từ Việt thường và dòng `Tổng cộng` cộng sai. Rule này cũng rà lặp tóm tắt bảng, trích dẫn cộc lốc, mở đầu ghi chú `"Có vì"` và nguyên tắc số liệu `.docx`. | Chuẩn hóa dấu phẩy thập phân tiếng Việt, đặt tiêu đề động từ trực tiếp và khử từ lặp sát nhau. Giữ `alt` ảnh cùng chú thích cây thư mục ngắn gọn, cộng khớp dòng tổng, bỏ phần tóm tắt lặp bảng và nêu chủ đề kèm số hiệu văn bản. Trong báo cáo giám sát, tách riêng tỷ lệ không lỗi và còn lỗi, ghi đủ `Tử số/Mẫu số (%)` và đối soát theo giá trị tuyệt đối. |
+| `VIS-STRUCT-002` | `warning` | Ký tự ẩn, chồng dấu `****`, lỗi `#REF!`, mũi tên `->`, emoji trang trí và số phần trăm dùng dấu chấm (`59.9%`). Bao gồm tiêu đề nhảy cấp hay rỗng xếp chồng và nhãn ngắn ở `audit_report`. Rà ô bảng trống ở mọi chế độ, còn thiếu đơn vị, thiếu kỳ hay dấu `+` biến động chạy ở `audit_report` và Phụ lục La Mã ở `legal`. Ngoài ra rà biểu đồ định lượng thiếu chú thích hoặc nguồn, dẫn chiếu bảng biểu không khớp, danh sách đơn lẻ hoặc lẫn dấu câu. Trình đọc `.docx` chuyển văn bản, kiểu `Heading 1–6` và bảng (kể cả bảng bố cục không viền Nghị định 30). Các thẻ `<w:drawing>`, `<c:chart>`, `<w:numPr>` và `<w:b/>` bị bỏ qua nên kiểm tra biểu đồ và danh sách chỉ chạy trên Markdown. | Chuẩn hóa dấu phẩy thập phân, đặt tiêu đề kết quả kèm phạm vi và khử từ lặp. Ghi đủ đơn vị, kỳ dữ liệu, dấu `+` cho biến động dương và dẫn chiếu hai chiều bảng biểu. Bổ sung chú thích đánh số kèm dòng nguồn cạnh biểu đồ định lượng và thống nhất dấu câu danh sách. |
 | `VIS-STRUCT-003` | `warning` | Lộ trình giả `G1–G4`, bảng giải thích điều hiển nhiên hoặc kịch bản hù dọa rủi ro, chỉ gắn cờ để rà thủ công. | Xóa bảng sáo rỗng, thay bằng mốc kiểm chứng hoặc điều kiện cụ thể. |
 | `VIS-STRUCT-004` | `warning` | Lọt mã theo dõi hồ sơ nội bộ (`EV-xx`, `WP-xx`, `CL-xx`, `GAP-xx`) hoặc lời tự kể thay thế phương án cũ trong văn bản gửi ngoài. | Gỡ mã nội bộ, dẫn tên biên bản kiểm chứng thực tế và bỏ lời tự kể quá trình soạn thảo. |
-| `VIS-LEN-001` | `error` | Câu văn xuôi hoặc câu trong ô bảng dài quá `35` từ (`45` từ với văn bản pháp lý), báo lỗi ngay trên `scan` và `score`. Bắt cả câu từ `28` từ nối từ `6` vế dấu phẩy hoặc mở đầu vòng vo (`Việc ...`, `Thông qua việc...`, `Liên quan đến vấn đề...`, `với mục đích nhằm`). Trọng số phạt lũy tiến từ `1,0` lên tới `2,5` theo số từ vượt trần. | Cắt bỏ cụm mở đầu vòng vo và chuyển danh sách dài sang gạch đầu dòng. Tách câu dài thành `2` đến `3` câu ngắn độc lập (`15` đến `25` từ mỗi câu), mỗi câu một chủ thể và một động từ chính. |
+| `VIS-STRUCT-005` | `warning` | Viết hoa `Điểm`, `Khoản` giữa câu hoặc trong ngoặc đơn, hay viết thường `phần`, `chương`, `mục`, `tiểu mục`, `điều` trước tên văn bản cụ thể. | Chỉ viết hoa `Điểm`, `Khoản` đầu câu hay đầu dòng. Giữa câu viết thường `điểm`, `khoản` và viết hoa `Phần`, `Chương`, `Mục`, `Tiểu mục`, `Điều`. |
+| `VIS-LEN-001` | `error` | Câu văn xuôi hoặc câu trong ô bảng dài quá `35` từ (`45` từ với văn bản pháp lý), báo lỗi ngay trên `scan` và `score`. Bắt cả câu từ `28` từ nối từ `6` vế dấu phẩy hoặc mở đầu vòng vo (`Việc ...`, `Thông qua việc...`, `Liên quan đến vấn đề...`, `với mục đích nhằm`). Trọng số phạt lũy tiến từ `1,0` lên tới `2,5` theo số từ vượt ngưỡng. | Cắt bỏ cụm mở đầu vòng vo và chuyển danh sách dài sang gạch đầu dòng. Tách câu dài thành `2` đến `3` câu ngắn độc lập (`15` đến `25` từ mỗi câu), mỗi câu một chủ thể và một động từ chính. |
 ## Nguồn, độ mạnh và ngoại lệ
 
-Bảng dưới đây ghi rõ trạng thái nguồn cho 23 rule từng thiếu nguồn hoặc mới bổ sung. `source_status=verified` nghĩa là có nguồn công khai. `source_status=missing` nghĩa là chưa xác định được nguồn và không tự gán `internal`.
+Bảng dưới đây ghi rõ trạng thái nguồn cho 24 quy tắc từng thiếu nguồn hoặc mới bổ sung. `source_status=verified` nghĩa là có nguồn công khai. `source_status=missing` nghĩa là chưa xác định được nguồn và không tự gán `internal`.
 
 | STT | Mã quy tắc | `source_status` | `evidence_strength` | Ngoại lệ chính |
 | :---: | :--- | :---: | :---: | :--- |
@@ -115,8 +116,9 @@ Bảng dưới đây ghi rõ trạng thái nguồn cho 23 rule từng thiếu ng
 | 21 | `VIS-TRANS-013` | `missing` | `medium` | direct_quotes |
 | 22 | `VIS-TRANS-014` | `missing` | `medium` | code_block |
 | 23 | `VIS-TRANS-015` | `verified` | `strong` | direct_quotes, code_block |
+| 24 | `VIS-STRUCT-005` | `missing` | `medium` | code_block, direct_quotes |
 
-Toàn bộ 55 rule hiện có 51 rule `verified` và 4 rule `missing`. Không rule nào được gán `internal` khi chưa có xác nhận nguồn nội bộ thật.
+Toàn bộ 56 quy tắc hiện có 51 quy tắc `verified` và 5 quy tắc `missing`. Không quy tắc nào được gán `internal` khi chưa có xác nhận nguồn nội bộ thật.
 
 ## Bảng dương tính giả cho người đọc
 

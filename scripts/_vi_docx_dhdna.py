@@ -12,6 +12,7 @@ import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from _vi_doc_structure import extract_docx_borderless_layout_lines
 from _vi_masker import SemanticMasker, filter_markdown_table_columns
 
 if TYPE_CHECKING:
@@ -191,6 +192,7 @@ def extract_docx_text_and_meta(path: Path, ignore_cols: set[int] | None = None) 
         "modified": "",
         "paragraph_blocks": 0,
         "table_blocks": 0,
+        "borderless_layout_tables": 0,
         "template_title_mismatch": None,
     }
     ig = ignore_cols or set()
@@ -208,8 +210,10 @@ def extract_docx_text_and_meta(path: Path, ignore_cols: set[int] | None = None) 
                     meta["paragraph_blocks"] += 1
                     blocks.append(f"{'#' * lvl} {txt}" if lvl > 0 else txt)
             elif child.tag == _DOCX_W_TBL:
-                tbl_md = _extract_docx_table_md(child, ig)
-                if tbl_md:
+                if (layout_lines := extract_docx_borderless_layout_lines(child)) is not None:
+                    meta["borderless_layout_tables"] += 1
+                    blocks.extend(layout_lines)
+                elif tbl_md := _extract_docx_table_md(child, ig):
                     meta["table_blocks"] += 1
                     blocks.append(tbl_md)
     meta["template_title_mismatch"] = _detect_docx_title_mismatch(meta["core_title"], blocks)
@@ -265,7 +269,7 @@ def count_vi_syllables(text: str) -> int:
 
 
 def extract_anchored_facts(masked_all_text: str) -> tuple[int, float]:
-    """Đếm dữ kiện có neo (ngày tháng, số kèm đơn vị/%, đầu mối) và tỷ lệ dòng cấu trúc bảng/danh sách."""
+    """Đếm dữ kiện có căn cứ (ngày tháng, số kèm đơn vị/%, đầu mối) và tỷ lệ dòng cấu trúc bảng/danh sách."""
     spans: list[tuple[int, int]] = []
     for regex in (_DATE_FACT_RE, _NUM_UNIT_FACT_RE, _ACTOR_FACT_RE):
         spans.extend((m.start(), m.end()) for m in regex.finditer(masked_all_text))
@@ -298,12 +302,12 @@ def _sentence_length_stats(lengths: Sequence[int], *, max_table_sent: int = 0) -
     mean_len = statistics.mean(lengths) if lengths else 0.0
     cv = (statistics.pstdev(lengths) / mean_len) if len(lengths) >= 3 and mean_len else 0.0
     if len(lengths) >= 4 and cv < 0.30:
-        warnings.append(f"Độ dài câu quá đều (CV={cv:.2f} < 0.30) — thiếu nhịp câu ngắn xen câu dài.")
+        warnings.append(f"Độ dài câu quá đều (CV={cv:.2f} < 0.30), thiếu nhịp câu ngắn xen câu dài.")
     if mean_len > 28:
-        warnings.append(f"Câu trung bình khá dài ({mean_len:.1f} từ) — nên tách bớt mệnh đề phụ.")
+        warnings.append(f"Câu trung bình khá dài ({mean_len:.1f} từ), nên tách bớt mệnh đề phụ.")
     max_len = max(max(lengths, default=0), max_table_sent)
     if max_len > 35:
-        warnings.append(f"Có câu dài tới {max_len} từ (> 35 từ) — cần tách thành các câu ngắn độc lập.")
+        warnings.append(f"Có câu dài tới {max_len} từ (> 35 từ), cần tách thành các câu ngắn độc lập.")
     return mean_len, cv, warnings
 
 
@@ -488,7 +492,7 @@ def detect_thin_paragraphs(norm_text: str) -> list[ThinParagraphItem]:
                     "syllables": syls,
                     "facts_count": facts,
                     "facts_per_100": round(density, 2),
-                    "reason": "0 dữ kiện neo" if facts == 0 else "mật độ < 1,0 dữ kiện/100 âm tiết",
+                    "reason": "0 dữ kiện kiểm chứng" if facts == 0 else "mật độ < 1,0 dữ kiện/100 âm tiết",
                     "excerpt": excerpt,
                 }
             )

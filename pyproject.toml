@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vietnamese-writing"
-version = "3.0.0"
+version = "3.1.0"
 description = "Kỹ năng viết, biên tập và kiểm tra tiếng Việt tự nhiên kèm công cụ dòng lệnh vi_scanner.py cho AI Agent"
 readme = "README.md"
 authors = [{ name = "Duc Le (ducle2502)" }]
@@ -119,7 +119,7 @@ max-nested-blocks = 4
 max-statements-in-try = 6
 
 [tool.code_limits]
-# Giới hạn vật lý về kích thước tệp, hàm, lớp và literal dữ liệu do tests/test_code_limits.py kiểm tra
+# Giới hạn kích thước tối đa của tệp, hàm, lớp và literal dữ liệu do tests/test_code_limits.py kiểm tra
 paths = ["scripts", "tests"]
 max_file_lines = 500
 max_function_lines = 55

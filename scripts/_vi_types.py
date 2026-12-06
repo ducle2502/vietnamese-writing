@@ -21,8 +21,8 @@ except ImportError:
     _re2_engine = None
     USING_RE2 = False
 
-VERSION = "3.0.0"
-SCHEMA_VERSION = "3.0.0"
+VERSION = "3.1.0"
+SCHEMA_VERSION = "3.1.0"
 EXIT_OK = 0
 EXIT_GATE_FAIL = 1
 EXIT_USAGE_ERROR = 2
@@ -30,14 +30,14 @@ EXIT_PENDING_STEP2 = 3
 STAKEHOLDER_REVIEW_MIN_WORDS = 300
 STAKEHOLDER_REVIEW_PROFILES: frozenset[str] = frozenset({"audit_report", "legal"})
 STAKEHOLDER_REVIEW_NOTE = (
-    "BƯỚC 2 (BẮT BUỘC): 0 lỗi máy quét chỉ là tầng hình thức. "
-    "Mở 2-3 subagent đọc lạnh theo vai người đọc để chấm 4 trục "
-    "(tự nhiên ngôn ngữ, dễ hiểu, nhất quán, không thể hiểu sai), sửa hết BLOCKER rồi mới bàn giao."
+    "BƯỚC 2 (BẮT BUỘC): 0 lỗi máy quét chỉ mới đạt kiểm tra hình thức. "
+    "Mở 2-3 subagent đọc soát độc lập theo vai người đọc để chấm 4 trục "
+    "(diễn đạt tự nhiên, dễ hiểu, nhất quán, không gây hiểu nhầm), sửa hết BLOCKER rồi mới bàn giao."
 )
 
 
 def build_stakeholder_next_step(word_count: int, profile: str, findings_count: int) -> str | None:
-    """Nhắc mở vòng đọc lạnh bằng subagent theo vai người đọc khi đã qua tầng máy quét."""
+    """Nhắc mở vòng đọc soát độc lập bằng subagent theo vai người đọc khi đã qua tầng máy quét."""
     if findings_count == 0 and (word_count >= STAKEHOLDER_REVIEW_MIN_WORDS or profile in STAKEHOLDER_REVIEW_PROFILES):
         return STAKEHOLDER_REVIEW_NOTE
     return None
@@ -111,6 +111,7 @@ class DocxMetadata(TypedDict):
     modified: str
     paragraph_blocks: int
     table_blocks: int
+    borderless_layout_tables: int
     template_title_mismatch: str | None
 
 
@@ -273,8 +274,8 @@ LOANWORDS_REVIEW_META: LoanwordsReviewMeta = {
     "recommended_interval_days": 90,
     "max_interval_days": 365,
     "note": (
-        "Rà soát hàng quý hoặc hàng năm tại data/vocab.csv: bổ sung từ tiếng Anh đã quen dùng rộng rãi "
-        "mà nếu dịch sang tiếng Việt sẽ gây ngô nghê, và gỡ bỏ từ chỉ dùng trong nhóm hẹp."
+        "Rà soát định kỳ tại data/vocab.csv. "
+        "Bổ sung từ tiếng Anh đã quen dùng rộng rãi, gỡ bỏ từ chỉ dùng trong nhóm hẹp."
     ),
 }
 

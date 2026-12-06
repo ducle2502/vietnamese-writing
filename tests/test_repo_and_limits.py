@@ -30,6 +30,7 @@ for _dir in (str(SCRIPTS_DIR), str(TESTS_DIR)):
 from vi_scanner import (  # noqa: E402
     DEFAULT_GRAMMAR_CSV,
     DEFAULT_VOCAB_CSV,
+    SCHEMA_VERSION,
     UNIVERSAL_NATURALIZED_LOANWORDS,
     VERSION,
     WORKPLACE_TECH_LOANWORDS,
@@ -67,8 +68,8 @@ class TestScannerSafetyAndRepoQuality(unittest.TestCase):
         cls.scanner = ViScanner()
 
     def test_semantic_invariants_and_verify_safety(self) -> None:
-        """Mọi ví dụ sửa mẫu trong 55 quy tắc phải giữ nguyên dữ kiện gốc và bắt đúng lỗi mục tiêu."""
-        self.assertEqual(len(self.scanner.rules), 55)
+        """Mọi ví dụ sửa mẫu trong 56 quy tắc phải giữ nguyên dữ kiện gốc và bắt đúng lỗi mục tiêu."""
+        self.assertEqual(len(self.scanner.rules), 56)
         for rule in self.scanner.rules.values():
             if rule.rule_id == "VIS-FMT-005":
                 continue
@@ -123,7 +124,7 @@ class TestScannerSafetyAndRepoQuality(unittest.TestCase):
             self.assertIsNone(parsed["next_step"])
 
     def test_stakeholder_next_step_trigger_conditions(self) -> None:
-        """Nhắc mở vòng đọc lạnh subagent khi qua Bước 1 với văn bản >= 300 từ hoặc audit/legal."""
+        """Nhắc mở vòng đọc soát độc lập subagent khi qua Bước 1 với văn bản >= 300 từ hoặc audit/legal."""
         short_clean = "Đơn vị đã hoàn thành đối chiếu 120 hồ sơ giải ngân đúng hạn ngày 10/11/2026.\n"
         self.assertIsNone(self.scanner.scan_text(short_clean, profile="all").next_step)
         self.assertIsNone(self.scanner.scan_text(short_clean, profile="general").next_step)
@@ -370,21 +371,21 @@ class TestCsvCrudAndRowInvariants(unittest.TestCase):
                 ViScanner(vocab_path=bad_vocab, grammar_path=grammar_csv)
 
     def test_vocab_and_grammar_csv_row_count_and_hint_coherence(self) -> None:
-        """Giữ nguyên vẹn 2.252 dòng `vocab.csv`, 55 quy tắc `grammar.csv`, chuẩn NFC và chất lượng gợi ý."""
+        """Giữ nguyên vẹn 2.327 dòng `vocab.csv`, 56 quy tắc `grammar.csv`, chuẩn NFC và chất lượng gợi ý."""
         vocab_raw = DEFAULT_VOCAB_CSV.read_text(encoding="utf-8-sig")
-        self.assertEqual(len(vocab_raw.splitlines()), 2253)
+        self.assertEqual(len(vocab_raw.splitlines()), 2328)
         vocab_rows = list(csv.DictReader(io.StringIO(vocab_raw)))
-        self.assertEqual(len(vocab_rows), 2252)
+        self.assertEqual(len(vocab_rows), 2327)
         self.assertEqual(vocab_raw, unicodedata.normalize("NFC", vocab_raw))
 
         grammar_raw = DEFAULT_GRAMMAR_CSV.read_text(encoding="utf-8-sig")
         self.assertEqual(grammar_raw, unicodedata.normalize("NFC", grammar_raw))
         grammar_rows = list(csv.DictReader(io.StringIO(grammar_raw)))
-        self.assertEqual(len(grammar_rows), 55)
+        self.assertEqual(len(grammar_rows), 56)
         self.assertTrue(all(r["status"] == "active" for r in grammar_rows))
         self.assertTrue(all(r["source_status"] in {"verified", "missing", "internal"} for r in grammar_rows))
         sev = [r["severity"] for r in grammar_rows]
-        self.assertEqual((sev.count("error"), sev.count("warning"), sev.count("info")), (16, 39, 0))
+        self.assertEqual((sev.count("error"), sev.count("warning"), sev.count("info")), (16, 40, 0))
 
         seen_terms: set[str] = set()
         bad_meta_re = re.compile(r":\s|[()+]|[\u4e00-\u9fff]|[\u0400-\u04ff]")
@@ -406,9 +407,12 @@ class TestCsvCrudAndRowInvariants(unittest.TestCase):
 
 class TestReleaseParity(unittest.TestCase):
     def test_release_version_and_license_parity(self) -> None:
-        """Đồng bộ phiên bản `3.0.0` và giấy phép `PolyForm-Noncommercial-1.0.0` trên mọi manifest và SVG."""
-        lic_id, expected_ver, author_id = "PolyForm-Noncommercial-1.0.0", "3.0.0", "Duc Le (ducle2502)"
+        """Đồng bộ phiên bản `3.1.0` và giấy phép `PolyForm-Noncommercial-1.0.0` trên mọi manifest và SVG."""
+        lic_id, expected_ver, author_id = "PolyForm-Noncommercial-1.0.0", "3.1.0", "Duc Le (ducle2502)"
         self.assertEqual(VERSION, expected_ver)
+        self.assertEqual(SCHEMA_VERSION, expected_ver)
+        self.assertEqual(ViScanner().scan_text("Mẫu kiểm thử ngắn gọn.").schema_version, expected_ver)
+        self.assertIn(f"## [{expected_ver}]", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
         pyproj = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
         self.assertEqual(
             (pyproj["version"], pyproj["license"], pyproj["license-files"], pyproj["authors"]),
@@ -434,6 +438,10 @@ class TestReleaseParity(unittest.TestCase):
             svg_txt = (ROOT / svg_rel).read_text(encoding="utf-8")
             self.assertIn(f"v{expected_ver}", svg_txt)
             self.assertIn(lic_id, svg_txt)
+            self.assertEqual(svg_txt.count("2,327"), 2, svg_rel)
+        readme_txt = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("vocab-2.327%20terms", readme_txt)
+        self.assertNotIn("2.326", readme_txt)
 
 
 if __name__ == "__main__":

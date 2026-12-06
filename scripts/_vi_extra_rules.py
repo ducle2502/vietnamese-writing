@@ -134,7 +134,7 @@ def run_fake_roadmap_rule(rule: RuleDefinition, buf: _ScanBuffer, _prof: Profile
     if "#" in text and ("diễn giải" in text.casefold() or "giải thích" in text.casefold()):
         pos = _obvious_table_hit(text)
         if pos is not None:
-            hint = "Bảng giải thích lại điều người đọc đã thấy; hãy xóa để tránh lặp hai tầng."
+            hint = "Bảng giải thích lại điều người đọc đã thấy; hãy xóa để tránh lặp lại không cần thiết."
             findings.append(make_finding(rule, buf, pos, hint, custom_suggestion=hint))
     if "nếu không có" in text.casefold():
         m_risk = _RISK_SCARE_RE.search(text)
@@ -241,7 +241,7 @@ def _audit_stylometry_extras(
                 anchor,
                 f"[Trung bình {avg_s:.2f} câu/đoạn > 2,5]",
                 custom_suggestion=(
-                    "Đoạn văn trong báo cáo kiểm toán quá dày; hãy tách đoạn về mức tối đa 2 câu để đọc lướt nhanh."
+                    "Đoạn văn trong báo cáo kiểm toán quá dày; hãy tách đoạn về mức tối đa 2 câu để dễ đọc lướt."
                 ),
                 override_profiles=("audit_report",),
             )
@@ -255,7 +255,7 @@ def _audit_stylometry_extras(
                 anchor,
                 f"[CV câu={cv:.2f} < 0,35 trên {stylo['so_cau']} câu]",
                 custom_suggestion=(
-                    "Nhịp độ dài câu đều kiểu máy; hãy xen câu ngắn 7–10 từ đủ chủ ngữ, vị ngữ "
+                    "Độ dài các câu quá đều nhau; hãy xen câu ngắn 7–10 từ đủ chủ ngữ, vị ngữ "
                     "trước chuỗi số liệu thay vì cắt câu cụt."
                 ),
                 override_profiles=("audit_report",),
@@ -335,7 +335,7 @@ def _check_summary_table_overlap(rule: RuleDefinition, buf: _ScanBuffer) -> list
                     line_starts[prose_idx],
                     " ".join(prose.split())[:100],
                     custom_suggestion=(
-                        "Khối tóm tắt lặp lại >= 60% nội dung bảng ngay bên dưới; hãy bỏ phần lặp hai tầng."
+                        "Khối tóm tắt lặp lại >= 60% nội dung bảng ngay bên dưới; hãy bỏ phần tóm tắt trùng lặp."
                     ),
                     override_profiles=("audit_report", "general"),
                 )
@@ -359,7 +359,7 @@ def _check_standalone_citations(rule: RuleDefinition, buf: _ScanBuffer, prof: Pr
                     m_cit.start(),
                     buf.raw_text[m_cit.start() : m_cit.end()],
                     custom_suggestion=(
-                        "Trích dẫn văn bản chỉ nêu số hiệu cộc lốc; hãy bổ sung ngắn gọn chủ đề văn bản ngay trong câu."
+                        "Trích dẫn thiếu tên văn bản. Hãy bổ sung ngắn gọn chủ đề văn bản ngay trong câu."
                     ),
                     override_profiles=("audit_report",),
                 )

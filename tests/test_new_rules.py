@@ -78,7 +78,7 @@ class TestNewRules(unittest.TestCase):
         statuses = [r["source_status"] for r in rows]
         self.assertEqual(set(statuses), {"verified", "missing"})
         self.assertEqual(statuses.count("verified"), 51)
-        self.assertEqual(statuses.count("missing"), 4)
+        self.assertEqual(statuses.count("missing"), 5)
         for row in rows:
             if not row["source_url"]:
                 self.assertEqual(row["source_status"], "missing", row["rule_id"])
@@ -118,7 +118,7 @@ class TestNewRules(unittest.TestCase):
         """Số mục từ phải khớp bảng đã công bố và không có term trùng."""
         raw = DEFAULT_VOCAB_CSV.read_text(encoding="utf-8-sig")
         rows = list(csv.DictReader(io.StringIO(raw)))
-        self.assertEqual(len(rows), 2252)
+        self.assertEqual(len(rows), 2327)
         keys = [" ".join(r["term"].split()).casefold() for r in rows]
         self.assertEqual(len(keys), len(set(keys)))
 

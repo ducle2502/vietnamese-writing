@@ -7,7 +7,9 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from _vi_context_and_echo import check_contextual_vocab_hit
+from _vi_doc_structure import check_bold_leadin_lists
 from _vi_masker import make_finding, sentence_around
+from _vi_norm_checks import filter_rhet002_distinct_cluster
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -207,11 +209,12 @@ def build_vocab_entry(
             requires_convert_ctx=needs_conv,
             is_numeric_slang=term_key.isdigit(),
         )
-    sent_init = is_bulk_ai and rule_id == "VIS-FMT-002"
+    sent_init = (is_bulk_ai and rule_id == "VIS-FMT-002") or (rule_id == "VIS-AI-004" and "đầu câu" in note.casefold())
     buzz_group = rule_id == "VIS-CLICHE-001" and "khẩu hiệu" in note.casefold()
-    max_cl_words = 5 if buzz_group else 3
-    has_conj = "," in term_key or " và " in term_key
-    can_cluster = is_bulk_ai and rule_id in _CLUSTER_ELIGIBLE_RULES and "bắt ngay" not in note
+    rhet2_cl = rule_id == "VIS-RHET-002" and "mật độ 500" in note.casefold()
+    max_cl_words = 5 if (buzz_group or rhet2_cl) else 3
+    has_conj = ("," in term_key or " và " in term_key) and not rhet2_cl
+    can_cluster = (is_bulk_ai and rule_id in _CLUSTER_ELIGIBLE_RULES and "bắt ngay" not in note) or rhet2_cl
     req_cluster = can_cluster and not has_conj and len(words) <= max_cl_words
     return PhraseEntry(
         rule_id=rule_id,
@@ -236,7 +239,11 @@ def is_valid_phrase_hit(
         return special
     if entry.sentence_initial_only:
         at_start = start == 0 or bool(_SENT_START_PREFIX_RE.search(prose_text[max(0, start - 10) : start]))
-        has_comma = len(entry.term_key.split()) > 3 or prose_text[end : end + 2].startswith(",")
+        has_comma = (
+            entry.rule_id == "VIS-AI-004"
+            or len(entry.term_key.split()) > 3
+            or prose_text[end : end + 2].startswith(",")
+        )
         return at_start and has_comma
     if entry.is_numeric_slang:
         lead = prose_text[max(0, start - 18) : start]
@@ -384,6 +391,10 @@ def filter_statistical_cluster_hits(
     """Giữ trực tiếp cụm dài cố định; cụm ngắn `requires_cluster` chỉ kích hoạt khi lặp `>= min_cluster` trong đoạn."""
     strong: list[_RegexMatch] = [h for h in hits if not h.entry.requires_cluster]
     short_hits = [h for h in hits if h.entry.requires_cluster]
+    if rid == "VIS-RHET-002" and short_hits:
+        strong.extend(filter_rhet002_distinct_cluster(short_hits, raw_text, GroupedSpanMatch, min_cluster=min_cluster))
+        strong.sort(key=lambda m: m.start())
+        return strong
     if len(short_hits) < min_cluster:
         return strong
     idx = 0
@@ -436,36 +447,8 @@ def _find_staccato_offset_in_para(p_start: int, para_text: str) -> tuple[int, in
 
 
 def run_bold_colon_list_rule(rule: RuleDefinition, buf: _ScanBuffer, prof: Profile | None) -> list[Finding]:
-    if prof is not None and prof.value == "legal" and _EX_LEGAL_GLOSSARY_RE.search(buf.masked_prose):
-        return []
-    streak = 0
-    streak_start_offset = 0
-    offset = 0
-    for ln in buf.masked_prose.splitlines(keepends=True):
-        if not ln.strip():
-            offset += len(ln)
-            continue
-        if _BOLD_COLON_BULLET_RE.match(ln):
-            if streak == 0:
-                streak_start_offset = offset
-            streak += 1
-            if streak == 3:
-                sample = buf.raw_text[streak_start_offset : offset + len(ln)].strip().splitlines()[0]
-                return [
-                    make_finding(
-                        rule,
-                        buf,
-                        streak_start_offset,
-                        sample,
-                        custom_suggestion=(
-                            "Bỏ nhãn in đậm đầu dòng và viết thành câu hoàn chỉnh mở đầu bằng chủ ngữ cụ thể."
-                        ),
-                    )
-                ]
-        else:
-            streak = 0
-        offset += len(ln)
-    return []
+    """Chạy kiểm tra danh sách nhãn in đậm đầu dòng (`VIS-FMT-001` / `R-025`)."""
+    return check_bold_leadin_lists(rule, buf, prof, make_finding)
 
 
 def run_staccato_fragment_rule(rule: RuleDefinition, buf: _ScanBuffer, prof: Profile | None) -> list[Finding]:

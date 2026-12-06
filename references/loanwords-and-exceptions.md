@@ -5,7 +5,7 @@
 Công cụ `scripts/vi_scanner.py` nhận diện từ tiếng Anh chêm giữa câu qua chữ cái `f, j, w, z`, cụm phụ âm `bl-, cr-, st-, -ck, -tion, -ment` hoặc `SNAKE_CASE`. Sau đó, máy quét đối chiếu trực tiếp với bảng [../data/vocab.csv](../data/vocab.csv) chuẩn `UTF-8 BOM` mở bằng Excel:
 1. Nhóm `loanword_universal` (`UNIVERSAL_NATURALIZED_LOANWORDS`) gồm `63` từ đã đi hẳn vào tiếng Việt hàng ngày (`email`, `web`, `website`, `internet`, `wifi`, `video`, `logic`, `logistics`, `container`, `pdf`, `qr`, `otp`...), dùng tự nhiên trong cả báo cáo kiểm toán, văn bản pháp lý lẫn bài báo khoa học.
 2. Nhóm `loanword_workplace` (`WORKPLACE_TECH_LOANWORDS`) gồm `115` từ quen thuộc trong giao tiếp công sở, truyền thông và kỹ thuật (`app`, `file`, `link`, `code`, `team`, `slide`, `deadline`, `feedback`, `placeholder`, `api`, `sql`, `cloud`...). Các từ này hợp lệ ở bài viết chung hoặc mạng xã hội, nhưng máy quét vẫn nhắc cân nhắc Việt hóa khi trình báo cáo quản trị cấp cao (`audit_report`).
-3. Nhóm `reverse_calque` (`VIS-LEX-002`) bắt các cụm dịch ngược ngô nghê (`thư điện tử`, `yêu cầu kéo`, `kho mã nguồn`) cùng các từ tiếng Anh chêm tùy tiện (`booking lịch`, `check cái file`). Nhóm `banned_phrase` gắn các cụm văn mẫu, khẩu hiệu, lỗi chính tả/dùng từ hoặc từ lậm truyện dịch thô vào mã `rule_id` tương ứng bên [../data/grammar.csv](../data/grammar.csv), kèm gợi ý sửa cụ thể tại cột `replacement_hint`.
+3. Nhóm `reverse_calque` (`VIS-LEX-002`) bắt các cụm dịch ngược ngô nghê (`thư điện tử`, `yêu cầu kéo`, `kho mã nguồn`) cùng các từ tiếng Anh chêm tùy tiện (`booking lịch`, `check cái file`). Nhóm `banned_phrase` gắn các cụm văn mẫu, khẩu hiệu, lỗi chính tả/dùng từ hoặc từ dịch máy Hán - Việt thô vào mã `rule_id` tương ứng bên [../data/grammar.csv](../data/grammar.csv), kèm gợi ý sửa cụ thể tại cột `replacement_hint`.
 
 Mỗi quý (90 ngày) hoặc ít nhất mỗi năm một lần, chạy lệnh sau để kiểm tra hạn rà soát:
 
@@ -72,4 +72,4 @@ Các mục dưới đây là lưu ý biên tập. Chúng không phải lệnh c�
 | "xuất bản" | Khi triển khai trang web tĩnh hoặc đẩy mã lên máy chủ, dùng đưa lên thay cho dịch sát `publish`. |
 | "gán giá trị 0" | Chỉ dùng trong lập trình. Trong báo cáo kiểm toán cho mục thiếu chứng từ, dùng mặc định tính bằng 0. |
 
-soát xét từng bị dùng như động từ mặc định cho mọi hoạt động review. Cách dùng này đúng khi nói về vai trò hoặc hồ sơ rà soát chính thức, nhưng lặp ở mọi câu sẽ thành giọng dịch và nặng. Hãy chọn động từ theo hành động thật.
+Từ "soát xét" từng bị dùng làm động từ mặc định cho mọi hoạt động kiểm tra, đánh giá. Cách dùng này đúng khi nói về vai trò hoặc hồ sơ rà soát chính thức, nhưng lặp ở mọi câu sẽ thành giọng dịch và nặng. Hãy chọn động từ theo hành động thật.

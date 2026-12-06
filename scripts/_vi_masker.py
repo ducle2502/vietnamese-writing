@@ -194,9 +194,8 @@ class SemanticMasker:
         return cls._blank_span(raw) if len(raw) >= 12 else raw
 
     @classmethod
-    def _blank_code_block(cls, match: stdlib_re.Match[str]) -> str:
+    def _blank_code_block_raw(cls, raw: str) -> str:
         """Che khối code nhưng giữ lại phần chú thích tiếng Việt sau dấu `#` trong cây thư mục (`├──`, `└──`)."""
-        raw = match.group(0)
         out: list[str] = []
         for line in raw.splitlines(keepends=True):
             if ("├" in line or "└" in line or "│" in line) and "#" in line:
@@ -215,15 +214,43 @@ class SemanticMasker:
             return cls.ENGLISH_SECTION_RE.sub(cls._blank_match, masked)
         return masked
 
+    _FENCE_LINE_RE: ClassVar[stdlib_re.Pattern[str]] = stdlib_re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+
+    @classmethod
+    def _mask_fenced_blocks(cls, text: str, *, keep_tree_comments: bool) -> str:
+        if "```" not in text and "~~~" not in text:
+            return text
+        out: list[str] = []
+        f_char, f_len = "", 0
+        block: list[str] = []
+        for ln in text.splitlines(keepends=True):
+            m = cls._FENCE_LINE_RE.match(ln.rstrip("\r\n"))
+            if not f_char and m:
+                mk = m.group(1)
+                if not (mk.startswith("`") and "`" in m.group(2)):
+                    f_char, f_len = mk[0], len(mk)
+                    block = [ln]
+                    continue
+            elif f_char and m and m.group(1)[0] == f_char and len(m.group(1)) >= f_len and not m.group(2).strip():
+                block.append(ln)
+                raw_blk = "".join(block)
+                out.append(cls._blank_code_block_raw(raw_blk) if keep_tree_comments else cls._blank_span(raw_blk))
+                f_char, f_len, block = "", 0, []
+                continue
+            (block if f_char else out).append(ln)
+        if block:
+            raw_blk = "".join(block)
+            out.append(cls._blank_code_block_raw(raw_blk) if keep_tree_comments else cls._blank_span(raw_blk))
+        return "".join(out)
+
     @classmethod
     def mask_code_blocks_raw(cls, text: str) -> str:
-        return cls.CODE_BLOCK_RE.sub(cls._blank_match, text) if "```" in text else text
+        return cls._mask_fenced_blocks(text, keep_tree_comments=False)
 
     @classmethod
     def mask_code_and_quotes(cls, text: str, *, mask_quotes: bool = True) -> str:
         masked = cls.mask_frontmatter_and_english(text)
-        if "```" in masked:
-            masked = cls.CODE_BLOCK_RE.sub(cls._blank_code_block, masked)
+        masked = cls._mask_fenced_blocks(masked, keep_tree_comments=True)
         if "`" in masked:
             masked = cls.INLINE_CODE_RE.sub(cls._blank_match, masked)
         if "<" in masked:

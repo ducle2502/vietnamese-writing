@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kiểm thử hệ thống chấm báo cáo `v3.0.0`, `thin_paragraphs`, mã thoát và kiểm định `--step2-review`."""
+"""Kiểm thử hệ thống chấm báo cáo `v3.1.0`, `thin_paragraphs`, mã thoát và kiểm định `--step2-review`."""
 
 from __future__ import annotations
 

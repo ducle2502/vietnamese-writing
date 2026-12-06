@@ -56,8 +56,8 @@ _C6_RULES: frozenset[str] = frozenset(
 )
 _CRITERIA_IDS: tuple[str, ...] = ("C1", "C2", "C3", "C4a", "C4b", "C5", "C6", "C7", "C8", "C9")
 _MANUAL_ORDER: tuple[tuple[str, str, str], ...] = (
-    ("C2", "1. Thông tin & Tin cậy", "Câu mang tín hiệu mới & rõ độ chắc chắn"),
-    ("C3", "2. Cô đọng & Không lặp", "Loại bỏ lặp ý & câu dọn họng"),
+    ("C2", "1. Thông tin & Tin cậy", "Câu có thông tin mới & rõ mức độ chắc chắn"),
+    ("C3", "2. Cô đọng & Không lặp", "Loại bỏ lặp ý & câu mào đầu rườm rà"),
     ("C4b", "2. Cô đọng & Không lặp", "Nhất quán thuật ngữ xuyên suốt (ISO 24495-1)"),
     ("C8", "4. Quét nhanh & Hành động", "Kết luận trước & dễ tìm ý (BLUF)"),
     ("C9", "4. Quét nhanh & Hành động", "Rõ đầu mối & bước làm tiếp theo (Ai–Làm gì–Hạn–Đo)"),
@@ -182,7 +182,7 @@ def _score_c1(
     pct_total, bare_pct = ev["tong_so_ty_le_phan_tram"], ev["so_cau_phan_tram_khong_neo"]
     if pct_total > 0 and bare_pct == pct_total:
         ratio = min(ratio, 0.70)
-        notes.append(f"{bare_pct}/{pct_total} câu chứa '%' thiếu mẫu số hoặc mốc đối chiếu (trần 70%).")
+        notes.append(f"{bare_pct}/{pct_total} câu chứa '%' thiếu mẫu số hoặc mốc đối chiếu (giới hạn tối đa 70%).")
     elif bare_pct > 0:
         ratio = max(0.0, ratio - min(0.24, 0.08 * bare_pct))
         notes.append(f"Có {bare_pct} câu chứa '%' chưa nêu mẫu số hoặc mốc so sánh ngay trong câu.")
@@ -191,9 +191,9 @@ def _score_c1(
         notes.append(f"Cảnh báo lệch mẫu số tiềm ẩn: {ev['ung_vien_lech_mau_so']}.")
     if thin_count > 0:
         ratio = max(0.0, ratio - min(0.24, 0.08 * thin_count))
-        notes.append(f"Có {thin_count} đoạn văn xuôi >=50 âm tiết loãng tin — cần Cắt gọn hoặc Đào sâu.")
+        notes.append(f"Có {thin_count} đoạn >=50 âm tiết thiếu dữ kiện; cần rút gọn hoặc bổ sung số liệu.")
     return _criterion_item(
-        ("C1", "1. Thông tin & Tin cậy", "Mật độ dữ kiện có neo", spec.weights["C1"]),
+        ("C1", "1. Thông tin & Tin cậy", "Mật độ dữ kiện có dẫn chứng cụ thể", spec.weights["C1"]),
         "auto",
         ratio,
         (f"{facts_per_100:.2f}/100 âm tiết", f"{c1_low:.0f}–{c1_hi:.0f}/100 âm tiết"),
@@ -236,16 +236,16 @@ def _score_c5(
         ratio = 0.6 * _linear_band(avg_syl, c5_low, c5_hi, None, c5_zero) + 0.4 * _linear_band(
             unbacked_pct, 0.0, 10.0, None, 25.0
         )
-        notes = [f"Có {unbacked_long} câu vượt {long_lim} âm tiết thiếu số liệu neo."] if unbacked_long > 0 else []
+        notes = [f"Có {unbacked_long} câu vượt {long_lim} âm tiết thiếu số liệu đi kèm."] if unbacked_long > 0 else []
         if advisory_len > 0:
             ratio = max(0.0, ratio - 0.15)
-            notes.insert(0, "Có 1 câu dài 36–45 từ dù đã neo số liệu — nên tách ngắn thêm.")
+            notes.insert(0, "Có 1 câu dài 36–45 từ dù đã có số liệu đi kèm; nên tách ngắn thêm.")
     labels = (
-        f"TB {avg_syl:.1f} âm tiết/câu ({unbacked_pct:.1f}% dài thiếu số)",
-        f"TB {c5_low:.0f}–{c5_hi:.0f}; <10% dài thiếu số",
+        f"TB {avg_syl:.1f} âm tiết/câu ({unbacked_pct:.1f}% câu dài thiếu số liệu)",
+        f"TB {c5_low:.0f}–{c5_hi:.0f}; <10% câu dài thiếu số liệu",
     )
     item = _criterion_item(
-        ("C5", "3. Bình dị & Dễ hiểu", "Độ dài câu & mạch cú pháp sáng", spec.weights["C5"]),
+        ("C5", "3. Bình dị & Dễ hiểu", "Độ dài câu & cách đặt câu mạch lạc", spec.weights["C5"]),
         "auto",
         ratio,
         labels,
@@ -268,14 +268,14 @@ def _score_c6_c7(
         c6_notes.append(f"Chồng từ rào đón mơ hồ: {ev['chong_tu_rao_don']} vị trí.")
     c7_notes = [f"Phát hiện {c7_hits} lỗi công văn hóa/bị động/từ khó."] if c7_hits else []
     c6_item = _criterion_item(
-        ("C6", "3. Bình dị & Dễ hiểu", "Sạch từ đệm & sáo ngữ hoa hòe", spec.weights["C6"]),
+        ("C6", "3. Bình dị & Dễ hiểu", "Không chứa từ đệm & sáo ngữ hoa mỹ", spec.weights["C6"]),
         "auto",
         c6_ratio,
         (f"{c6_rate:.2f}/100 âm tiết ({c6_hits} lỗi)", "<1,0/100 âm tiết"),
         c6_notes,
     )
     c7_item = _criterion_item(
-        ("C7", "3. Bình dị & Dễ hiểu", "Sạch công văn hóa, mờ chủ thể & từ khó", spec.weights["C7"]),
+        ("C7", "3. Bình dị & Dễ hiểu", "Không mắc lỗi công văn hóa, mờ chủ thể & từ khó", spec.weights["C7"]),
         "auto",
         c7_ratio,
         (f"{c7_rate:.2f}/100 âm tiết ({c7_hits} lỗi)", "<1,0/100 âm tiết"),
@@ -298,14 +298,14 @@ def _resolve_band(
         return (
             None,
             "PENDING_GATES_AND_STEP2",
-            "Đã qua cổng hình thức: chạy Bước 2 đọc lạnh để kiểm tra 3 Cổng và chấm "
+            "Đã qua bước kiểm tra hình thức: chạy Bước 2 đọc soát độc lập để kiểm tra 3 Cổng và chấm "
             "C2/C3/C4b/C8/C9 qua --step2-review.",
         )
     for idx, gk in enumerate(("gate_1", "gate_2", "gate_3"), 1):
         if not gates[gk]:
-            return 0.0, f"FAIL_GATE_{idx}", f"Không đạt Cổng {idx} bắt buộc — phải xử lý lỗi nền trước khi phát hành."
+            return 0.0, f"FAIL_GATE_{idx}", f"Không đạt Cổng {idx}; cần xử lý lỗi nghiêm trọng trước khi gửi."
     if thin_count > 0 and total_score >= 85.0:
-        return 84.9, "70-84: Cần cắt gọn hoặc đào sâu đoạn loãng", f"Còn {thin_count} đoạn loãng nên giữ trần <85."
+        return 84.9, "70-84: Cần rút gọn/bổ sung đoạn thiếu tin", f"Còn {thin_count} đoạn thiếu dữ kiện; giữ <85."
     band = (
         "85-100: Chuẩn phát hành ngay"
         if total_score >= 85.0
@@ -313,7 +313,7 @@ def _resolve_band(
         if total_score >= 70.0
         else "50-69: Rườm rà, cần biên tập lại"
         if total_score >= 50.0
-        else "<50: Loãng hoặc sáo rỗng — Viết lại"
+        else "<50: Loãng hoặc sáo rỗng; cần viết lại"
     )
     return total_score, band, "Hoàn tất đối soát cổng và điểm Bước 2."
 
@@ -332,7 +332,7 @@ def _finalize_manual_bundle(
             (cid, pillar, name_vi, spec.weights[cid]),
             "manual",
             m_ratios[cid] if m_ratios else None,
-            (f"{m_ratios[cid] * 100:.0f}%" if m_ratios else "PENDING_STEP2", "Đọc lạnh theo vai người đọc"),
+            (f"{m_ratios[cid] * 100:.0f}%" if m_ratios else "PENDING_STEP2", "Đọc soát độc lập theo vai người đọc"),
         )
         for cid, pillar, name_vi in _MANUAL_ORDER
     ]

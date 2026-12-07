@@ -127,7 +127,7 @@ python -B scripts/vi_scanner.py list-rules --profile general --json
 
 Ở lượt quét đầu tiên, `scan` mặc định rà ở chế độ `all` để bảo đảm chuẩn tối thiểu chung, kèm sẵn `applicable_profiles`, `exempt_profiles` và gợi ý `suggestion_vi`. Bộ `56` quy tắc chia làm `2` mức nghiêm ngặt (`16` `error`, `40` `warning`, không có `info`). Lỗi vượt ngưỡng độ dài câu (`VIS-LEN-001`), mọi quy tắc `error` và lỗi ghép từ dịch sát (`VIS-LEX-001`) cần xử lý về `0` lỗi trước khi gửi tài liệu chính thức. Đạt `0` lỗi máy quét chỉ mới xong tầng hình thức, chưa đủ để bàn giao tài liệu dài hoặc văn bản gửi ra ngoài.
 
-**Dự phòng minh bạch khi thiếu công cụ dòng lệnh.** Nếu môi trường không chạy được `scripts/vi_scanner.py`, Agent rà thủ công theo năm tệp `references/`, kiểm tra vết chữ gạch bỏ còn sót (`~~...~~`) và tự đối soát đủ `6` nhóm dữ kiện bất biến. Khi trả lời, nêu rõ các bước tự động (`scan_gate`, `verify`, `score`) chưa chạy được thay vì bỏ qua trong im lặng.
+**Dự phòng minh bạch khi thiếu công cụ dòng lệnh.** Nếu môi trường không chạy được `scripts/vi_scanner.py`, Agent rà thủ công theo bốn tệp `references/`, kiểm tra vết chữ gạch bỏ còn sót (`~~...~~`) và tự đối soát đủ `6` nhóm dữ kiện bất biến. Khi trả lời, nêu rõ các bước tự động (`scan_gate`, `verify`, `score`) chưa chạy được thay vì bỏ qua trong im lặng.
 
 ### Bước 2: Đọc soát độc lập bằng `subagent` theo vai người đọc
 
@@ -151,7 +151,7 @@ Mỗi `subagent` chỉ trả danh sách `BLOCKER` và `MINOR` kèm trích dẫn 
 
 Nếu công cụ đang dùng không hỗ trợ `subagent`, Agent tự rà tuần tự từng vai trên đủ `4` trục và `4` điểm kiểm tra trên.
 
-Tra cứu thêm tại năm tệp tham chiếu: [references/rule-catalog.md](references/rule-catalog.md), [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md), [references/loanwords-and-exceptions.md](references/loanwords-and-exceptions.md), [references/pattern-bank.md](references/pattern-bank.md) và [references/sentence-craft-and-syntax.md](references/sentence-craft-and-syntax.md). Khi sửa trên văn bản có sẵn, luôn giữ lại `TEN_GOC.raw.md` để chạy `verify` đối chiếu dữ kiện. Lệnh này kiểm tra con số, từ phủ định, điều kiện, mức chắc chắn, đường dẫn và nguồn trích dẫn. Khi bàn giao, trả trực tiếp bản hoàn thiện và giữ nguyên các điểm cần tác giả xác nhận như `NEEDS_AUTHOR_DECISION` hoặc số liệu còn thiếu. Không kèm bảng điểm hay lời kể quy trình khi đã chạy đủ công cụ, trừ khi người dùng hỏi hoặc cần báo bước tự động bị bỏ qua.
+Tra cứu thêm tại bốn tệp tham chiếu: [references/rule-catalog.md](references/rule-catalog.md), [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md), [references/pattern-bank.md](references/pattern-bank.md) và [references/sentence-craft-and-syntax.md](references/sentence-craft-and-syntax.md). Khi sửa trên văn bản có sẵn, luôn giữ lại `TEN_GOC.raw.md` để chạy `verify` đối chiếu dữ kiện. Lệnh này kiểm tra con số, từ phủ định, điều kiện, mức chắc chắn, đường dẫn và nguồn trích dẫn. Khi bàn giao, trả trực tiếp bản hoàn thiện và giữ nguyên các điểm cần tác giả xác nhận như `NEEDS_AUTHOR_DECISION` hoặc số liệu còn thiếu. Không kèm bảng điểm hay lời kể quy trình khi đã chạy đủ công cụ, trừ khi người dùng hỏi hoặc cần báo bước tự động bị bỏ qua.
 
 ## Bản quyền
 
@@ -163,4 +163,4 @@ Required Notice: Copyright 2026 Duc Le (ducle2502) (https://github.com/ducle2502
 
 ## Bảo trì bảng quy tắc và từ vựng
 
-Toàn bộ `2.327` mục từ và `56` quy tắc nằm trong hai tệp CSV chuẩn `UTF-8 BOM` ([data/vocab.csv](data/vocab.csv) và [data/grammar.csv](data/grammar.csv)) để mở chỉnh trực tiếp bằng Excel. Định kỳ hàng quý hoặc hàng năm, chạy `python -B scripts/vi_scanner.py check-maintenance` và rà soát danh sách từ mượn theo [references/loanwords-and-exceptions.md](references/loanwords-and-exceptions.md).
+Toàn bộ `2.327` mục từ và `56` quy tắc nằm trong hai tệp CSV chuẩn `UTF-8 BOM` ([data/vocab.csv](data/vocab.csv) và [data/grammar.csv](data/grammar.csv)) để mở chỉnh trực tiếp bằng Excel. Định kỳ hàng quý hoặc hàng năm, chạy `python -B scripts/vi_scanner.py check-maintenance` và rà soát danh sách từ mượn theo [CONTRIBUTING.md](CONTRIBUTING.md).

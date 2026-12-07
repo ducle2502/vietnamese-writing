@@ -134,9 +134,8 @@ python -B -m pytest -v
 | [AGENTS.md](AGENTS.md) | Quy tắc rút gọn khi làm việc trực tiếp trong repo. |
 | [data/vocab.csv](data/vocab.csv) · [data/grammar.csv](data/grammar.csv) | Bảng `2.327` mục từ vựng và `56` quy tắc ngữ pháp chuẩn `UTF-8 BOM`, mở trực tiếp bằng Excel. |
 | [scripts/vi_scanner.py](scripts/vi_scanner.py) | Công cụ quét văn bản, đọc trực tiếp `.docx`, chấm báo cáo `100` điểm và đối soát dữ kiện gốc. |
-| [references/rule-catalog.md](references/rule-catalog.md) | Bảng tra cứu `56` quy tắc kèm nguồn, ngoại lệ và cách viết lại. |
+| [references/rule-catalog.md](references/rule-catalog.md) | Bảng tra cứu `56` quy tắc, ngoại lệ hợp lệ và ma trận `7` ngữ cảnh văn bản. |
 | [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md) | Thang `100` điểm (`C1–C9`, `3` Cổng, `5` đối tượng đọc), bản chấm `50×2`, đọc soát độc lập Bước 2, khung `5C` và `10` quy tắc bảng kiểm. |
-| [references/loanwords-and-exceptions.md](references/loanwords-and-exceptions.md) | Quy trình cập nhật từ mượn tiếng Anh và ma trận ngoại lệ của `7` ngữ cảnh văn bản. |
 | [references/pattern-bank.md](references/pattern-bank.md) | Ngân hàng `50` cấu trúc, `500` khuôn câu AI hoặc dịch thô và `12` bộ lọc regex. |
 | [references/sentence-craft-and-syntax.md](references/sentence-craft-and-syntax.md) | Quy tắc cấu trúc `C–V` nội tại, biến đổi câu, `5` phép liên kết, chọn từ 2 trục và bộ từ rác AI mới. |
 | [evals/evals.json](evals/evals.json) | Bộ kịch bản kiểm tra hành vi biên tập thực tế của Agent. |

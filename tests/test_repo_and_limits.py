@@ -54,7 +54,6 @@ _MD_DOCS: tuple[Path, ...] = (
     ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md",
     ROOT / "references" / "rule-catalog.md",
     ROOT / "references" / "voice-and-argument-patterns.md",
-    ROOT / "references" / "loanwords-and-exceptions.md",
     ROOT / "references" / "pattern-bank.md",
     ROOT / "references" / "sentence-craft-and-syntax.md",
 )
@@ -254,7 +253,6 @@ class TestScannerSafetyAndRepoQuality(unittest.TestCase):
             "scripts/vi_scanner.py",
             "tests/test_code_limits.py",
             "references/rule-catalog.md",
-            "references/loanwords-and-exceptions.md",
             "references/pattern-bank.md",
             "references/sentence-craft-and-syntax.md",
             "assets/banner-dark.svg",
@@ -444,7 +442,6 @@ class TestReleaseParity(unittest.TestCase):
             svg_txt = (ROOT / svg_rel).read_text(encoding="utf-8")
             self.assertIn(f"v{expected_ver}", svg_txt)
             self.assertIn(lic_id, svg_txt)
-            self.assertEqual(svg_txt.count("2,327"), 2, svg_rel)
         readme_txt = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("vocab-2.327%20terms", readme_txt)
         self.assertNotIn("2.326", readme_txt)

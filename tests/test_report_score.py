@@ -259,8 +259,8 @@ def _invalid_step2_cases(base: dict[str, Any]) -> list[tuple[str, dict[str, Any]
             "check_applied": "Đối chiếu mục ngoài luồng định tuyến của tài liệu sạch.",
         },
         {
-            "path": "references/loanwords-and-exceptions.md",
-            "section": "3",
+            "path": "references/rule-catalog.md",
+            "section": "Ma trận bảy hồ sơ thể loại",
             "check_applied": "Kiểm tra ma trận ngoại lệ bảy hồ sơ trong kho hướng dẫn.",
         },
     ]

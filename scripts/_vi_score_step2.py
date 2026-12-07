@@ -36,7 +36,6 @@ _ALLOWED_REF_DOCS: frozenset[str] = frozenset(
         "references/rule-catalog.md",
         "references/sentence-craft-and-syntax.md",
         "references/pattern-bank.md",
-        "references/loanwords-and-exceptions.md",
     }
 )
 _REQ_STEP2_KEYS: tuple[str, ...] = (
@@ -110,7 +109,7 @@ _AUDIENCE_ROUTES: dict[Audience, tuple[str, ...]] = {
     Audience.OPERATIONAL: ("references/voice-and-argument-patterns.md#7.6",),
     Audience.PUBLIC: (
         "references/voice-and-argument-patterns.md#1.4",
-        "references/loanwords-and-exceptions.md#2",
+        "references/rule-catalog.md#Ngoại lệ hợp lệ không được sửa máy móc",
     ),
 }
 _CRITERION_ROUTES: dict[str, tuple[str, ...]] = {

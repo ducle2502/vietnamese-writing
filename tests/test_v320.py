@@ -174,7 +174,7 @@ class TestV320SelfLintRedosAndParity(unittest.TestCase):
         self.assertEqual(DEFAULT_VOCAB_CSV.read_bytes()[:3], b"\xef\xbb\xbf")
         self.assertEqual(raw_v, unicodedata.normalize("NFC", raw_v))
         v_rows = list(csv.DictReader(io.StringIO(raw_v)))
-        self.assertEqual(len(v_rows), 2327)
+        self.assertEqual(len(v_rows), 2378)
         for row in v_rows:
             hint = row["replacement_hint"].strip()
             if not hint:

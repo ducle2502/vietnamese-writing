@@ -118,7 +118,7 @@ class TestNewRules(unittest.TestCase):
         """Số mục từ phải khớp bảng đã công bố và không có term trùng."""
         raw = DEFAULT_VOCAB_CSV.read_text(encoding="utf-8-sig")
         rows = list(csv.DictReader(io.StringIO(raw)))
-        self.assertEqual(len(rows), 2327)
+        self.assertEqual(len(rows), 2378)
         keys = [" ".join(r["term"].split()).casefold() for r in rows]
         self.assertEqual(len(keys), len(set(keys)))
 

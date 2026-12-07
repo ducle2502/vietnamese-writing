@@ -1071,7 +1071,7 @@ xét về cơ bản,banned_phrase,VIS-RHET-002,Lược bỏ trạng từ cườn
 xét về mặt,banned_phrase,VIS-CLICHE-001,Thay cụm liên kết chung chung bằng quan hệ nhân quả hoặc số liệu cụ thể.,active,Cụm văn mẫu AI
 xóa bỏ mọi rào cản,banned_phrase,VIS-RHET-003,Bỏ ẩn dụ hành trình/khám phá hoa mỹ. Diễn đạt bằng động từ công việc trực tiếp.,active,Cụm văn mẫu AI
 xúc tác,banned_phrase,VIS-RHET-003,Thay động từ ẩn dụ văn mẫu bằng động từ chỉ hành động nghiệp vụ trực tiếp.,active,Cụm văn mẫu AI
-xương sống,banned_phrase,VIS-RHET-003,"Thay cụm danh từ ẩn dụ sáo rỗng bằng tên đối tượng, quy trình hoặc rủi ro cụ thể.",active,Cụm văn mẫu AI
+xương sống,banned_phrase,VIS-RHET-003,Tránh ẩn dụ sinh học. Thay bằng 'hệ thống nền tảng' hoặc 'thành phần trung tâm'.,active,Cụm văn mẫu AI (bắt ngay)
 xứng tầm đẳng cấp,banned_phrase,VIS-CLICHE-002,Bỏ sáo ngữ quảng cáo chung chung. Mô tả trực tiếp tính năng hoặc thông số thực tế.,active,Cụm văn mẫu AI
 ý tưởng đặc biệt đáng nói,banned_phrase,VIS-AI-004,Lược bỏ cụm rào đón khẳng định hiển nhiên. Nêu rõ nhận định và bằng chứng.,active,Cụm văn mẫu AI
 đa chiều,banned_phrase,VIS-FMT-004,Tránh xếp liên tiếp các tính từ khen ngợi chung chung. Thay bằng số liệu cụ thể.,active,Cụm văn mẫu AI
@@ -2057,7 +2057,7 @@ bắt đầu ngay,banned_phrase,VIS-CLICHE-004,Bỏ khẩu hiệu mời gọi ki
 thử ngay hôm nay,banned_phrase,VIS-CLICHE-004,Bỏ khẩu hiệu thúc giục kiểu quảng cáo trong văn bản thông tin hoặc báo cáo.,active,Khẩu hiệu kêu gọi hành động kiểu quảng cáo
 sự bùng nổ của trí tuệ nhân tạo trong những năm gần đây,banned_phrase,VIS-AI-003,"Nêu mốc, quy mô hoặc sự kiện cụ thể thay vì khung bùng nổ chung.",active,Cụm văn mẫu AI
 trong cõi công nghệ,banned_phrase,VIS-AI-003,Gọi rõ lĩnh vực hoặc đối tượng đang bàn.,active,Cụm văn mẫu AI
-khi ranh giới giữa thực và ảo ngày càng xóa nhòa,banned_phrase,VIS-AI-003,Nêu rõ ranh giới nào đang dịch chuyển và mốc đo được.,active,Cụm văn mẫu AI
+khi ranh giới giữa thực và ảo ngày càng xóa nhòa,banned_phrase,VIS-AI-003,Nêu rõ yếu tố cụ thể nào đang thay đổi và mốc đo được.,active,Cụm văn mẫu AI
 khi nhu cầu về dữ liệu ngày càng gia tăng,banned_phrase,VIS-AI-004,"Dẫn số liệu nhu cầu, thời điểm và nguồn cụ thể.",active,Cụm văn mẫu AI
 khi nói đến chuyển đổi số,banned_phrase,VIS-AI-004,Bỏ câu dẫn nhập và vào trực tiếp luận điểm.,active,Cụm văn mẫu AI
 phơi nhiễm,banned_phrase,VIS-LEX-001,"Dùng 'tổn thất', 'rủi ro chịu tác động' hoặc 'dữ liệu bị lộ'.",active,Soát xét ngữ cảnh kiểm toán (evidence-triage)
@@ -2208,7 +2208,7 @@ thú thật là,banned_phrase,VIS-AI-004,Bỏ cụm rào đón tâm tình kiểu
 nói một cách công bằng,banned_phrase,VIS-AI-004,Bỏ cụm dịch từ 'to be fair'. Nêu trực tiếp hai mặt kèm số liệu đối chiếu.,active,Cụm dẫn dắt rác AI
 nói đi cũng phải nói lại,banned_phrase,VIS-AI-004,Bỏ lối chuyển ý khẩu ngữ vòng vo. Nêu rõ ngoại lệ hoặc mặt hạn chế.,active,Cụm dẫn dắt rác AI
 nói không ngoa,banned_phrase,VIS-AI-004,Bỏ cụm nhấn mạnh sáo rỗng. Để số liệu và sự kiện tự chứng minh mức độ.,active,Cụm dẫn dắt rác AI
-đừng hiểu nhầm,banned_phrase,VIS-AI-004,Bỏ câu rào đón tự biên tự diễn. Giải thích rõ ranh giới từ đầu.,active,Cụm dẫn dắt rác AI
+đừng hiểu nhầm,banned_phrase,VIS-AI-004,Bỏ câu rào đón tự biên tự diễn. Nêu rõ phạm vi áp dụng từ đầu.,active,Cụm dẫn dắt rác AI
 đừng vội kết luận,banned_phrase,VIS-AI-004,Bỏ câu dẫn câu giờ. Trình bày trực tiếp dữ kiện phản chứng hoặc điều kiện ngoại lệ.,active,Cụm dẫn dắt rác AI
 chưa dừng lại ở đó,banned_phrase,VIS-AI-004,Bỏ cụm chuyển ý kiểu quảng cáo. Chuyển sang dữ kiện tiếp theo.,active,Cụm dẫn dắt rác AI
 đó chưa phải là tất cả,banned_phrase,VIS-AI-004,Bỏ câu câu khách kiểu quảng cáo. Nêu rõ nội dung bổ sung.,active,Cụm dẫn dắt rác AI
@@ -2326,3 +2326,54 @@ chặn gắt,banned_phrase,VIS-LEX-001,"Thay bằng 'ngăn chặn nghiêm ngặt
 lọc gắt,banned_phrase,VIS-LEX-001,"Thay bằng 'sàng lọc chặt chẽ', 'áp dụng tiêu chí loại trừ nghiêm ngặt' hoặc nêu rõ điều kiện lọc.",active,Tính từ vật lý dịch sát (Wave 1.5)
 đánh gắt,banned_phrase,VIS-LEX-001,"Thay bằng 'đánh giá nghiêm khắc', 'chấm điểm chặt chẽ' hoặc nêu rõ tiêu chí trừ điểm.",active,Tính từ vật lý dịch sát (Wave 1.5)
 khóa sạch,banned_phrase,VIS-LEX-001,Thay bằng 'khóa toàn bộ' hoặc 'chặn hoàn toàn'.,active,Tính từ vật lý dịch sát (Wave 2 slip fix)
+ranh giới,banned_phrase,VIS-RHET-003,"Tránh dùng từ hoa mỹ kiểu AI. Thay bằng 'phạm vi', 'giới hạn' hoặc nêu rõ tiêu chí phân định.",active,Ẩn dụ hoa mỹ AI (bắt ngay)
+lằn ranh,banned_phrase,VIS-RHET-003,"Tránh ẩn dụ kịch tính. Thay bằng 'mức giới hạn', 'ngưỡng vi phạm' hoặc 'điểm phân biệt'.",active,Ẩn dụ hoa mỹ AI (bắt ngay)
+đường gân,banned_phrase,VIS-RHET-003,"Tránh ẩn dụ lạ tai kiểu AI. Thay bằng 'cấu trúc chính', 'mạch nội dung' hoặc 'trục chính'.",active,Ẩn dụ hoa mỹ AI (bắt ngay)
+đường ngăn,banned_phrase,VIS-RHET-003,Tránh ẩn dụ gượng gạo. Thay bằng 'giới hạn phân tách' hoặc 'phạm vi tách biệt'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+đường ranh,banned_phrase,VIS-RHET-003,"Tránh ẩn dụ hoa mỹ. Thay bằng 'phạm vi', 'giới hạn' hoặc 'điểm phân định'.",active,Ẩn dụ hoa mỹ AI (bắt ngay)
+đường biên,banned_phrase,VIS-RHET-003,Tránh ẩn dụ trừu tượng. Thay bằng 'giới hạn phạm vi' hoặc 'ngưỡng tối đa'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+vùng xám,banned_phrase,VIS-RHET-003,Tránh lối nói mơ hồ. Nêu rõ điểm 'chưa quy định rõ' hoặc 'chưa đủ căn cứ phân loại'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+hố sâu,banned_phrase,VIS-RHET-003,Tránh ẩn dụ phóng đại. Nêu rõ 'chênh lệch lớn' hoặc 'khác biệt đáng kể' kèm số liệu.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+vực thẳm,banned_phrase,VIS-RHET-003,"Tránh kịch tính hóa. Nêu trực tiếp mức rủi ro, tổn thất hoặc hệ quả thực tế.",active,Ẩn dụ hoa mỹ AI (bắt ngay)
+vết nứt,banned_phrase,VIS-RHET-003,"Tránh ẩn dụ báo chí. Thay bằng 'lỗ hổng', 'sai sót' hoặc 'bất đồng cụ thể'.",active,Ẩn dụ hoa mỹ AI (bắt ngay)
+điểm mù,banned_phrase,VIS-RHET-003,Tránh ẩn dụ dịch sát. Thay bằng 'phần chưa được kiểm tra' hoặc 'phạm vi bị bỏ sót'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+vòng xoáy,banned_phrase,VIS-RHET-003,Tránh ẩn dụ kịch tính. Thay bằng 'tình trạng lặp lại kéo dài' hoặc nêu rõ chuỗi nguyên nhân.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+bức tường vô hình,banned_phrase,VIS-RHET-003,Tránh ẩn dụ hoa mỹ. Nêu trực tiếp 'rào cản' hoặc 'khó khăn thực tế'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+cạm bẫy,banned_phrase,VIS-RHET-003,"Tránh từ hoa mỹ kiểu văn mẫu. Thay bằng 'rủi ro', 'sai sót dễ gặp' hoặc 'lỗi thường gặp'.",active,Ẩn dụ hoa mỹ AI (bắt ngay)
+cái bẫy,banned_phrase,VIS-RHET-003,Tránh ẩn dụ kịch tính. Thay bằng 'rủi ro tiềm ẩn' hoặc 'lỗi dễ mắc phải'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+chiếc bẫy,banned_phrase,VIS-RHET-003,Tránh ẩn dụ kịch tính. Thay bằng 'rủi ro tiềm ẩn' hoặc 'lỗi dễ mắc phải'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+bẫy tư duy,banned_phrase,VIS-RHET-003,Tránh cụm sáo rỗng kiểu AI. Thay bằng 'sai lệch nhận định' hoặc 'hiểu nhầm phổ biến'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+mê cung,banned_phrase,VIS-RHET-003,Tránh ẩn dụ phóng đại. Thay bằng 'quy trình phức tạp' hoặc 'thủ tục chồng chéo'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+mê lộ,banned_phrase,VIS-RHET-003,Tránh từ hoa mỹ ít dùng. Thay bằng 'quy trình rối rắm' hoặc 'thủ tục nhiều tầng'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+mớ bòng bong,banned_phrase,VIS-RHET-003,Tránh khẩu ngữ báo chí. Thay bằng 'tình trạng chồng chéo' hoặc nêu rõ nguyên nhân rối.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+ngã rẽ,banned_phrase,VIS-RHET-003,Tránh ẩn dụ văn hoa. Thay bằng 'thời điểm quyết định' hoặc 'lựa chọn chuyển hướng'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+cú hích,banned_phrase,VIS-RHET-003,Tránh từ báo chí sáo rỗng. Thay bằng 'động lực tăng trưởng' hoặc nêu rõ tác động cụ thể.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+phao cứu sinh,banned_phrase,VIS-RHET-003,Tránh ẩn dụ kịch tính. Thay bằng 'biện pháp khắc phục' hoặc 'phương án dự phòng'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+mạch máu,banned_phrase,VIS-RHET-003,Tránh ẩn dụ sinh học. Thay bằng 'bộ phận thiết yếu' hoặc 'kênh vận hành chính'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+la bàn,banned_phrase,VIS-RHET-003,Tránh ẩn dụ hoa mỹ. Thay bằng 'nguyên tắc định hướng' hoặc 'tiêu chí căn cứ'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+hành trang,banned_phrase,VIS-RHET-003,Tránh từ văn mẫu. Thay bằng 'kiến thức nền tảng' hoặc 'tài liệu chuẩn bị'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+tâm bão,banned_phrase,VIS-RHET-003,Tránh ẩn dụ kịch tính. Thay bằng 'giai đoạn biến động mạnh' hoặc nêu rõ sự cố.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+cơn bão,banned_phrase,VIS-RHET-003,Tránh ẩn dụ phóng đại. Mô tả trực tiếp 'đợt biến động' hoặc 'số lượng sự cố tăng mạnh'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+cửa ải,banned_phrase,VIS-RHET-003,Tránh ẩn dụ kiếm hiệp. Thay bằng 'bước kiểm tra' hoặc 'điều kiện xét duyệt'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+hé mở cánh cửa,banned_phrase,VIS-RHET-003,Tránh ẩn dụ văn hoa. Thay bằng 'tạo điều kiện' hoặc 'mở thêm khả năng'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+soi rọi,banned_phrase,VIS-RHET-003,Tránh động từ hoa mỹ ít dùng. Thay bằng 'làm rõ' hoặc 'phân tích'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+góc khuất,banned_phrase,VIS-RHET-003,Tránh từ báo chí kịch tính. Thay bằng 'điểm chưa công khai' hoặc 'khía cạnh ít được nhắc tới'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+thanh gươm hai lưỡi,banned_phrase,VIS-RHET-003,Tránh ẩn dụ sáo rỗng. Nêu rõ mặt lợi và rủi ro đi kèm.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+kẽ hở chết người,banned_phrase,VIS-RHET-003,Tránh phóng đại cảm tính. Thay bằng 'lỗ hổng nghiêm trọng' kèm mức độ ảnh hưởng.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+pháo đài,banned_phrase,VIS-RHET-003,Tránh ẩn dụ quân sự. Thay bằng 'lớp bảo vệ' hoặc 'hệ thống bảo mật'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+đi trên dây,banned_phrase,VIS-RHET-003,Tránh ẩn dụ kịch tính. Thay bằng 'cân bằng khó khăn giữa hai mục tiêu'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+đòn chí mạng,banned_phrase,VIS-RHET-003,Tránh ẩn dụ bạo lực. Thay bằng 'tác động nghiêm trọng' hoặc 'thiệt hại lớn'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+vòng kim cô,banned_phrase,VIS-RHET-003,Tránh ẩn dụ văn học. Thay bằng 'quy định ràng buộc quá mức' hoặc 'giới hạn nghiêm ngặt'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+cánh tay nối dài,banned_phrase,VIS-RHET-003,Tránh sáo ngữ hành chính. Thay bằng 'bộ phận hỗ trợ trực tiếp' hoặc 'đơn vị đại diện'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+mỏ vàng,banned_phrase,VIS-RHET-003,Tránh ẩn dụ phóng đại. Thay bằng 'nguồn dữ liệu giá trị' hoặc 'cơ hội tăng doanh thu'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+chiếc áo mới,banned_phrase,VIS-RHET-003,Tránh ẩn dụ hoa mỹ. Thay bằng 'giao diện mới' hoặc 'cách tiếp cận mới'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+sợi chỉ đỏ,banned_phrase,VIS-RHET-003,Tránh sáo ngữ văn mẫu. Thay bằng 'nguyên tắc xuyên suốt' hoặc 'mục tiêu thống nhất'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+lưỡi hái,banned_phrase,VIS-RHET-003,Tránh ẩn dụ kịch tính. Nêu trực tiếp nguy cơ cắt giảm hoặc rủi ro thiệt hại.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+bóng ma,banned_phrase,VIS-RHET-003,Tránh ẩn dụ giật gân. Thay bằng 'nguy cơ kéo dài' hoặc 'rủi ro tái diễn'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+lăng kính,banned_phrase,VIS-RHET-003,Tránh từ hoa mỹ kiểu AI. Thay bằng 'góc độ đánh giá' hoặc 'tiêu chí phân tích'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+vén màn,banned_phrase,VIS-RHET-003,Tránh động từ báo chí giật gân. Thay bằng 'công bố' hoặc 'làm rõ'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+xé toạc,banned_phrase,VIS-RHET-003,Tránh động từ kịch tính hóa. Nêu trực tiếp tác động phá vỡ hoặc mức thiệt hại.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+cơn khát,banned_phrase,VIS-RHET-003,Tránh ẩn dụ phóng đại. Thay bằng 'nhu cầu tăng cao' hoặc 'tình trạng thiếu hụt'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+sân chơi bình đẳng,banned_phrase,VIS-RHET-003,Tránh dịch sát từ tiếng Anh. Thay bằng 'điều kiện cạnh tranh công bằng'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+cuộc đua song mã,banned_phrase,VIS-RHET-003,Tránh ẩn dụ thể thao. Thay bằng 'cạnh tranh trực tiếp giữa hai đơn vị'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)
+mắt xích yếu nhất,banned_phrase,VIS-RHET-003,Tránh ẩn dụ dịch sát. Thay bằng 'khâu dễ phát sinh lỗi nhất' hoặc 'điểm yếu nhất trong quy trình'.,active,Ẩn dụ hoa mỹ AI (bắt ngay)

@@ -369,11 +369,11 @@ class TestCsvCrudAndRowInvariants(unittest.TestCase):
                 ViScanner(vocab_path=bad_vocab, grammar_path=grammar_csv)
 
     def test_vocab_and_grammar_csv_row_count_and_hint_coherence(self) -> None:
-        """Giữ nguyên vẹn 2.327 dòng `vocab.csv`, 56 quy tắc `grammar.csv`, chuẩn NFC và chất lượng gợi ý."""
+        """Giữ nguyên vẹn 2.378 dòng `vocab.csv`, 56 quy tắc `grammar.csv`, chuẩn NFC và chất lượng gợi ý."""
         vocab_raw = DEFAULT_VOCAB_CSV.read_text(encoding="utf-8-sig")
-        self.assertEqual(len(vocab_raw.splitlines()), 2328)
+        self.assertEqual(len(vocab_raw.splitlines()), 2379)
         vocab_rows = list(csv.DictReader(io.StringIO(vocab_raw)))
-        self.assertEqual(len(vocab_rows), 2327)
+        self.assertEqual(len(vocab_rows), 2378)
         self.assertEqual(vocab_raw, unicodedata.normalize("NFC", vocab_raw))
 
         grammar_raw = DEFAULT_GRAMMAR_CSV.read_text(encoding="utf-8-sig")
@@ -443,7 +443,7 @@ class TestReleaseParity(unittest.TestCase):
             self.assertIn(f"v{expected_ver}", svg_txt)
             self.assertIn(lic_id, svg_txt)
         readme_txt = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("vocab-2.327%20terms", readme_txt)
+        self.assertIn("vocab-2.378%20terms", readme_txt)
         self.assertNotIn("2.326", readme_txt)
 
 

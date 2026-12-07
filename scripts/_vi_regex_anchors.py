@@ -363,7 +363,7 @@ _LEX001_SUBSTR_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
     ),
     (
         ("khóa ", "khoá "),
-        "Tránh lạm dụng động từ 'khóa' kiểu dịch 'lock/freeze' ('khóa số liệu', 'khóa ranh giới'). "
+        "Tránh lạm dụng động từ 'khóa' kiểu dịch 'lock/freeze' ('khóa số liệu', 'khóa phạm vi'). "
         "Dùng 'cố định', 'xác định rõ' hoặc 'thống nhất'.",
     ),
     (

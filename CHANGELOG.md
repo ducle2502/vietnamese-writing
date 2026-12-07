@@ -8,6 +8,7 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 
 - Bổ sung [scripts/_vi_shorthand_checks.py](scripts/_vi_shorthand_checks.py) tương thích `google-re2` dưới mã `VIS-TONE-001` (`warning`) cho 5 nhóm văn bản (`general`, `audit_report`, `academic`, `legal`, `translation`). Mô-đun mới phát hiện 4 nhóm từ rút gọn và khẩu ngữ gồm `soát` đứng lẻ, `soát xét`, động từ cắt một tiếng và khẩu ngữ công sở.
 - Bổ sung bộ kiểm thử [tests/test_shorthand_verbs.py](tests/test_shorthand_verbs.py) kiểm tra dương tính trên 4 nhóm, ngoại lệ ngữ cảnh, giới hạn tốc độ tuyến tính và tự quét sạch gợi ý.
+- Bổ sung `51` ẩn dụ hoa mỹ kiểu AI ít dùng trong giao tiếp ("ranh giới, lằn ranh, cạm bẫy, đường gân, mê cung, vùng xám") và kích hoạt bắt ngay cho `xương sống` trong [data/vocab.csv](data/vocab.csv) (`2.378` mục), kèm ngoại lệ nghĩa đen tại [scripts/_vi_metaphor_ctx.py](scripts/_vi_metaphor_ctx.py).
 
 ### Thay đổi (Changed)
 
@@ -83,7 +84,7 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 
 - Nâng cấp phiên bản đồng bộ lên `3.0.0` trên `pyproject.toml`, `package.json`, các tệp cấu hình mở rộng, [SKILL.md](SKILL.md), biểu ngữ SVG và mã nguồn [scripts/_vi_types.py](scripts/_vi_types.py).
 - Chuẩn hóa đầu vào Unicode `NFC` trong [scripts/_vi_masker.py](scripts/_vi_masker.py) (vẫn băm `sha256` trên bản gốc trong `verify`) và giữ `100%` đồng bộ bộ lọc ngữ nghĩa tại [scripts/_vi_phrase_matcher.py](scripts/_vi_phrase_matcher.py).
-- Viết lại toàn bộ ví dụ minh họa tại [references/sentence-craft-and-syntax.md](references/sentence-craft-and-syntax.md) theo ngữ cảnh công việc, bổ sung quy tắc bổ ngữ sau `"cho phép"`, ranh giới phong cách hành chính và đối chiếu Nghị định `30/2020/NĐ-CP`.
+- Viết lại toàn bộ ví dụ minh họa tại [references/sentence-craft-and-syntax.md](references/sentence-craft-and-syntax.md) theo ngữ cảnh công việc, bổ sung quy tắc bổ ngữ sau `"cho phép"`, phạm vi phong cách hành chính và đối chiếu Nghị định `30/2020/NĐ-CP`.
 - Đồng bộ kiểm tra tự quét lên đủ `11` tệp `.md` trong [.github/workflows/ci.yml](.github/workflows/ci.yml) và miễn cụm tự nhiên `"đi thẳng vào..."` khỏi `VIS-LEX-001` tại [data/grammar.csv](data/grammar.csv).
 
 ### Gỡ bỏ (Removed)

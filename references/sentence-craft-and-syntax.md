@@ -144,7 +144,7 @@ Sửa: Biên bản chưa ghi rõ bộ phận nào phê duyệt hạn mức và m
 
 Khi chọn từ, cần đối chiếu trên **trục dọc liên tưởng** để chọn đúng sắc thái trong nhóm từ gần nghĩa (*"rà soát"*, *"kiểm tra"*, *"đối chiếu"*, *"thẩm định"*). Sau đó kiểm tra **trục ngang kết hợp** để xem từ trung tâm có hợp với động từ, danh từ xung quanh hay không.
 
-Người viết cũng phải giữ đúng **sắc thái xưng hô và phong cách văn bản** (*"trình"* gửi cấp trên, *"gửi"* giữa phòng ban ngang cấp, *"ban hành"* cho văn bản chỉ đạo). Cần phân biệt ranh giới phong cách để giữ nhất quán trường nghĩa toàn đoạn. Các từ hành chính chuẩn (*bổ nhiệm*, *miễn nhiệm*, *nghị quyết*, *phê duyệt*) phù hợp với `audit_report` hay `legal`. Ngược lại, khẩu ngữ và từ địa phương (*mô*, *tê*, *răng rứa*) chỉ hợp với giao tiếp thân mật hoặc văn chương.
+Người viết cũng phải giữ đúng **sắc thái xưng hô và phong cách văn bản** (*"trình"* gửi cấp trên, *"gửi"* giữa phòng ban ngang cấp, *"ban hành"* cho văn bản chỉ đạo). Cần phân biệt phạm vi phong cách để giữ nhất quán trường nghĩa toàn đoạn. Các từ hành chính chuẩn (*bổ nhiệm*, *miễn nhiệm*, *nghị quyết*, *phê duyệt*) phù hợp với `audit_report` hay `legal`. Ngược lại, khẩu ngữ và từ địa phương (*mô*, *tê*, *răng rứa*) chỉ hợp với giao tiếp thân mật hoặc văn chương.
 
 | Cụm lỗi | Cách viết đúng | Lý do | Hướng xử lý |
 | :--- | :--- | :--- | :--- |

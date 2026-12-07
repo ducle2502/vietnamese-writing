@@ -51,7 +51,7 @@ Chi tiết cặp mẫu và danh sách ngoại lệ giữ nguyên xem tại [refe
 
 **Nhịp đoạn và nguyên tắc bằng chứng cho báo cáo quản trị.** Xem chuẩn đầy đủ tại [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md). Giữ câu trung bình `15` đến `24` từ (`CV >= 0,40`), mỗi đoạn tối đa `2` câu. Để giữ `CV >= 0,40`, hãy xen câu `7–10` từ đủ chủ ngữ và vị ngữ với câu dữ kiện `22–31` từ. Tuyệt đối không cắt thành câu cụt `4–6` từ thiếu chủ ngữ. Chia báo cáo kiểm toán thành 3 lớp (Trang đầu, Thân bài, Phụ lục), trình bày phát hiện theo khung `5C` và giữ mã theo dõi nội bộ (`EV-xx`, `WP-xx`, `CL-xx`, `GAP-xx`) ở giấy tờ làm việc. Dùng nhãn đoạn ngắn kết thúc bằng dấu chấm (*Thực trạng và bằng chứng.*, *Nguyên nhân kiểm soát.*, *Rủi ro và ảnh hưởng.*, *Kiến nghị.*) thay cho danh sách hai chấm.
 
-**Đối chiếu số liệu và ranh giới khẳng định.** Luôn ghép đủ `Tử số/Mẫu số (Tỷ lệ %)` khi xác nhận kết luận. Tách hoạt động trung gian (*đang trình, đã họp, hướng dẫn lại*) khỏi đầu ra kiểm chứng và không gộp mục còn lỗi vào tỷ lệ hoàn thành. Không lấy tổng bù trừ ròng bằng `0` để kết luận khớp đúng từng dòng. Chỉ dùng đúng một từ *có thể* khi nêu rủi ro tương lai và tránh khẳng định tuyệt đối vượt quá mẫu kiểm tra.
+**Đối chiếu số liệu và giới hạn khẳng định.** Luôn ghép đủ `Tử số/Mẫu số (Tỷ lệ %)` khi xác nhận kết luận. Tách hoạt động trung gian (*đang trình, đã họp, hướng dẫn lại*) khỏi đầu ra kiểm chứng và không gộp mục còn lỗi vào tỷ lệ hoàn thành. Không lấy tổng bù trừ ròng bằng `0` để kết luận khớp đúng từng dòng. Chỉ dùng đúng một từ *có thể* khi nêu rủi ro tương lai và tránh khẳng định tuyệt đối vượt quá mẫu kiểm tra.
 
 **Cắt gọn và Đào sâu.** Lệnh `score` gắn cờ `thin_paragraphs` với mọi đoạn văn xuôi từ `50` âm tiết trở lên có `0` dữ kiện cụ thể hoặc mật độ dưới `1,0` dữ kiện trên `100` âm tiết. Chọn **Cắt gọn** (`cut`) khi đoạn chỉ lặp ý `C3`, rào đón mở kết hoặc chứa sáo ngữ `C6`. Chọn **Đào sâu** (`deepen`) khi đoạn nằm ở phần nguyên nhân, tác động, bằng chứng hay kiến nghị nhưng thiếu con số, đầu mối hoặc hạn chót. Với đoạn pha trộn hai lỗi, cắt sáo ngữ trước rồi bổ sung dữ kiện cho phần ý chính. Bản thảo còn đoạn thiếu dữ kiện bị giới hạn tối đa dưới `85` điểm cho đến khi sửa xong.
 
@@ -140,7 +140,7 @@ Gọi song song `2` đến `3` `subagent` ở ngữ cảnh mới để đọc ki
 | Ngôn ngữ tự nhiên | Đọc thành tiếng xem câu có khựng, dịch ngầm, rập khuôn hay khẩu ngữ sổ nội bộ không. |
 | Khả năng hiểu nhanh | Đọc lướt 30 giây xem người đọc có nắm rõ kết luận, thuật ngữ, chữ viết tắt và việc cần làm không. |
 | Tính nhất quán | Đối chiếu số liệu, mẫu số, thuật ngữ, đơn vị, thể thời gian và xưng hô giữa tiêu đề, thân bài, bảng và phụ lục. |
-| Không thể hiểu sai | Soi câu hai nghĩa, trích dẫn bị bóp méo, lệch ranh giới thẩm quyền, rơi điều kiện hoặc khẳng định vượt bằng chứng. |
+| Không thể hiểu sai | Soi câu hai nghĩa, trích dẫn bị bóp méo, lệch phạm vi thẩm quyền, rơi điều kiện hoặc khẳng định vượt bằng chứng. |
 
 Mỗi `subagent` chỉ trả danh sách `BLOCKER` và `MINOR` kèm trích dẫn nguyên văn và cách sửa, cấm khen xã giao. Chỉ mở một vòng đối chất khi các `subagent` bất đồng về lỗi `BLOCKER` hoặc kết luận đạt hay chưa đạt. Khi sửa theo góp ý Bước 2, khôi phục đoạn gốc nếu bản sửa kéo câu quá `35` từ (`45` từ với văn bản pháp lý), thêm chữ rỗng hoặc làm sai dữ kiện gốc. Agent chính kiểm tra thêm bốn điểm sau trước khi chạy lại `scan`, `verify` và `score --step2-review`:
 
@@ -163,4 +163,4 @@ Required Notice: Copyright 2026 Duc Le (ducle2502) (https://github.com/ducle2502
 
 ## Bảo trì bảng quy tắc và từ vựng
 
-Toàn bộ `2.327` mục từ và `56` quy tắc nằm trong hai tệp CSV chuẩn `UTF-8 BOM` ([data/vocab.csv](data/vocab.csv) và [data/grammar.csv](data/grammar.csv)) để mở chỉnh sửa trực tiếp bằng Excel. Định kỳ hàng quý hoặc hàng năm, chạy `python -B scripts/vi_scanner.py check-maintenance` và rà soát danh sách từ mượn theo [CONTRIBUTING.md](CONTRIBUTING.md).
+Toàn bộ `2.378` mục từ và `56` quy tắc nằm trong hai tệp CSV chuẩn `UTF-8 BOM` ([data/vocab.csv](data/vocab.csv) và [data/grammar.csv](data/grammar.csv)) để mở chỉnh sửa trực tiếp bằng Excel. Định kỳ hàng quý hoặc hàng năm, chạy `python -B scripts/vi_scanner.py check-maintenance` và rà soát danh sách từ mượn theo [CONTRIBUTING.md](CONTRIBUTING.md).

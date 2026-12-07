@@ -87,7 +87,7 @@ Công cụ gắn cờ `thin_paragraphs` cho các đoạn văn xuôi dài từ `5
 | **Cắt gọn** (`cut`) | Đoạn lặp ý `C3`, mở kết rào đón hoặc chứa sáo ngữ `C6`. | Xóa cả đoạn hoặc rút gọn về `1` câu nối sang bảng dữ liệu. | Rút gọn đoạn "Trong bối cảnh nhiều thách thức..." thành `1` câu mở đầu: "Quý 3/2026 ghi nhận doanh thu giảm 12 tỷ đồng." |
 | **Đào sâu** (`deepen`) | Đoạn thuộc phần nguyên nhân, tác động, bằng chứng hay kiến nghị nhưng thiếu số đo và người làm. | Bổ sung con số có đơn vị, mốc đối chiếu, đầu mối và hạn chót cụ thể. | Đổi "Cần đẩy mạnh rà soát quy trình vận hành." thành "Phòng Vận hành rà soát 4 bước bàn giao phiếu và chốt SLA 24 giờ trước ngày 31/10/2026." |
 
-## 2. 12 chiều bằng chứng và ranh giới lập luận (`audit_evidence`)
+## 2. 12 chiều bằng chứng và giới hạn lập luận (`audit_evidence`)
 
 Trong 12 chiều dưới đây, lệnh `score` tự động đếm 4 nhóm dấu hiệu `d1`, `d6`, `d11`, `d12` cùng tỷ lệ `%`, lệch mẫu số và rào đón trong khối `audit_evidence`.
 
@@ -124,7 +124,7 @@ Cách đặt tiêu đề này ghi nhận kết quả bước đầu của đơn 
 
 Khi viết cột nhận xét tiến độ trong bảng lớn, hãy giữ thứ tự cố định. Mở đầu bằng trạng thái thời hạn (*quá hạn 62 ngày*, *còn 13 ngày đến hạn*, *chưa giao hạn cụ thể*), tiếp theo là độ lùi hạn (*dự kiến lùi 92 ngày*). Cuối cùng, chốt chất lượng đầu ra (*kết quả mới dừng ở hoạt động trung gian, chưa có sản phẩm kiểm chứng*).
 
-## 4. 6 nguyên tắc dẫn số liệu và xác định ranh giới bằng chứng
+## 4. 6 nguyên tắc dẫn số liệu và giới hạn bằng chứng
 
 Công cụ [scripts/vi_scanner.py](../scripts/vi_scanner.py) tự động kiểm tra 6 nguyên tắc này qua quy tắc `VIS-STRUCT-002` và khối `audit_evidence` trong lệnh `score`:
 
@@ -148,7 +148,7 @@ Tổng phát sinh Nợ bằng tổng phát sinh Có không chứng minh dữ li�
 
 Khi nhiều nguồn cùng báo cáo về một sự kiện, hãy đặt các con số cạnh nhau trong cùng một câu để đối chiếu trực tiếp. Kết hợp chạy `python scripts/vi_scanner.py score` để kiểm tra `ung_vien_lech_mau_so` và `so_cau_phan_tram_khong_neo`, phát hiện sớm chỗ lệch mẫu số hoặc sót tiêu đề (`template_title_mismatch`).
 
-### 4.6. Chuẩn hóa từ tình thái và ranh giới phạm vi đánh giá (`Metacognition`)
+### 4.6. Chuẩn hóa từ tình thái và phạm vi đánh giá (`Metacognition`)
 
 Với sự kiện đã xảy ra và có số liệu, dùng động từ khẳng định hoặc phủ định dứt khoát (*mới đạt 48,6%*, *chưa hoàn thành*). Khi nêu hệ quả rủi ro tương lai nếu vận hành sớm, chỉ dùng đúng một từ tình thái *có thể* (*Khách hàng có thể bị tính sai dư nợ*). Không khẳng định tuyệt đối vô căn cứ và không chồng nhiều từ rào đón. Đầu báo cáo luôn nêu rõ nguồn dữ liệu tạm giả định, phạm vi chưa kiểm chứng độc lập và điều kiện thay đổi ý kiến đánh giá.
 
@@ -480,7 +480,7 @@ Giữ `CV >= 0,40` bằng câu ngắn đủ chủ–vị (`K2`). Xen kẽ câu `
 
 Tách thẩm định pháp lý, kiểm tra bản ghép và hậu kiểm (`K5–K8`). Giữ nguyên mức độ chắc chắn gốc khi sửa câu. Gắn cờ `NEEDS_AUTHOR_DECISION` nếu đổi chữ có nguy cơ làm lệch nghĩa pháp lý hoặc gặp mã viết tắt nội bộ thiếu tên đầy đủ. Quét giải nghĩa chữ viết tắt ở lần xuất hiện đầu tiên trên bản ghép hoàn chỉnh.
 
-Giữ ngữ cảnh đọc lướt và rà soát ảnh sau biên tập (`K7`, `K8`): ghi đầy đủ tên văn bản quy phạm, đơn vị trọng yếu tài chính và ranh giới thẩm quyền ba tuyến phòng thủ. Kiểm tra chữ tiếng Việt trong ảnh PNG (`matplotlib`, `Pillow`) cùng phân trang PDF sau khi sửa. Lưu ý lệnh `verify` chỉ xuất cảnh báo đối chiếu cực tính khi chuyển từ vựng phủ định ("trái", "sai", "vướng", "thiếu") sang "chưa" hoặc "không".
+Giữ ngữ cảnh đọc lướt và rà soát ảnh sau biên tập (`K7`, `K8`): ghi đầy đủ tên văn bản quy phạm, đơn vị trọng yếu tài chính và phạm vi thẩm quyền ba tuyến phòng thủ. Kiểm tra chữ tiếng Việt trong ảnh PNG (`matplotlib`, `Pillow`) cùng phân trang PDF sau khi sửa. Lưu ý lệnh `verify` chỉ xuất cảnh báo đối chiếu cực tính khi chuyển từ vựng phủ định ("trái", "sai", "vướng", "thiếu") sang "chưa" hoặc "không".
 
 Tránh đếm số listicle và đồng bộ sách thực hành (`G1–G13`): bỏ số đếm tùy ý trên tiêu đề và không thay máy móc bằng "một số", "những", "các". Chỉ giữ con số khi gắn với giới hạn thật của công cụ hoặc khung cấu trúc cố định. Giữ song hành ngữ pháp trong danh sách, bỏ văn điện tín, đổi cấu trúc mở và kết giữa các phần. Đồng bộ thuật ngữ xuyên suốt bìa, tiêu đề và thân bài, đồng thời đưa ví dụ đầu vào và đầu ra thật cho mọi câu lệnh hoặc `prompt`.
 

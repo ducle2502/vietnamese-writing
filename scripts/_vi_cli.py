@@ -123,7 +123,7 @@ def selftest() -> int:
 def _add_scan_and_score_parsers(sub: Any, profile_choices: Sequence[str]) -> None:
     scan_p = sub.add_parser(
         "scan",
-        help=("Quét Markdown thô hoặc tệp UTF-8; tự động đọc trực tiếp tệp .docx (mặc định rà đủ các nhóm văn bản)"),
+        help="Quét Markdown thô hoặc tệp UTF-8; tự đọc tệp .docx (mặc định rà soát mọi nhóm văn bản)",
     )
     scan_p.add_argument("files", metavar="file", nargs="*", default=["-"], help="Một hoặc nhiều tệp hoặc '-' (stdin)")
     scan_p.add_argument("--profile", choices=profile_choices, default="all")
@@ -161,7 +161,7 @@ def _add_scan_and_score_parsers(sub: Any, profile_choices: Sequence[str]) -> Non
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="vi_scanner",
-        description="Công cụ rà lỗi câu chữ máy móc, chấm điểm báo cáo 100 điểm và đối soát dữ kiện.",
+        description="Công cụ rà soát lỗi câu chữ máy móc, chấm điểm báo cáo 100 điểm và đối soát dữ kiện.",
     )
     p.add_argument("--version", action="version", version=VERSION)
     sub = p.add_subparsers(dest="command", required=True)

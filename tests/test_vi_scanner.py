@@ -477,7 +477,7 @@ class TestViScannerSupersetAndDocx(unittest.TestCase):
             "Các đơn vị xác nhận sẵn sàng vận hành hệ thống thanh toán mới.",
             "Bộ phận tiếp nhận 15 đơn từ khiếu nại và chạy một vòng đối soát trên bản nguyên bản.",
             "Đây là yếu điểm chiến lược trên tuyến giao thông huyết mạch phía Bắc.",
-            "Số liệu phải tuyệt đối khớp. Đây là khâu trọng yếu của kỳ khóa sổ. Kế toán rà kỹ lưỡng từng dòng.",
+            "Số liệu phải tuyệt đối khớp. Đây là khâu trọng yếu của kỳ khóa sổ. Kế toán rà soát kỹ lưỡng từng dòng.",
         )
         for text in clean_samples:
             rep = self.scanner.scan_text(text, profile="all")

@@ -215,7 +215,7 @@ def _check_prose_and_pct_hygiene(
                         abs_off,
                         buf.raw_text[abs_off : p_start + m_bp.end()].strip(),
                         custom_suggestion=(
-                            "Nêu kèm 'Tử số/Mẫu số (Tỷ lệ %)' khi chốt tỷ lệ hoàn thành hoặc nghiệm thu "
+                            "Nêu kèm 'Tử số/Mẫu số (Tỷ lệ %)' khi xác nhận tỷ lệ hoàn thành hoặc nghiệm thu "
                             "để tránh gây hiểu nhầm khi mẫu số nhỏ."
                         ),
                         override_profiles=("audit_report",),

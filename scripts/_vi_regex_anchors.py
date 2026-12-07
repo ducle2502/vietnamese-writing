@@ -285,7 +285,7 @@ _RULE_FALLBACK_SUGGESTIONS: dict[str, str] = {
     "VIS-CLICHE-005": "Chỉ giữ một từ chỉ khả năng ('có thể' hoặc 'dự kiến') thay vì ghép chồng nhiều từ rào đón.",
     "VIS-TONE-001": (
         "Đổi sang giọng văn trung tính, trang trọng phù hợp với văn bản trình phê duyệt. "
-        "Tách động từ rút gọn (rà, chốt, vướng, trình duyệt) thành cụm trang trọng đầy đủ và bỏ từ khẩu ngữ."
+        "Mở rộng động từ rút gọn hoặc ghép tắt thành cụm trang trọng đầy đủ và bỏ từ khẩu ngữ."
     ),
     "VIS-TONE-002": (
         "Tránh từ ngữ điều tra hình sự, cổ văn hoặc báo chí giật gân. "

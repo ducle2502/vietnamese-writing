@@ -1303,7 +1303,7 @@ bày tỏ tập đoàn đa ngành sâu sắc,banned_phrase,VIS-LEX-001,Dịch nh
 đưa ra bằng chứng khối bê tông,banned_phrase,VIS-LEX-001,"Dịch nghĩa đen tính từ 'concrete evidence'. Sửa thành 'đưa ra bằng chứng cụ thể, rõ ràng'.",active,"Bạn giả đa nghĩa ('concrete' = cụ thể, xác thực)"
 chất bán dẫn chỉ huy dàn nhạc,banned_phrase,VIS-LEX-001,Dịch nhầm 'orchestra conductor'. Sửa thành 'nhạc trưởng chỉ huy dàn nhạc'.,active,Bạn giả đa nghĩa ('conductor' = nhạc trưởng / nhân viên soát vé)
 dự cuộc gọi điện thoại khoa học quốc tế,banned_phrase,VIS-LEX-001,Dịch hẹp 'international conference'. Sửa thành 'dự hội nghị khoa học quốc tế'.,active,Bạn giả từ vựng ('conference' = hội nghị)
-confirm lại schedule,reverse_calque,VIS-LEX-002,Chốt lại lịch trình.,active,Mục dịch thô/dùng sai (chêm ngoại ngữ)
+confirm lại schedule,reverse_calque,VIS-LEX-002,Xác nhận lại lịch trình.,active,Mục dịch thô/dùng sai (chêm ngoại ngữ)
 mất kiểm tra đối chiếu tay lái,banned_phrase,VIS-LEX-001,Dịch nhầm 'lose control' (bạn giả tiếng Pháp 'contrôler'). Sửa thành 'mất kiểm soát tay lái'.,active,"Bạn giả ngoại lai ('control' = kiểm soát, làm chủ)"
 biệt thự nghỉ dưỡng lớn tranh tre,banned_phrase,VIS-LEX-001,Dịch phóng đại 'country cottage'. Sửa thành 'ngôi nhà nhỏ ở nông thôn'.,active,Bạn giả từ vựng ('cottage' = nhà nhỏ vùng quê)
 đẩy thuyền cp,reverse_calque,VIS-LEX-002,Ghép đôi nhân vật.,active,Mục dịch thô/dùng sai (chêm ngoại ngữ)
@@ -2156,7 +2156,7 @@ bóc tách tất định,banned_phrase,VIS-LEX-001,Thay bằng đọc trực ti�
 giữ đều thói quen,banned_phrase,VIS-LEX-001,Thay bằng giữ thói quen hoặc duy trì thói quen.,active,Kết hợp từ dịch ngầm
 giữ chắc quy tắc,banned_phrase,VIS-LEX-001,Thay bằng nhớ kỹ quy tắc hoặc tuân thủ quy tắc.,active,Kết hợp từ dịch ngầm
 chuẩn hóa gọn sạch,banned_phrase,VIS-LEX-001,Thay bằng hồ sơ đồng nhất hoặc chuẩn hóa thống nhất.,active,Kết hợp từ dịch ngầm
-rà sạch dữ liệu,banned_phrase,VIS-LEX-001,Thay bằng 'rà kỹ dữ liệu' hoặc 'lọc bỏ dữ liệu lỗi'.,active,Kết hợp từ dịch ngầm
+rà sạch dữ liệu,banned_phrase,VIS-LEX-001,Thay bằng 'rà soát kỹ dữ liệu' hoặc 'lọc bỏ dữ liệu lỗi'.,active,Kết hợp từ dịch ngầm
 đọc hiểu bảng tính,banned_phrase,VIS-LEX-001,Thay bằng 'kiểm tra bảng tính' hoặc 'đọc bảng tính'.,active,Kết hợp từ dịch ngầm
 ghi nhận sự thật,banned_phrase,VIS-TRANS-005,Thay bằng ghi đúng nội dung đã thống nhất hoặc ghi đúng thực tế.,active,Dịch sát record the facts
 mở rộng tư duy,banned_phrase,VIS-CLICHE-001,Thay bằng mở rộng cách làm hoặc áp dụng sang việc khác.,active,Khẩu hiệu trừu tượng
@@ -2315,7 +2315,7 @@ kẹt chết,banned_phrase,VIS-LEX-001,"Thay bằng 'ngừng xử lý hẳn', 't
 hạn chết,banned_phrase,VIS-LEX-001,Thay bằng 'hạn chót' hoặc ghi rõ ngày giờ cụ thể.,active,Tính từ vật lý dịch sát (Wave 1.5)
 số trần,banned_phrase,VIS-LEX-001,"Thay bằng 'giới hạn tối đa', 'mức tối đa' hoặc nêu rõ con số định mức.",active,Tính từ vật lý dịch sát (Wave 1.5)
 phần trăm trần,banned_phrase,VIS-LEX-001,"Thay bằng 'tỷ lệ tối đa', 'mức phần trăm tối đa' hoặc nêu rõ ngưỡng cho phép.",active,Tính từ vật lý dịch sát (Wave 1.5)
-đọc lạnh,banned_phrase,VIS-LEX-001,"Thay bằng 'đọc soát độc lập', 'đọc kiểm tra không kèm ngữ cảnh' hoặc 'người đọc mới rà lại'.",active,Tính từ vật lý dịch sát (Wave 1.5)
+đọc lạnh,banned_phrase,VIS-LEX-001,"Thay bằng 'đọc kiểm tra độc lập', 'đọc không kèm ngữ cảnh' hoặc 'người đọc mới rà soát lại'.",active,Tính từ vật lý dịch sát (Wave 1.5)
 chạy khô,banned_phrase,VIS-LEX-001,"Thay bằng 'chạy thử', 'diễn tập quy trình' hoặc 'kiểm thử không ghi dữ liệu thật'.",active,Tính từ vật lý dịch sát (Wave 1.5)
 dữ liệu sống,banned_phrase,VIS-LEX-001,"Thay bằng 'dữ liệu vận hành thực tế', 'dữ liệu hệ thống chính' hoặc 'dữ liệu đang cập nhật trực tiếp'.",active,Tính từ vật lý dịch sát (Wave 1.5)
 vấn đề lõi,banned_phrase,VIS-LEX-001,"Thay bằng 'vấn đề trọng tâm', 'nguyên nhân gốc' hoặc 'vướng mắc chính'.",active,Tính từ vật lý dịch sát (Wave 1.5)

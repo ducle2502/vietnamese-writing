@@ -32,13 +32,13 @@ STAKEHOLDER_REVIEW_MIN_WORDS = 300
 STAKEHOLDER_REVIEW_PROFILES: frozenset[str] = frozenset({"audit_report", "legal"})
 STAKEHOLDER_REVIEW_NOTE = (
     "BƯỚC 2 (BẮT BUỘC): 0 lỗi máy quét chỉ mới đạt kiểm tra hình thức. "
-    "Mở 2-3 subagent đọc soát độc lập theo vai người đọc để chấm 4 trục "
+    "Mở 2-3 subagent đọc kiểm tra độc lập theo vai người đọc để chấm 4 trục "
     "(diễn đạt tự nhiên, dễ hiểu, nhất quán, không gây hiểu nhầm), sửa hết BLOCKER rồi mới bàn giao."
 )
 
 
 def build_stakeholder_next_step(word_count: int, profile: str, findings_count: int) -> str | None:
-    """Nhắc mở vòng đọc soát độc lập bằng subagent theo vai người đọc khi đã qua tầng máy quét."""
+    """Nhắc mở vòng đọc kiểm tra độc lập bằng subagent theo vai người đọc khi đã qua tầng máy quét."""
     if findings_count == 0 and (word_count >= STAKEHOLDER_REVIEW_MIN_WORDS or profile in STAKEHOLDER_REVIEW_PROFILES):
         return STAKEHOLDER_REVIEW_NOTE
     return None

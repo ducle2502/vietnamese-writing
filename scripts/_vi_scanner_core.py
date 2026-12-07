@@ -56,6 +56,7 @@ from _vi_rules_data import (
     load_rule_bundle,
     load_vocab_catalog,
 )
+from _vi_shorthand_checks import run_shorthand_checks
 from _vi_text_norm import check_strikethrough_drafts
 from _vi_types import (
     ALL_PROFILES,
@@ -485,6 +486,7 @@ class ViScanner:
                 )
             )
         findings.extend(run_booster_checks(self.rules, buf, prof, active_rule_ids, make_finding))
+        findings.extend(run_shorthand_checks(self.rules, buf, prof, active_rule_ids, make_finding))
         findings = filter_user_allowed_code_findings(findings, code_allowlist)
         findings = deduplicate_overlapping_findings(findings, self.rules)
         findings.sort(key=lambda f: (f.line, f.col, f.rule_id))

@@ -60,7 +60,7 @@ AUDIT_AND_CALQUE_FIXTURES: tuple[BenchmarkFixture, ...] = (
     ("TF-X-43", "VIS-TRANS-015", "general", False, "Đài khí tượng phát tin cảnh báo bão số 3 và cảnh báo sớm lũ quét."),
     ("TF-X-44", "VIS-TONE-001", "audit_report", True, "Đoàn kiểm tra rà ba mục, dừng ở bước trình duyệt, chốt ngân sách và vướng Khoản 2."),
     ("TF-X-45", "VIS-TONE-001", "audit_report", True, "BKS duyệt chuyển hồ sơ để cấp số tài chính theo đúng hạn gửi và tiến độ thật."),
-    ("TF-X-46", "VIS-TONE-001", "audit_report", False, "Đoàn kiểm toán rà soát ba mục và chốt kết luận về vướng mắc thủ tục."),
+    ("TF-X-46", "VIS-TONE-001", "audit_report", False, "Đoàn kiểm toán rà soát ba mục và thống nhất kết luận về vướng mắc thủ tục."),
     ("TF-X-47", "VIS-TONE-001", "general", False, "Kiểm toán viên mở trình duyệt web để đối chiếu số liệu."),
     ("TF-X-48", "VIS-TONE-001", "audit_report", False, "Ban Kiểm soát thông qua phương án cấp số công văn nội bộ."),
     ("TF-X-49", "VIS-TONE-003", "audit_report", True, "Cách viết này trái luật."),

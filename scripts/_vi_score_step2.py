@@ -329,7 +329,7 @@ def _reject_json_nan(token: str) -> Any:
 
 
 def load_step2_review(path: Path | None) -> Step2ReviewData | None:
-    """Đọc và kiểm định chặt chẽ bằng chứng đọc tài liệu + đọc soát độc lập trong tệp JSON `--step2-review`."""
+    """Đọc và kiểm định chặt chẽ bằng chứng đọc tài liệu + đọc kiểm tra độc lập trong tệp JSON `--step2-review`."""
     if path is None:
         return None
     raw = json.loads(path.read_text(encoding="utf-8-sig"), parse_constant=_reject_json_nan)
@@ -414,7 +414,7 @@ def _validate_doc_grounding(
 
 
 def validate_step2_against_report(review: Step2ReviewData, report: ScoreReport, doc_tokens: frozenset[str]) -> None:
-    """Đối chiếu `--step2-review` với mã băm, vai đọc soát, đường dẫn định tuyến, dữ kiện gốc và `thin_paragraphs`."""
+    """Đối chiếu `--step2-review` với mã băm, vai đọc kiểm tra, đường dẫn, dữ kiện gốc và `thin_paragraphs`."""
     if review["target_sha256_16"] != report["sha256_16"]:
         msg = f"'target_sha256_16' ({review['target_sha256_16']}) không khớp tài liệu ({report['sha256_16']})."
         raise ValueError(msg)

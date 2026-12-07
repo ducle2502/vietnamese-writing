@@ -292,7 +292,7 @@ def _resolve_band(
         return (
             None,
             "PENDING_GATES_AND_STEP2",
-            "Đã qua bước kiểm tra hình thức: chạy Bước 2 đọc soát độc lập để kiểm tra 3 Cổng và chấm "
+            "Đã qua bước kiểm tra hình thức: chạy Bước 2 đọc kiểm tra độc lập để kiểm tra 3 Cổng và chấm "
             "C2/C3/C4b/C8/C9 qua --step2-review.",
         )
     for idx, gk in enumerate(("gate_1", "gate_2", "gate_3"), 1):
@@ -326,7 +326,7 @@ def _finalize_manual_bundle(
             (cid, pillar, name_vi, spec.weights[cid]),
             "manual",
             m_ratios[cid] if m_ratios else None,
-            (f"{m_ratios[cid] * 100:.0f}%" if m_ratios else "PENDING_STEP2", "Đọc soát độc lập theo vai người đọc"),
+            (f"{m_ratios[cid] * 100:.0f}%" if m_ratios else "PENDING_STEP2", "Đọc kiểm tra độc lập theo vai người đọc"),
         )
         for cid, pillar, name_vi in _MANUAL_ORDER
     ]

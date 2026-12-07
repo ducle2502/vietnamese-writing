@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import re
 import sys
 import time
@@ -18,7 +20,7 @@ for _dir in (str(SCRIPTS_DIR), str(TESTS_DIR)):
         sys.path.insert(0, _dir)
 
 from _vi_masker import build_scan_buffer, make_finding  # noqa: E402
-from _vi_rules_data import build_default_rules  # noqa: E402
+from _vi_rules_data import DEFAULT_GRAMMAR_CSV, DEFAULT_VOCAB_CSV, build_default_rules  # noqa: E402
 from _vi_shorthand_checks import SHORTHAND_HINTS, SHORTHAND_PATTERNS, run_shorthand_checks  # noqa: E402
 from vi_scanner import ViScanner  # noqa: E402
 
@@ -83,6 +85,7 @@ _GROUP3_AND_4_SAMPLES: tuple[str, ...] = (
 _CLEAN_LEXICAL_SAMPLES: tuple[str, ...] = (
     "Đoàn kiểm tra rà soát, kiểm soát và đối soát chứng từ định kỳ.",
     "Ngân hàng tra soát giao dịch chuyển khoản còn nhân viên soát vé làm việc bình thường.",
+    "Uy tín cần kiểm chứng từ người dùng và kiểm chứng từ nhiều nguồn trước khi công bố.",
     "Câu văn còn rườm rà nên đội công binh phải rà phá bom mìn đúng quy trình.",
     "Đơn vị chỉnh sửa, điều chỉnh, cân chỉnh, chấn chỉnh, hiệu chỉnh và hoàn chỉnh tài liệu nghiêm chỉnh.",
     "Bộ phận thông báo lại, cảnh báo sớm và dự báo trước rủi ro vận hành.",
@@ -154,6 +157,20 @@ class TestShorthandVerbChecks(unittest.TestCase):
 
         for hint in SHORTHAND_HINTS:
             self.assertEqual(self.scanner.scan_text(hint, profile="all").findings, [], f"Hint tự kích hoạt: {hint}")
+
+    def test_vocab_and_grammar_examples_zero_shorthand(self) -> None:
+        """Toàn bộ gợi ý trong `vocab.csv` và `better_example` của `grammar.csv` sạch từ rút gọn."""
+        rules = {r.rule_id: r for r in build_default_rules()}
+        for row in csv.DictReader(io.StringIO(DEFAULT_VOCAB_CSV.read_text(encoding="utf-8-sig"))):
+            hint = row["replacement_hint"].strip()
+            if hint:
+                fs = run_shorthand_checks(rules, build_scan_buffer(hint), None, None, make_finding)
+                self.assertEqual(fs, [], f"Gợi ý vocab dính shorthand [{row['term']}]: {hint} -> {fs}")
+        for row in csv.DictReader(io.StringIO(DEFAULT_GRAMMAR_CSV.read_text(encoding="utf-8-sig"))):
+            ex = row["better_example"].strip()
+            if ex:
+                fs = run_shorthand_checks(rules, build_scan_buffer(ex), None, None, make_finding)
+                self.assertEqual(fs, [], f"better_example dính shorthand [{row['rule_id']}]: {ex} -> {fs}")
 
 
 if __name__ == "__main__":

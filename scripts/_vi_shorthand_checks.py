@@ -26,7 +26,7 @@ def _wset(raw: str) -> frozenset[str]:
 
 
 _CHECK_SHORTHAND_PATTERN = (
-    r"(?i)(?:kiểm[ \t]+(?:xét|chéo|lại|số[ \t]+liệu|hồ[ \t]+sơ|chứng[ \t]+từ|bản[ \t]+ghép|lỗi)|"
+    r"(?i)(?:kiểm[ \t]+(?:xét|chéo|lại|số[ \t]+liệu|hồ[ \t]+sơ|bản[ \t]+ghép|lỗi)|"
     r"đối[ \t]+khớp|"
     r"dò[ \t]+(?:lỗi|số[ \t]+liệu|bảng|hồ[ \t]+sơ|chứng[ \t]+từ|lại|từng[ \t]+dòng)|"
     r"soi[ \t]+(?:lỗi|kỹ|hồ[ \t]+sơ|số[ \t]+liệu|chứng[ \t]+từ|báo[ \t]+cáo|bảng|từng[ \t]+dòng|gắt|sạn)|"

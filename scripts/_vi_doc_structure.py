@@ -74,6 +74,10 @@ _EXEMPT_AUDIT_HEADINGS: frozenset[str] = frozenset(
         "thuật ngữ",
         "định nghĩa",
         "danh mục viết tắt",
+        "quy ước ký hiệu",
+        "danh mục mã",
+        "chú giải mã",
+        "bảng ký hiệu",
         "mục lục",
         "tài liệu tham khảo",
     }

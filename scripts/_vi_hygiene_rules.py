@@ -1,4 +1,4 @@
-"""Quy tắc vệ sinh trình bày tài liệu, tiêu đề, bảng số liệu và kỷ luật bằng chứng (`VIS-STRUCT-002`)."""
+"""Quy tắc vệ sinh trình bày tài liệu, tiêu đề, bảng số liệu và nguyên tắc chứng cứ (`VIS-STRUCT-002`)."""
 
 from __future__ import annotations
 
@@ -9,29 +9,27 @@ from typing import TYPE_CHECKING
 from _vi_algo_rules import VI_DIACRITIC_RE
 from _vi_context_and_echo import check_calque_heading, check_prose_proximity_echo
 from _vi_doc_structure import run_doc_structure_checks
-from _vi_extra_rules import check_audit_structure_extras
+from _vi_extra_rules import check_audit_structure_extras, parse_table_number
 from _vi_masker import SemanticMasker, make_finding
 from _vi_norm_checks import check_norm_hygiene
 from _vi_table_caption_checks import run_table_and_caption_checks
+from _vi_text_norm import check_opaque_internal_codes
 from _vi_types import Finding, Profile, RuleDefinition, _ScanBuffer
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from _vi_types import StylometryReport
+    from _vi_types import CodeAllowlist, StylometryReport
 
 _PAREN_STRIP_RE = stdlib_re.compile(r"\([^)]*\)")
-_CURRENCY_UNIT_RE = stdlib_re.compile(r"(?i)\b(?:đồng|đ|vnd|tr|triệu|tỷ)\b")
-_PARSE_NUM_RE = stdlib_re.compile(r"^[+-]?\d+(?:[.,]\d+)*$")
-_THOUSAND_DOT_NUM_RE = stdlib_re.compile(r"^[+-]?\d{1,3}(?:\.\d{3})+$")
 _DECOR_EMOJIS = "🚀💡✨🎯🔥📌✅⭐🌟💪🎉👉⚡🔍📊🏆💎🌈"
 _ADMIN_PROFS = ("general", "audit_report", "academic", "legal")
 _COMMON_HYG_PROFS = ("general", "audit_report", "academic", "legal", "translation")
 
 _QUICK_HYGIENE_CHECKS: tuple[tuple[stdlib_re.Pattern[str], str, tuple[str, ...] | None], ...] = (
     (
-        stdlib_re.compile(r"[\u200b\u200c\u200d\ufeff]"),
-        "Xóa ký tự khoảng trắng ẩn (zero-width space / BOM) gây lệch lề danh sách.",
+        stdlib_re.compile(r"[\u00ad\u200b\u200c\u200d\ufeff]"),
+        "Xóa ký tự ẩn (soft hyphen / zero-width space / BOM) gây lệch dòng hoặc vỡ từ.",
         None,
     ),
     (stdlib_re.compile(r"\*\*\*\*"), "Xóa dấu in đậm bị chồng `****`.", None),
@@ -147,15 +145,6 @@ _BACKTICK_SPAN_RE = stdlib_re.compile(r"`([^`\n]+)`")
 _CODE_TOKEN_HINT_RE = stdlib_re.compile(r"[/_.*<>\\=+-]|\b(?:[A-Z]{2,}|\d+)\b")
 
 
-def _parse_table_number(cell: str) -> float | None:
-    cleaned = _CURRENCY_UNIT_RE.sub("", _PAREN_STRIP_RE.sub("", cell).strip()).strip()
-    if not cleaned or not _PARSE_NUM_RE.match(cleaned):
-        return None
-    if _THOUSAND_DOT_NUM_RE.match(cleaned):
-        return float(cleaned.replace(".", ""))
-    return float(cleaned.replace(",", "."))
-
-
 def _run_pattern_hygiene_checks(
     rule: RuleDefinition,
     buf: _ScanBuffer,
@@ -190,7 +179,7 @@ def _check_prose_and_pct_hygiene(
     prose = buf.masked_prose
     prose_lower = buf.masked_prose_lower
     quick_gates = (
-        any(c in prose for c in "\u200b\u200c\u200d\ufeff"),
+        any(c in prose for c in "\u00ad\u200b\u200c\u200d\ufeff"),
         "****" in prose,
         "#" in prose,
         "thiếu" in prose_lower,
@@ -319,7 +308,7 @@ def _check_single_markdown_table(
     if len(data_rows) < 3:
         return findings
 
-    if any(_parse_table_number(c) is not None for _, cells in data_rows[1:] for c in cells[1:]):
+    if any(parse_table_number(c) is not None for _, cells in data_rows[1:] for c in cells[1:]):
         for r_off, cells in data_rows[1:]:
             m_p = _TABLE_PRONOUN_RE.search(" ".join(cells))
             if m_p:
@@ -340,10 +329,10 @@ def _check_single_markdown_table(
     if last_cells and last_cells[0].lower().startswith("tổng cộng"):
         body_rows = data_rows[1:-1]
         for col_i in range(1, len(last_cells)):
-            tot = _parse_table_number(last_cells[col_i])
+            tot = parse_table_number(last_cells[col_i])
             if tot is None:
                 continue
-            vals = [_parse_table_number(r_cells[col_i]) for _, r_cells in body_rows if col_i < len(r_cells)]
+            vals = [parse_table_number(r_cells[col_i]) for _, r_cells in body_rows if col_i < len(r_cells)]
             if vals and all(v is not None for v in vals):
                 expected = round(sum(v for v in vals if v is not None), 4)
                 if round(tot, 4) != expected:
@@ -480,7 +469,12 @@ def _check_markup_trees_and_backticks(rule: RuleDefinition, buf: _ScanBuffer, *,
 
 
 def run_document_and_table_hygiene(
-    rule: RuleDefinition, buf: _ScanBuffer, prof: Profile | None, stylo: StylometryReport | None = None
+    rule: RuleDefinition,
+    buf: _ScanBuffer,
+    prof: Profile | None,
+    stylo: StylometryReport | None = None,
+    *,
+    code_allowlist: CodeAllowlist | None = None,
 ) -> list[Finding]:
     has_vi = bool(VI_DIACRITIC_RE.search(buf.masked_prose))
     findings = _check_prose_and_pct_hygiene(rule, buf, prof, has_vi=has_vi)
@@ -493,4 +487,9 @@ def run_document_and_table_hygiene(
     findings.extend(run_doc_structure_checks(rule, buf, prof, make_finding))
     findings.extend(run_table_and_caption_checks(rule, buf, prof, make_finding))
     findings.extend(check_audit_structure_extras(rule, buf, prof, stylo=stylo))
+    if prof in (None, Profile.AUDIT_REPORT):
+        opaque_mode = "all" if prof is None else "audit"
+        findings.extend(
+            check_opaque_internal_codes(rule, buf, make_finding, mode=opaque_mode, allowlist=code_allowlist)
+        )
     return findings

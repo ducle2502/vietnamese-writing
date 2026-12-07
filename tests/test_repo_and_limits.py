@@ -407,8 +407,8 @@ class TestCsvCrudAndRowInvariants(unittest.TestCase):
 
 class TestReleaseParity(unittest.TestCase):
     def test_release_version_and_license_parity(self) -> None:
-        """Đồng bộ phiên bản `3.1.0` và giấy phép `PolyForm-Noncommercial-1.0.0` trên mọi manifest và SVG."""
-        lic_id, expected_ver, author_id = "PolyForm-Noncommercial-1.0.0", "3.1.0", "Duc Le (ducle2502)"
+        """Đồng bộ phiên bản `3.2.0` và giấy phép `PolyForm-Noncommercial-1.0.0` trên mọi manifest và SVG."""
+        lic_id, expected_ver, author_id = "PolyForm-Noncommercial-1.0.0", "3.2.0", "Duc Le (ducle2502)"
         self.assertEqual(VERSION, expected_ver)
         self.assertEqual(SCHEMA_VERSION, expected_ver)
         self.assertEqual(ViScanner().scan_text("Mẫu kiểm thử ngắn gọn.").schema_version, expected_ver)
@@ -416,7 +416,13 @@ class TestReleaseParity(unittest.TestCase):
         pyproj = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
         self.assertEqual(
             (pyproj["version"], pyproj["license"], pyproj["license-files"], pyproj["authors"]),
-            (expected_ver, lic_id, ["LICENSE"], [{"name": author_id}]),
+            (expected_ver, lic_id, ["LICENSE", "NOTICE"], [{"name": author_id}]),
+        )
+        self.assertTrue(
+            (ROOT / "NOTICE")
+            .read_text(encoding="utf-8")
+            .strip()
+            .startswith(f"Required Notice: Copyright 2026 {author_id}")
         )
         self.assertTrue(
             (ROOT / "LICENSE").read_text(encoding="utf-8").startswith("# PolyForm Noncommercial License 1.0.0")

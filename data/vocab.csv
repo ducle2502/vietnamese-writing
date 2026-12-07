@@ -783,7 +783,7 @@ nhộn nhịp,banned_phrase,VIS-FMT-004,Tránh xếp liên tiếp các tính t�
 "nhờ nắm vững quy luật này, người dùng hoàn toàn làm chủ",banned_phrase,VIS-AI-004,Bỏ câu chuyển ý kết luận rườm rà. Nêu rõ hệ quả hoặc hành động cần làm.,active,Khuôn câu AI cố định
 nuôi dưỡng,banned_phrase,VIS-RHET-003,Thay động từ ẩn dụ văn mẫu bằng động từ chỉ hành động nghiệp vụ trực tiếp.,active,Cụm văn mẫu AI
 nâng tầm,banned_phrase,VIS-RHET-003,"Thay từ sáo mẫu bằng diễn đạt cụ thể: Cải thiện, nâng chất lượng, làm cho [X] tiện hơn / tốt hơn.",active,Cụm văn mẫu AI; thay bằng mô tả cụ thể theo ngữ cảnh
-nép mình giữa lòng,banned_phrase,VIS-RHET-003,"Thay từ sáo mẫu bằng diễn đạt cụ thể: Nằm ở trung tâm..., nằm ngay giữa vùng..., thuộc khu vực....",active,Cụm văn mẫu AI; thay bằng mô tả cụ thể theo ngữ cảnh
+nép mình giữa lòng,banned_phrase,VIS-RHET-003,"Thay từ sáo mẫu bằng diễn đạt cụ thể: Nằm ở trung tâm..., nằm giữa vùng..., thuộc khu vực....",active,Cụm văn mẫu AI; thay bằng mô tả cụ thể theo ngữ cảnh
 nép mình yên bình,banned_phrase,VIS-CLICHE-002,Bỏ sáo ngữ quảng cáo chung chung. Mô tả trực tiếp tính năng hoặc thông số thực tế.,active,Cụm văn mẫu AI
 nói bằng ngôn ngữ dễ hiểu,banned_phrase,VIS-AI-004,Bỏ câu dẫn dắt chuyển đoạn vòng vo. Trình bày trực tiếp nội dung hoặc số liệu.,active,Cụm văn mẫu AI
 nói chung lại,banned_phrase,VIS-RHET-002,Lược bỏ trạng từ cường điệu dư thừa. Giữ lại nhận định khách quan.,active,Cụm văn mẫu AI
@@ -879,7 +879,7 @@ thuần hóa sự hỗn loạn,banned_phrase,VIS-RHET-003,Bỏ ẩn dụ hành t
 thách thức không nhỏ,banned_phrase,VIS-RHET-002,Thay cụm danh từ tán dương sáo rỗng bằng mô tả định lượng kiểm chứng được.,active,Cụm văn mẫu AI
 thân thiện với người dùng,banned_phrase,VIS-CLICHE-002,Bỏ sáo ngữ quảng cáo chung chung. Mô tả trực tiếp tính năng hoặc thông số thực tế.,active,Cụm văn mẫu AI
 thêm vào đó,banned_phrase,VIS-FMT-002,Hạn chế mở đầu nhiều câu liên tiếp bằng từ nối 'thêm vào đó'. Hãy gộp câu hoặc vào trực tiếp chủ ngữ.,active,Cụm văn mẫu AI
-thông tin chi tiết có thể hành động,banned_phrase,VIS-LEX-001,Dịch từng chữ từ 'actionable insights'. Sửa thành 'phát hiện có thể áp dụng ngay'.,active,Cụm văn mẫu AI
+thông tin chi tiết có thể hành động,banned_phrase,VIS-LEX-001,Dịch từng chữ từ 'actionable insights'. Sửa thành 'phát hiện có thể áp dụng trực tiếp'.,active,Cụm văn mẫu AI
 thông tin sâu sắc giá trị,banned_phrase,VIS-RHET-002,Thay cụm danh từ tán dương sáo rỗng bằng mô tả định lượng kiểm chứng được.,active,Cụm văn mẫu AI
 thông điệp cốt lõi rút ra là,banned_phrase,VIS-AI-004,Lược bỏ cụm rào đón khẳng định hiển nhiên. Nêu rõ nhận định và bằng chứng.,active,Cụm văn mẫu AI
 thúc đẩy bánh xe,banned_phrase,VIS-RHET-003,Bỏ ẩn dụ hành trình/khám phá hoa mỹ. Diễn đạt bằng động từ công việc trực tiếp.,active,Cụm văn mẫu AI
@@ -1014,7 +1014,7 @@ tầm ảnh hưởng sâu rộng,banned_phrase,VIS-RHET-002,Thay cụm danh từ
 tận dụng tối đa,banned_phrase,VIS-RHET-003,"Thay từ sáo mẫu bằng diễn đạt cụ thể: Dùng, sử dụng, áp dụng, tận dụng.",active,Cụm văn mẫu AI; thay bằng mô tả cụ thể theo ngữ cảnh
 tỉ mỉ,banned_phrase,VIS-RHET-003,"Thay từ sáo mẫu bằng diễn đạt cụ thể: Cẩn thận, chi tiết, có số liệu đối chứng, kiểm tra kỹ từng mục.",active,Cụm văn mẫu AI; thay bằng mô tả cụ thể theo ngữ cảnh
 "tỉ mỉ, chính xác và đáng tin cậy",banned_phrase,VIS-FMT-004,Tránh ghép bộ 3 vế khen ngợi cân xứng kiểu văn mẫu. Nêu chỉ số thực tế đạt được.,active,Khuôn câu AI cố định
-tọa lạc tại trái tim,banned_phrase,VIS-RHET-003,"Thay từ sáo mẫu bằng diễn đạt cụ thể: Nằm ở trung tâm..., nằm ngay giữa vùng..., thuộc khu vực....",active,Cụm văn mẫu AI; thay bằng mô tả cụ thể theo ngữ cảnh
+tọa lạc tại trái tim,banned_phrase,VIS-RHET-003,"Thay từ sáo mẫu bằng diễn đạt cụ thể: Nằm ở trung tâm..., nằm giữa vùng..., thuộc khu vực....",active,Cụm văn mẫu AI; thay bằng mô tả cụ thể theo ngữ cảnh
 tối quan trọng,banned_phrase,VIS-RHET-002,Bỏ cụm tính từ phóng đại tầm vóc. Thay bằng thông tin định lượng kiểm chứng được.,active,Cụm văn mẫu AI
 tối thượng,banned_phrase,VIS-FMT-004,Tránh xếp liên tiếp các tính từ khen ngợi chung chung. Thay bằng số liệu cụ thể.,active,Cụm văn mẫu AI
 tối ưu,banned_phrase,VIS-FMT-004,Tránh xếp liên tiếp các tính từ khen ngợi chung chung. Thay bằng số liệu cụ thể.,active,Cụm văn mẫu AI
@@ -1277,7 +1277,7 @@ chuang,banned_phrase,VIS-LEX-001,Lọt chữ pinyin kiểm duyệt ('chuang'). V
 chuẩn đoán,banned_phrase,VIS-LEX-001,Sai chính tả. Viết đúng là 'chẩn đoán'.,active,Từ dùng sai hoặc ghép lai; thay bằng dạng chuẩn
 chân chó,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'kẻ xu nịnh'.,active,Mục dịch thô/dùng sai
 châu quang bảo khí,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'trang sức lộng lẫy xa hoa'.,active,Mục dịch thô/dùng sai
-chìa khóa xoay,banned_phrase,VIS-LEX-001,Dịch sát từng chữ từ tiếng nước ngoài. Nên sửa thành 'giải pháp trao tay dùng ngay'.,active,Mục dịch thô/dùng sai
+chìa khóa xoay,banned_phrase,VIS-LEX-001,Dịch sát từng chữ từ tiếng nước ngoài. Nên sửa thành 'giải pháp bàn giao trọn gói'.,active,Mục dịch thô/dùng sai
 chín mùi,banned_phrase,VIS-LEX-001,Sai chính tả hoặc dùng từ chưa chuẩn. Sửa thành 'chín muồi'.,active,Mục dịch thô/dùng sai
 chính chắn,banned_phrase,VIS-LEX-001,Sai chính tả hoặc dùng từ chưa chuẩn. Sửa thành 'chín chắn'.,active,Mục dịch thô/dùng sai
 chính kinh,banned_phrase,VIS-LEX-001,"Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'đứng đắn, nghiêm chỉnh'.",active,Mục dịch thô/dùng sai
@@ -1341,7 +1341,7 @@ cẩu huyết,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung ho�
 cắn bàn tay nuôi mình,banned_phrase,VIS-LEX-001,Dịch từng chữ thành ngữ nước ngoài. Tương đương tiếng Việt tự nhiên là 'ăn cây nào rào cây ấy'.,active,Mục dịch thô/dùng sai
 cắn một ngụm bánh,banned_phrase,VIS-LEX-001,Dùng sai lượng từ 'ngụm' cho đồ ăn đặc. Sửa thành 'cắn một miếng bánh'.,active,Từ lậm convert hoặc dịch thô Đông Á
 cỏ bên kia xanh hơn,banned_phrase,VIS-LEX-001,Dịch từng chữ thành ngữ nước ngoài. Tương đương tiếng Việt tự nhiên là 'đứng núi này trông núi nọ'.,active,Mục dịch thô/dùng sai
-cổn,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'cút ngay!'.,active,Mục dịch thô/dùng sai
+cổn,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'cút đi!'.,active,Mục dịch thô/dùng sai
 cộng đồng,banned_phrase,VIS-LEX-001,"Lậm nghĩa chữ Hán đồng hình dị nghĩa. Trong ngữ cảnh này cần diễn đạt là 'cùng nhau, chung - phó từ'.",active,Mục dịch thô/dùng sai (đồng hình dị nghĩa)
 củ khoai nóng,banned_phrase,VIS-LEX-001,Dịch từng chữ thành ngữ nước ngoài. Tương đương tiếng Việt tự nhiên là 'vấn đề nan giải'.,active,Mục dịch thô/dùng sai
 cửa hàng một điểm dừng,banned_phrase,VIS-LEX-001,Dịch sát từng chữ từ tiếng nước ngoài. Nên sửa thành 'dịch vụ trọn gói một điểm'.,active,Mục dịch thô/dùng sai
@@ -1354,7 +1354,7 @@ suốt một mười ngày qua,banned_phrase,VIS-LEX-001,Dịch nhầm 'decade' 
 mức lương đứng đắn khắt khe,banned_phrase,VIS-LEX-001,Dịch cứng 'a decent salary'. Sửa thành 'mức lương kha khá / tương đối ổn'.,active,"Bạn giả đa nghĩa ('decent' = tươm tất, kha khá)"
 treo bằng khen giấy cây thông giáng sinh,banned_phrase,VIS-LEX-001,Dịch lệch 'Christmas decorations'. Sửa thành 'đồ trang trí Giáng sinh'.,active,Bạn giả đa nghĩa ('decoration' = đồ trang trí / huân chương)
 bồi thẩm đoàn trò chuyện xã giao bản án,banned_phrase,VIS-LEX-001,Dịch sai động từ 'deliberate'. Sửa thành 'bồi thẩm đoàn nghị án / cân nhắc thận trọng'.,active,"Bạn giả từ vựng ('deliberate' = cân nhắc, nghị bàn kỹ)"
-hỏi xin lịch sự bồi thường ngay lập tức,banned_phrase,VIS-LEX-001,Dịch sai sắc thái 'demand compensation'. Sửa thành 'yêu cầu / đòi bồi thường ngay lập tức'.,active,"Bạn giả ngoại lai ('demand' = yêu cầu, đòi hỏi)"
+hỏi xin lịch sự bồi thường ngay lập tức,banned_phrase,VIS-LEX-001,Dịch sai sắc thái 'demand compensation'. Sửa thành 'yêu cầu bồi thường' hoặc 'đòi bồi thường'.,active,"Bạn giả ngoại lai ('demand' = yêu cầu, đòi hỏi)"
 lạc giữa món tráng miệng sahara,banned_phrase,VIS-LEX-001,Nhầm 'desert' (sa mạc) với 'dessert' (tráng miệng). Sửa thành 'lạc giữa sa mạc Sahara'.,active,Nhầm cặp từ gần âm 'desert' (sa mạc) và 'dessert' (món tráng miệng)
 chạy theo ban giám đốc ngược chiều gió,banned_phrase,VIS-LEX-001,Dịch nhầm 'in the opposite direction'. Sửa thành 'chạy theo hướng ngược chiều gió'.,active,"Bạn giả ngoại lai ('direction' = phương hướng, lời chỉ dẫn)"
 do thực tế là,banned_phrase,VIS-LEX-001,"Dịch sát từng chữ từ tiếng nước ngoài. Nên sửa thành 'vì, do'.",active,Mục dịch thô/dùng sai
@@ -1530,7 +1530,7 @@ lão tử,banned_phrase,VIS-LEX-001,"Từ lậm dịch máy tiếng Trung hoặc
 lê hoa đái vũ,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'khóc đẹp mong manh như hoa lê dưới mưa'.,active,Mục dịch thô/dùng sai
 lông gà vỏ tỏi,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'chuyện vặt vãnh thường nhật'.,active,Mục dịch thô/dùng sai
 lý sự,banned_phrase,VIS-LEX-001,Lậm nghĩa chữ Hán đồng hình dị nghĩa. Trong ngữ cảnh này cần diễn đạt là 'ủy viên hội đồng trị sự'.,active,Mục dịch thô/dùng sai (đồng hình dị nghĩa)
-lăn!,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'cút ngay!'.,active,Mục dịch thô/dùng sai
+lăn!,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'cút đi!'.,active,Mục dịch thô/dùng sai
 lăng đầu thanh,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'kẻ ngốc bốc đồng làm càn'.,active,Mục dịch thô/dùng sai
 lưỡi mật tim mật đắng,banned_phrase,VIS-LEX-001,Dịch từng chữ thành ngữ nước ngoài. Tương đương tiếng Việt tự nhiên là 'khẩu xà tâm phật'.,active,Mục dịch thô/dùng sai
 lược vi thính văn bì mao,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'chỉ mới nghe phong thanh bên ngoài'.,active,Mục dịch thô/dùng sai
@@ -1757,7 +1757,7 @@ thuận lý thành chương,banned_phrase,VIS-LEX-001,"Từ lậm dịch máy ti
 thuế nặng,banned_phrase,VIS-LEX-001,Dịch sát từng chữ từ tiếng nước ngoài. Nên sửa thành 'thuế cao'.,active,Mục dịch thô/dùng sai
 thành tựu to,banned_phrase,VIS-LEX-001,Dịch sát từng chữ từ tiếng nước ngoài. Nên sửa thành 'thành tựu lớn'.,active,Mục dịch thô/dùng sai
 thách thức bị chịu,banned_phrase,VIS-LEX-001,Cấu trúc dịch thô chưa tự nhiên. Nên sửa thành 'gặp thách thức'.,active,Mục dịch thô/dùng sai
-thâm nhập,banned_phrase,VIS-LEX-001,"Lậm nghĩa chữ Hán đồng hình dị nghĩa. Trong ngữ cảnh này cần diễn đạt là 'đi sâu sát, triệt để'.",active,Mục dịch thô/dùng sai (đồng hình dị nghĩa)
+thâm nhập,banned_phrase,VIS-LEX-001,"Lậm nghĩa chữ Hán đồng hình dị nghĩa. Trong ngữ cảnh này cần diễn đạt là 'đi sâu sát, thấu đáo'.",active,Mục dịch thô/dùng sai (đồng hình dị nghĩa)
 thính giảng,banned_phrase,VIS-LEX-001,Sai chính tả hoặc dùng từ chưa chuẩn. Sửa thành 'thỉnh giảng'.,active,Mục dịch thô/dùng sai
 thùng rỗng kêu to nhất,banned_phrase,VIS-LEX-001,Dịch từng chữ thành ngữ nước ngoài. Tương đương tiếng Việt tự nhiên là 'thùng rỗng kêu to'.,active,Mục dịch thô/dùng sai
 thăm quan,banned_phrase,VIS-LEX-001,Sai chính tả. Viết đúng là 'tham quan'.,active,Từ dùng sai hoặc ghép lai; thay bằng dạng chuẩn
@@ -1810,7 +1810,7 @@ truyền bóng trên sân,banned_phrase,VIS-LEX-001,Sai chính tả hoặc dùng
 trà xanh,banned_phrase,VIS-LEX-001,"Từ lóng dịch máy tiếng Trung ('绿茶'). Thay bằng 'kẻ giả tạo, thảo mai'.",active,Từ lậm convert hoặc dịch thô Đông Á
 tràng vị,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'đường ruột và dạ dày'.,active,Mục dịch thô/dùng sai
 trào lưu,banned_phrase,VIS-LEX-001,Lậm nghĩa chữ Hán đồng hình dị nghĩa. Trong ngữ cảnh này cần diễn đạt là 'xu thế thời đại'.,active,Mục dịch thô/dùng sai (đồng hình dị nghĩa)
-trái cây treo thấp,banned_phrase,VIS-LEX-001,Dịch sát từng chữ từ tiếng nước ngoài. Nên sửa thành 'mục tiêu dễ đạt ngay'.,active,Mục dịch thô/dùng sai
+trái cây treo thấp,banned_phrase,VIS-LEX-001,Dịch sát từng chữ từ tiếng nước ngoài. Nên sửa thành 'mục tiêu dễ đạt trước'.,active,Mục dịch thô/dùng sai
 trái tim bằng vàng,banned_phrase,VIS-LEX-001,Dịch từng chữ thành ngữ nước ngoài. Tương đương tiếng Việt tự nhiên là 'tấm lòng nhân hậu'.,active,Mục dịch thô/dùng sai
 trên chân trời,banned_phrase,VIS-LEX-001,Dịch sát từng chữ từ tiếng nước ngoài. Nên sửa thành 'sắp sửa diễn ra'.,active,Mục dịch thô/dùng sai
 trên cơ sở hàng ngày,banned_phrase,VIS-LEX-001,Dịch sát từng chữ từ tiếng nước ngoài. Nên sửa thành 'hằng ngày'.,active,Mục dịch thô/dùng sai
@@ -1871,7 +1871,7 @@ vạn nhất,banned_phrase,VIS-LEX-001,"Từ lậm dịch máy tiếng Trung ho�
 vấn đề không lớn,banned_phrase,VIS-LEX-001,"Dịch sát '问题不大'. Sửa thành 'không đáng ngại, vẫn ổn'.",active,Từ lậm convert hoặc dịch thô Đông Á
 vấn đề ở,banned_phrase,VIS-LEX-001,Lậm nghĩa chữ Hán đồng hình dị nghĩa. Trong ngữ cảnh này cần diễn đạt là 'vấn đề nằm ở chỗ'.,active,Mục dịch thô/dùng sai (đồng hình dị nghĩa)
 vẽ một kết luận,banned_phrase,VIS-LEX-001,Dịch sát từng chữ từ tiếng nước ngoài. Nên sửa thành 'rút ra kết luận'.,active,Mục dịch thô/dùng sai
-ở trong vị trí đầu tiên,banned_phrase,VIS-LEX-001,Dịch từng chữ cụm chuyển ý 'in the first place'. Sửa thành 'ngay từ đầu / trước hết'.,active,Dịch từng chữ cụm 'in the first place'
+ở trong vị trí đầu tiên,banned_phrase,VIS-LEX-001,Dịch từng chữ cụm chuyển ý 'in the first place'. Sửa thành 'từ đầu' hoặc 'trước hết'.,active,Dịch từng chữ cụm 'in the first place'
 với sự tôn trọng tới,banned_phrase,VIS-LEX-001,"Dịch sát từng chữ từ tiếng nước ngoài. Nên sửa thành 'đối với, về phần'.",active,Mục dịch thô/dùng sai
 xin hãy đối xử tốt với tôi,banned_phrase,VIS-LEX-001,Cấu trúc dịch thô chưa tự nhiên. Nên sửa thành 'mong anh/chị giúp đỡ / hân hạnh hợp tác'.,active,Mục dịch thô/dùng sai
 xin lỗi kinh khủng,banned_phrase,VIS-LEX-001,Dịch sát từng chữ từ tiếng nước ngoài. Nên sửa thành 'vô cùng xin lỗi'.,active,Mục dịch thô/dùng sai
@@ -1965,7 +1965,7 @@ chú ý chó dữ cắn người,banned_phrase,VIS-LEX-001,Dịch từng chữ b
 ngân sách hàng tỷ milliard,banned_phrase,VIS-LEX-001,Lẫn từ ngoại lai 'milliard'. Trong tiếng Việt viết trực tiếp là 'hàng tỷ'.,active,Lẫn từ chỉ số đếm ngoại lai ('milliard')
 ảnh lừa,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'ảnh chỉnh sửa quá đà'.,active,Mục dịch thô/dùng sai
 ở cuối của ngày,banned_phrase,VIS-LEX-001,"Dịch từng chữ thành ngữ 'at the end of the day'. Sửa thành 'rốt cuộc, xét đến cùng'.",active,Dịch từng chữ thành ngữ 'at the end of the day'
-ở cú rơi của mũ,banned_phrase,VIS-LEX-001,Dịch từng chữ thành ngữ nước ngoài. Tương đương tiếng Việt tự nhiên là 'ngay lập tức'.,active,Mục dịch thô/dùng sai
+ở cú rơi của mũ,banned_phrase,VIS-LEX-001,Dịch từng chữ thành ngữ nước ngoài. Tương đương tiếng Việt tự nhiên là 'không chần chừ'.,active,Mục dịch thô/dùng sai
 ủy khuất,banned_phrase,VIS-LEX-001,"Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'Ấm ức, tủi thân, oan ức, thiệt thòi, uất nghẹn'.",active,Từ lậm convert hoặc dịch thô Đông Á
 ủy khúc cầu toàn,banned_phrase,VIS-LEX-001,Từ lậm dịch máy tiếng Trung hoặc khẩu ngữ dịch thô. Nên diễn đạt là 'nhẫn nhịn chịu thiệt để yên chuyện'.,active,Mục dịch thô/dùng sai
 phát lộ,banned_phrase,VIS-TONE-002,"Tránh từ Hán - Việt cổ/điều tra 'phát lộ' cho lỗi hoặc dữ liệu. Thay bằng 'phát hiện', 'ghi nhận' hoặc 'bộc lộ'.",active,Động từ cổ văn/điều tra lệch giọng báo cáo
@@ -2015,7 +2015,7 @@ vãn lai,banned_phrase,VIS-LEX-001,Sai chính tả vần 'ãn/ãng'. Viết đú
 sạo sự,banned_phrase,VIS-LEX-001,Sai chính tả phụ âm 's/x'. Viết đúng là 'xạo sự'.,active,Lỗi chính tả vỏ ngữ âm
 miễn trừ,banned_phrase,VIS-LEX-001,"Thay bằng 'bỏ qua', 'loại trừ' hoặc 'không áp dụng'. Chỉ dùng 'miễn trừ' trong cụm pháp lý như 'miễn trừ trách nhiệm', 'miễn trừ thuế', 'miễn trừ ngoại giao'.",active,Lạm dụng thuật ngữ pháp lý dịch từ 'exempt' ngoài cụm cố định
 chuẩn mực,banned_phrase,VIS-LEX-001,"Tránh dùng 'chuẩn mực' làm tính từ tán dương mơ hồ. Hãy thay bằng 'tự nhiên', 'đúng quy định' hoặc nêu rõ tên bộ chuẩn mực kiểm toán, kế toán.",active,Tính từ tán dương sáo rỗng dịch từ 'canonical/standard'
-chặn cứng,banned_phrase,VIS-LEX-001,"Tránh khẩu ngữ dịch từng chữ 'hard block'. Thay bằng 'báo lỗi ngay', 'từ chối ngay' hoặc 'không cho phép'.",active,Khẩu ngữ lập trình dịch từng chữ
+chặn cứng,banned_phrase,VIS-LEX-001,"Tránh khẩu ngữ dịch từng chữ 'hard block'. Thay bằng 'báo lỗi tự động', 'từ chối giao dịch' hoặc 'không cho phép'.",active,Khẩu ngữ lập trình dịch từng chữ
 gắn cứng,banned_phrase,VIS-LEX-001,Tránh khẩu ngữ dịch từng chữ 'hardcode'. Thay bằng 'ghi cố định' hoặc 'đặt cố định'.,active,Khẩu ngữ lập trình dịch từng chữ
 khóa cứng,banned_phrase,VIS-LEX-001,Tránh khẩu ngữ dịch từng chữ 'hard lock'. Thay bằng 'khóa cố định' hoặc 'giữ cố định'.,active,Khẩu ngữ lập trình dịch từng chữ
 ép cứng,banned_phrase,VIS-LEX-001,Tránh khẩu ngữ dịch từng chữ 'hard force'. Thay bằng 'áp đặt cố định' hoặc 'bắt buộc theo một mẫu'.,active,Khẩu ngữ lập trình dịch từng chữ
@@ -2208,16 +2208,16 @@ thú thật là,banned_phrase,VIS-AI-004,Bỏ cụm rào đón tâm tình kiểu
 nói một cách công bằng,banned_phrase,VIS-AI-004,Bỏ cụm dịch từ 'to be fair'. Nêu trực tiếp hai mặt kèm số liệu đối chiếu.,active,Cụm dẫn dắt rác AI
 nói đi cũng phải nói lại,banned_phrase,VIS-AI-004,Bỏ lối chuyển ý khẩu ngữ vòng vo. Nêu rõ ngoại lệ hoặc mặt hạn chế.,active,Cụm dẫn dắt rác AI
 nói không ngoa,banned_phrase,VIS-AI-004,Bỏ cụm nhấn mạnh sáo rỗng. Để số liệu và sự kiện tự chứng minh mức độ.,active,Cụm dẫn dắt rác AI
-đừng hiểu nhầm,banned_phrase,VIS-AI-004,Bỏ câu rào đón tự biên tự diễn. Giải thích rõ ranh giới ngay từ đầu.,active,Cụm dẫn dắt rác AI
-đừng vội kết luận,banned_phrase,VIS-AI-004,Bỏ câu dẫn câu giờ. Trình bày ngay dữ kiện phản chứng hoặc điều kiện ngoại lệ.,active,Cụm dẫn dắt rác AI
-chưa dừng lại ở đó,banned_phrase,VIS-AI-004,Bỏ cụm chuyển ý kiểu quảng cáo. Sang ngay dữ kiện tiếp theo.,active,Cụm dẫn dắt rác AI
-đó chưa phải là tất cả,banned_phrase,VIS-AI-004,Bỏ câu câu khách kiểu quảng cáo. Nêu ngay nội dung bổ sung.,active,Cụm dẫn dắt rác AI
+đừng hiểu nhầm,banned_phrase,VIS-AI-004,Bỏ câu rào đón tự biên tự diễn. Giải thích rõ ranh giới từ đầu.,active,Cụm dẫn dắt rác AI
+đừng vội kết luận,banned_phrase,VIS-AI-004,Bỏ câu dẫn câu giờ. Trình bày trực tiếp dữ kiện phản chứng hoặc điều kiện ngoại lệ.,active,Cụm dẫn dắt rác AI
+chưa dừng lại ở đó,banned_phrase,VIS-AI-004,Bỏ cụm chuyển ý kiểu quảng cáo. Chuyển sang dữ kiện tiếp theo.,active,Cụm dẫn dắt rác AI
+đó chưa phải là tất cả,banned_phrase,VIS-AI-004,Bỏ câu câu khách kiểu quảng cáo. Nêu rõ nội dung bổ sung.,active,Cụm dẫn dắt rác AI
 điều thú vị là,banned_phrase,VIS-AI-004,Bỏ khung dẫn dắt rập khuôn của AI. Nêu trực tiếp phát hiện đáng chú ý.,active,Cụm dẫn dắt rác AI
 điều đáng nói là,banned_phrase,VIS-AI-004,Bỏ cụm dẫn dắt thừa. Bắt đầu câu bằng chủ thể và sự kiện chính.,active,Cụm dẫn dắt rác AI
 điều trớ trêu là,banned_phrase,VIS-AI-004,Bỏ cụm bình phẩm kịch tính kiểu văn mẫu. Đặt hai sự kiện trái ngược cạnh nhau.,active,Cụm dẫn dắt rác AI
-mấu chốt nằm ở chỗ,banned_phrase,VIS-AI-004,Bỏ khung dẫn rườm rà. Nêu rõ nguyên nhân chính ngay đầu câu.,active,Cụm dẫn dắt rác AI
+mấu chốt nằm ở chỗ,banned_phrase,VIS-AI-004,Bỏ khung dẫn rườm rà. Nêu rõ nguyên nhân chính ở đầu câu.,active,Cụm dẫn dắt rác AI
 bí mật nằm ở chỗ,banned_phrase,VIS-AI-004,Bỏ lối giật tít kiểu bán hàng. Trình bày rõ cơ chế hoặc nguyên nhân.,active,Cụm dẫn dắt rác AI
-lý do rất đơn giản,banned_phrase,VIS-AI-004,Bỏ câu dẫn làm màu. Nêu ngay nguyên nhân thực tế.,active,Cụm dẫn dắt rác AI
+lý do rất đơn giản,banned_phrase,VIS-AI-004,Bỏ câu dẫn làm màu. Nêu rõ nguyên nhân thực tế.,active,Cụm dẫn dắt rác AI
 ở một chiều ngược lại,banned_phrase,VIS-AI-004,Thay cụm dịch gượng bằng 'ngược lại' hoặc 'ở chiều ngược lại' kèm đối tượng cụ thể.,active,Cụm dẫn dắt rác AI
 soi chiếu,banned_phrase,VIS-RHET-003,"Thay động từ màu mè bằng 'đối chiếu', 'xem xét' hoặc 'kiểm tra'.",active,Động từ màu mè rác AI (miễn trừ ngữ cảnh soi chiếu hành lý/hải quan)
 chuẩn chỉnh,banned_phrase,VIS-TONE-001,"Tránh khẩu ngữ công sở sáo rỗng. Dùng 'đúng chuẩn', 'đầy đủ' hoặc nêu tiêu chí cụ thể.",active,Khẩu ngữ công sở rác AI
@@ -2250,7 +2250,7 @@ hoàn thành xuất sắc kế hoạch,banned_phrase,VIS-CLICHE-001,Đạt đún
 một cách bài bản và bền vững,banned_phrase,VIS-CLICHE-001,Nêu rõ cách làm và mốc kiểm chứng cụ thể.,active,Trạng ngữ rỗng một cách + cặp sáo ngữ
 một cách đồng bộ,banned_phrase,VIS-TRANS-004,Nêu rõ đơn vị nào phối hợp việc gì.,active,Trạng ngữ rỗng một cách + từ công văn
 vấn đề bất cập nói trên,banned_phrase,VIS-CLICHE-001,Lỗi / nguyên nhân cụ thể (gọi đúng tên).,active,"Lối nói công văn dài dòng, lặp ý"
-tắt cứng,banned_phrase,VIS-LEX-001,Tránh ghép gượng 'tắt cứng' ngoài ngữ cảnh thao tác hạ tầng tin học. Thay bằng 'buộc tắt ngay' hoặc 'ngắt nguồn trực tiếp'.,active,Cụm dịch sát kỹ thuật
+tắt cứng,banned_phrase,VIS-LEX-001,Tránh ghép gượng 'tắt cứng' ngoài ngữ cảnh thao tác hạ tầng tin học. Thay bằng 'ngắt nguồn trực tiếp' hoặc 'dừng xử lý'.,active,Cụm dịch sát kỹ thuật
 xóa thẳng,banned_phrase,VIS-LEX-001,"Tránh ghép gượng 'xóa thẳng'. Thay bằng 'xóa vĩnh viễn', 'xóa trực tiếp' hoặc 'loại bỏ hẳn'.",active,Khẩu ngữ lập trình dịch từng chữ
 dừng sạch,banned_phrase,VIS-LEX-001,Tránh khẩu ngữ gượng 'dừng sạch'. Thay bằng 'dừng toàn bộ' hoặc 'ngừng hoàn toàn'.,active,Cụm ghép khẩu ngữ
 ngắt cứng,banned_phrase,VIS-LEX-001,Tránh ghép gượng 'ngắt cứng' ngoài ngữ cảnh mạch điện công nghiệp. Thay bằng 'buộc ngắt kết nối' hoặc 'ngắt kết nối trực tiếp'.,active,Cụm dịch sát kỹ thuật

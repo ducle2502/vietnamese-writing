@@ -31,11 +31,11 @@ với tỷ lệ đối chiếu 92,5%.
 Khi chạy `python -B scripts/vi_scanner.py scan nhap.md --profile audit_report`, công cụ gắn cờ năm vị trí cần sửa:
 
 ```text
-L1:1   [VIS-TRANS-005]  Tóm tắt điều hành       -> Thay bằng Tóm tắt hoặc Tóm tắt báo cáo
-L1:34  [VIS-TONE-003]   đã lỗi thời so với...   -> Nêu rõ văn bản hiệu lực thay thế
-L1:72  [VIS-STRUCT-004] WP-04                   -> Gỡ mã theo dõi nội bộ khỏi bản gửi ngoài
-L2:19  [VIS-TRANS-015]  kỷ luật bằng chứng      -> Đổi sang nguyên tắc chứng cứ
-L2:44  [VIS-TRANS-001]  được phê duyệt bởi      -> Đưa chủ thể lên đầu câu chủ động
+L1:1   [VIS-TRANS-005]  Tóm tắt điều hành        -> Thay bằng Tóm tắt hoặc Tóm tắt báo cáo
+L1:33  [VIS-TONE-003]   đã lỗi thời so với...    -> Nêu rõ văn bản hiệu lực thay thế
+L1:70  [VIS-STRUCT-004] WP-04                    -> Gỡ mã theo dõi nội bộ khỏi bản gửi ngoài
+L2:18  [VIS-TRANS-015]  kỷ luật bằng chứng       -> Đổi sang nguyên tắc chứng cứ
+L2:43  [VIS-TRANS-001]  được phê duyệt bởi Ban   -> Đưa chủ thể lên đầu câu chủ động
 ```
 
 Bản viết lại dưới đây đạt `0` lỗi trên máy quét và giữ nguyên con số `92,5%` khi đối chiếu bằng lệnh `verify`:
@@ -44,7 +44,7 @@ Bản viết lại dưới đây đạt `0` lỗi trên máy quét và giữ ngu
 
 ## Tổng quan
 
-Công cụ không cấm từ Hán - Việt một cách máy móc. Thay vào đó, `56` quy tắc (`16` mức `error`, `40` mức `warning`, không còn `info`) rà câu rào đón, bị động dịch từng chữ, danh từ hóa và dấu gạch ngang dài (`—`). Mọi câu quá `35` từ (`45` từ với văn bản pháp lý, tính cả ô bảng) cùng `15` lỗi hình thức rõ ràng đều báo `error` ngay lập tức.
+Công cụ không cấm từ Hán - Việt một cách máy móc. Thay vào đó, `56` quy tắc (`16` mức `error`, `40` mức `warning`, không còn `info`) rà câu rào đón, bị động dịch từng chữ, danh từ hóa và dấu gạch ngang dài (`—`). Mọi câu quá `35` từ (`45` từ với văn bản pháp lý, tính cả ô bảng) cùng `15` lỗi hình thức rõ ràng đều báo `error`.
 
 Mặc định lệnh `scan` chạy ở chế độ `all` để giữ chuẩn nền tối thiểu trên mọi loại văn bản. Khi người dùng chỉ định `--profile`, công cụ lọc bớt các ngoại lệ hợp lệ theo thể loại như câu bị động theo quy ước trong hợp đồng hay bài báo khoa học. Khi quét, vùng mã nguồn, đường dẫn URL và trích dẫn trong ngoặc kép tự động được bỏ qua mà không lệch số dòng, số cột.
 
@@ -58,7 +58,7 @@ Mặc định lệnh `scan` chạy ở chế độ `all` để giữ chuẩn n�
 | `list-rules` | Liệt kê danh mục `56` quy tắc hiện hành theo nhóm văn bản | Tùy chọn `--profile` và `--json` |
 | `check-maintenance` | Nhắc lịch rà soát định kỳ danh sách từ tiếng Anh quen dùng (`63` phổ thông, `115` công sở) | Tự đọc từ [data/vocab.csv](data/vocab.csv) |
 
-Từ bản `v3.0.0` trở đi, lệnh `profile` cũ cùng các chỉ số `MATTR-50`, `do_nen_zlib`, `TTR` và `normalized_auto_100` đã được thay bằng `score --audience <general|executive|technical|operational|public> --auto-only`. Trong đó, `executive` ánh xạ sang `audit_report`, `technical` sang `academic`, và các nhóm còn lại sang `general`. Riêng văn bản `legal` cần chạy `scan --profile legal` để giữ ngưỡng `45` từ/câu vì `score` chấm `general` ở mức `35` từ/câu. Lệnh `score` trả bốn mã trạng thái: `0` (đạt hoặc qua `scan_gate` với `final_score: null`), `1` (không đạt cổng kiểm tra), `2` (lỗi định dạng) và `3` (chờ Bước 2). Bản `v3.1.0` bổ sung `VIS-STRUCT-005` theo Nghị định `30/2020/NĐ-CP`, chống ghép tính từ vật lý dịch sát và kiểm tra cấu trúc tiêu đề, bảng biểu, biểu đồ, dẫn chiếu chéo và danh sách. Xem mẫu JSON `--step2-review` tại [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md).
+Từ bản `v3.0.0` trở đi, lệnh `profile` cũ cùng các chỉ số `MATTR-50`, `do_nen_zlib`, `TTR` và `normalized_auto_100` đã được thay bằng `score --audience <general|executive|technical|operational|public> --auto-only`. Trong đó, `executive` ánh xạ sang `audit_report`, `technical` sang `academic`, và các nhóm còn lại sang `general`. Riêng văn bản `legal` cần chạy `scan --profile legal` để giữ ngưỡng `45` từ/câu vì `score` chấm `general` ở mức `35` từ/câu. Lệnh `score` trả bốn mã trạng thái: `0` (đạt hoặc qua `scan_gate` với `final_score: null`), `1` (không đạt cổng kiểm tra), `2` (lỗi định dạng) và `3` (chờ Bước 2). Bản `v3.1.0` bổ sung `VIS-STRUCT-005` theo Nghị định `30/2020/NĐ-CP`, chống ghép tính từ vật lý dịch sát và kiểm tra cấu trúc tiêu đề, bảng biểu, biểu đồ, dẫn chiếu chéo và danh sách. Bản `v3.1.1` thêm [NOTICE](NOTICE). Công cụ chuẩn hóa ký tự định dạng Word/PDF, bắt vết gạch bỏ nháp `~~...~~` và mặc định chặn mã theo dõi nội bộ trừ khi người dùng cho phép qua `--allow-codes`, `--allow-code-prefixes` hoặc `--ignore-table-cols`. Bản `v3.2.0` rà đuôi tăng cường rỗng sau động từ (`ngay`, `gắt` và `chặt` đứng lẻ) mức `warning` cùng quy tắc phép thử xóa trong [SKILL.md](SKILL.md). Xem mẫu JSON `--step2-review` tại [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md).
 
 Với tài liệu không phải Markdown, Agent chuyển trước sang `TEN_GOC.raw.md` bằng `markitdown`, `liteparse`, `docling` hoặc `pandoc`. Phương án đọc ảnh `vision` chỉ dùng khi công cụ trực tiếp thất bại và phải gắn cờ `needs_review=true` vào tệp metadata. Riêng tệp Word `.docx`, `scan` và `score` đọc trực tiếp văn bản, kiểu `Heading 1–6` và bảng (hỗ trợ `--ignore-table-cols` cùng chuyển bảng bố cục không viền Nghị định 30 thành dòng thường). Công cụ cũng phát hiện lệch tiêu đề kỳ trước (`template_title_mismatch`) và cảnh báo lệch mẫu số trong cùng tài liệu. Các thẻ vẽ (`<w:drawing>`, `<c:chart>`) và danh sách gốc của Word (`<w:numPr>`, `<w:b/>`) hiện được bỏ qua, nên kiểm tra chú thích biểu đồ và danh sách chỉ chạy trên đầu vào Markdown.
 
@@ -152,7 +152,7 @@ python -B -m pytest -v
 
 ## Giấy phép
 
-Từ phiên bản `v3.0.0` trở đi, dự án phát hành theo [PolyForm Noncommercial License 1.0.0](LICENSE) (`PolyForm-Noncommercial-1.0.0`). Giấy phép này miễn phí cho cá nhân dùng phi thương mại và các cơ quan nhà nước. Tổ chức từ thiện, giáo dục, nghiên cứu công khai, bảo vệ môi trường hoặc y tế công cộng cũng được miễn phí. Dùng nội bộ doanh nghiệp hoặc thương mại cần thỏa thuận riêng bằng văn bản từ `Duc Le` (`ducle2502`) qua mục Issues tại `https://github.com/ducle2502/vietnamese-writing`. Các bản từ `v2.8.0` (commit `036d715`) trở về trước giữ giấy phép `MIT`, nên người dùng thương mại cần giữ cố định ở bản đó qua `git checkout 036d715`.
+Từ phiên bản `v3.0.0` trở đi, dự án phát hành theo [PolyForm Noncommercial License 1.0.0](LICENSE) (`PolyForm-Noncommercial-1.0.0`) kèm tệp thông báo bắt buộc [NOTICE](NOTICE). Giấy phép này miễn phí cho cá nhân dùng phi thương mại và các cơ quan nhà nước. Tổ chức từ thiện, giáo dục, nghiên cứu công khai, bảo vệ môi trường hoặc y tế công cộng cũng được miễn phí. Dùng nội bộ doanh nghiệp hoặc thương mại cần thỏa thuận riêng bằng văn bản từ `Duc Le` (`ducle2502`) qua mục Issues tại `https://github.com/ducle2502/vietnamese-writing`. Các bản từ `v2.8.0` (commit `036d715`) trở về trước giữ giấy phép `MIT`, nên người dùng thương mại cần giữ cố định ở bản đó qua `git checkout 036d715`.
 
 ```text
 Required Notice: Copyright 2026 Duc Le (ducle2502) (https://github.com/ducle2502/vietnamese-writing)

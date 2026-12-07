@@ -42,6 +42,7 @@ from _vi_rules_data import (  # noqa: E402
     check_loanwords_maintenance,
     load_rule_bundle,
     load_vocab_catalog,
+    parse_code_allowlist,
 )
 from _vi_scanner_core import ViScanner  # noqa: E402
 from _vi_score_step2 import load_step2_review, print_score_report  # noqa: E402
@@ -57,6 +58,7 @@ from _vi_types import (  # noqa: E402
     USING_RE2,
     VERSION,
     Audience,
+    CodeAllowlist,
     Finding,
     Profile,
     RuleDefinition,
@@ -84,6 +86,7 @@ __all__ = [
     "VERSION",
     "WORKPLACE_TECH_LOANWORDS",
     "Audience",
+    "CodeAllowlist",
     "Finding",
     "Profile",
     "RuleDefinition",
@@ -108,6 +111,7 @@ __all__ = [
     "load_step2_review",
     "load_vocab_catalog",
     "main",
+    "parse_code_allowlist",
     "parse_ignore_cols",
     "print_scan_report",
     "print_score_report",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import collections
 import json
 import re as stdlib_re
 from dataclasses import asdict, dataclass, field
@@ -21,8 +22,8 @@ except ImportError:
     _re2_engine = None
     USING_RE2 = False
 
-VERSION = "3.1.0"
-SCHEMA_VERSION = "3.1.0"
+VERSION = "3.2.0"
+SCHEMA_VERSION = "3.2.0"
 EXIT_OK = 0
 EXIT_GATE_FAIL = 1
 EXIT_USAGE_ERROR = 2
@@ -428,3 +429,65 @@ class _ScanBuffer:
     nl_offsets: tuple[int, ...]
     para_spans: tuple[tuple[int, int, str], ...]
     word_count: int
+
+
+OPAQUE_PUBLIC_PREFIXES = frozenset(
+    w
+    for g in (
+        "ISO IEC TCVN QCVN VSA VAS IAS IFRS CMKTNN NIST OWASP RFC CVE CWE PCI SOC",
+        "IEEE ANSI ASTM COSO COBIT ITIL ISA ISAE VSRE VSAE GAAP TCCS TCXDVN",
+        "SOX BASEL FIPS CIS ICD PACS PAIN CAMT OAUTH SAML SSH WIFI USB JDK CMKTVN BLDS BLLĐ LCTD LKT QH",
+        "HTML CSS RHEL GPT LLAMA",
+        "UTF SHA AES RSA TLS SSL HTTP HTTPS COVID SARS MD CRC IPV",
+    )
+    for w in g.split()
+)
+
+
+@dataclass(frozen=True, slots=True)
+class CodeAllowlist:
+    """Danh sách mã nội bộ và tiền tố được người dùng cho phép tường minh."""
+
+    codes: frozenset[str] = frozenset()
+    prefixes: frozenset[str] = frozenset()
+
+
+def refresh_scan_report_counts(report: ScanReport, *, clear_next_step: bool = True) -> None:
+    """Tính lại số lượng cảnh báo/lỗi và phân bố nhóm sau khi chèn thêm tín hiệu vào `ScanReport`."""
+    report.findings_count = len(report.findings)
+    report.error_count = sum(1 for f in report.findings if f.severity == Severity.ERROR.value)
+    report.warning_count = sum(1 for f in report.findings if f.severity == Severity.WARNING.value)
+    report.findings_per_1000_words = round((report.findings_count / max(report.word_count, 1)) * 1000, 2)
+    report.category_breakdown = dict(sorted(collections.Counter(f.category for f in report.findings).items()))
+    if clear_next_step:
+        report.next_step = None
+
+
+def build_scan_report(
+    buf: _ScanBuffer,
+    findings: list[Finding],
+    stylo: StylometryReport | dict[str, Any],
+    inv_summary: dict[str, int],
+    meta: tuple[str, float, bool, str],
+) -> ScanReport:
+    """Khởi tạo `ScanReport` chuẩn hóa đầy đủ chỉ số đếm và gợi ý Bước 2."""
+    prof_val, elapsed_ms, maint_due, disclaimer = meta
+    return ScanReport(
+        schema_version=SCHEMA_VERSION,
+        scanner_version=VERSION,
+        profile=prof_val,
+        word_count=buf.word_count,
+        paragraph_count=len(buf.para_spans),
+        findings_count=len(findings),
+        error_count=sum(1 for f in findings if f.severity == Severity.ERROR.value),
+        warning_count=sum(1 for f in findings if f.severity == Severity.WARNING.value),
+        findings_per_1000_words=round((len(findings) / max(buf.word_count, 1)) * 1000, 2),
+        category_breakdown=dict(collections.Counter(f.category for f in findings)),
+        elapsed_ms=elapsed_ms,
+        maintenance_due=maint_due,
+        disclaimer=disclaimer,
+        semantic_invariants_summary=inv_summary,
+        stylometry=stylo,
+        findings=findings,
+        next_step=build_stakeholder_next_step(buf.word_count, prof_val, len(findings)),
+    )

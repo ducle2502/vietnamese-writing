@@ -18,9 +18,12 @@ from _vi_docx_dhdna import (
     extract_anchored_facts,
     max_table_sentence_words,
 )
+from _vi_extra_rules import apply_public_opaque_guard, sentence_slice_at
 from _vi_masker import SemanticMasker, filter_markdown_table_columns
+from _vi_rules_data import resolve_code_allowlist_kwargs
 from _vi_scanner_core import ViScanner
 from _vi_score_step2 import build_score_routing, validate_step2_against_report
+from _vi_text_norm import normalize_presentation_chars
 from _vi_types import (
     SCHEMA_VERSION,
     VERSION,
@@ -38,7 +41,6 @@ from _vi_types import (
 
 _PARA_BREAK_RE = stdlib_re.compile(r"\n\s*\n")
 _SENT_SPLIT_NL_RE = stdlib_re.compile(r"[.!?…]+(?:[*_)\"”’\]])*\s+|\n+")
-_SENT_END_LOCAL_RE = stdlib_re.compile(r"[.!?…]+(?:[*_)\"”’\]])*\s|\|")
 _DATA_BACKED_RE = stdlib_re.compile(r"\d+(?:[.,:/-]\d+)*%?")
 _LEN_COUNT_RE = stdlib_re.compile(r"^\[(\d+)\s+từ\]")
 _DOC_TOK_RE = stdlib_re.compile(r"[0-9A-Za-zÀ-ỹĐđ]{3,}")
@@ -121,14 +123,6 @@ def _split_sentences(prose_text: str) -> tuple[list[str], list[int]]:
     return sents, [len(_SYLLABLE_TOKEN_RE.findall(s)) for s in sents]
 
 
-def _sentence_slice(raw_lines: list[str], line: int, col: int) -> str:
-    if not (1 <= line <= len(raw_lines)):
-        return ""
-    tail = raw_lines[line - 1][max(col - 1, 0) :]
-    m_end = _SENT_END_LOCAL_RE.search(tail)
-    return tail[: m_end.end()] if m_end else tail
-
-
 def _linear_band(val: float, ideal_low: float, ideal_high: float, zero_low: float | None, zero_high: float) -> float:
     ratio = 1.0
     if val < ideal_low and zero_low is not None:
@@ -150,7 +144,7 @@ def _evaluate_scan_gate(findings: list[Finding], *, is_empty: bool, raw_norm: st
             m_wc = _LEN_COUNT_RE.match(f.matched_text)
             wc = int(m_wc.group(1)) if m_wc else 999
             is_clean_len = not any(k in f.suggestion_vi for k in _ROUNDABOUT_HINTS)
-            if 36 <= wc <= 45 and is_clean_len and _DATA_BACKED_RE.search(_sentence_slice(raw_lines, f.line, f.col)):
+            if 36 <= wc <= 45 and is_clean_len and _DATA_BACKED_RE.search(sentence_slice_at(raw_lines, f.line, f.col)):
                 advisory_len = 1
                 continue
         blocking += 1
@@ -185,7 +179,7 @@ def _score_c1(
         notes.append(f"{bare_pct}/{pct_total} câu chứa '%' thiếu mẫu số hoặc mốc đối chiếu (giới hạn tối đa 70%).")
     elif bare_pct > 0:
         ratio = max(0.0, ratio - min(0.24, 0.08 * bare_pct))
-        notes.append(f"Có {bare_pct} câu chứa '%' chưa nêu mẫu số hoặc mốc so sánh ngay trong câu.")
+        notes.append(f"Có {bare_pct} câu chứa '%' chưa nêu mẫu số hoặc mốc so sánh trong câu.")
     if ev["ung_vien_lech_mau_so"]:
         ratio = max(0.0, ratio - 0.25)
         notes.append(f"Cảnh báo lệch mẫu số tiềm ẩn: {ev['ung_vien_lech_mau_so']}.")
@@ -307,7 +301,7 @@ def _resolve_band(
     if thin_count > 0 and total_score >= 85.0:
         return 84.9, "70-84: Cần rút gọn/bổ sung đoạn thiếu tin", f"Còn {thin_count} đoạn thiếu dữ kiện; giữ <85."
     band = (
-        "85-100: Chuẩn phát hành ngay"
+        "85-100: Đạt chuẩn phát hành"
         if total_score >= 85.0
         else "70-84: Đạt yêu cầu, cần gọt nhẹ"
         if total_score >= 70.0
@@ -432,28 +426,32 @@ def score_text(
     label: str = "-",
     docx_meta: DocxMetadata | dict[str, Any] | None = None,
     ignore_cols: set[int] | None = None,
-    step2_review: Step2ReviewData | None = None,
+    **extra_opts: Any,
 ) -> ScoreReport:
     """Chấm điểm báo cáo theo bộ tiêu chí 100 điểm và cấu hình 5 đối tượng người đọc."""
+    step2_review: Step2ReviewData | None = extra_opts.pop("step2_review", None)
+    allow = resolve_code_allowlist_kwargs(extra_opts)
     aud = audience if isinstance(audience, Audience) else Audience(str(audience))
     spec = _AUDIENCE_SPECS[aud]
-    norm_raw = unicodedata.normalize("NFC", text)
-    sha256_16 = hashlib.sha256(norm_raw.encode("utf-8")).hexdigest()[:16]
-    norm = filter_markdown_table_columns(norm_raw, ignore_cols) if ignore_cols else norm_raw
+    text = unicodedata.normalize("NFC", text)
+    sha256_16 = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+    norm = normalize_presentation_chars(text)
+    if ignore_cols:
+        norm = filter_markdown_table_columns(norm, ignore_cols)
     prep = _prepare_score_inputs(norm)
     scanner = ViScanner()
-    scan_rep = scanner.scan_text(norm, profile=spec.scan_profile)
-    mismatch = (docx_meta or {}).get("template_title_mismatch")
-    if isinstance(mismatch, str) and mismatch:
+    scan_rep = scanner.scan_text(norm, profile=spec.scan_profile, code_allowlist=allow)
+    if aud == Audience.PUBLIC:
+        apply_public_opaque_guard(scanner.rules, spec.scan_profile, norm, scan_rep, allow)
+    if isinstance(mismatch := (docx_meta or {}).get("template_title_mismatch"), str) and mismatch:
         scanner.prepend_docx_title_mismatch(
             scan_rep, norm, str((docx_meta or {}).get("core_title") or "docProps/core.xml"), mismatch
         )
     auto, scan_gate, auto_sum = _evaluate_auto_criteria(spec, prep, scan_rep.findings)
-    fin = _finalize_manual_bundle(spec, auto, scan_gate, auto_sum, step2_review)
     report = _build_report_from_parts(
         meta=(label, aud, spec, sha256_16),
         prep=prep,
-        bundle=(auto, scan_gate, auto_sum, fin),
+        bundle=(auto, scan_gate, auto_sum, _finalize_manual_bundle(spec, auto, scan_gate, auto_sum, step2_review)),
         docx_meta=docx_meta,
         ignore_cols=ignore_cols,
     )

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import collections
 import json
 import re as stdlib_re
 import time
@@ -15,14 +14,23 @@ from _vi_algo_rules import (
     run_loanword_and_jargon_rule,
     run_monotony_rule,
 )
+from _vi_booster_checks import run_booster_checks
 from _vi_doc_structure import check_extended_placeholders
 from _vi_docx_dhdna import compute_stylometry, max_table_sentence_words
-from _vi_extra_rules import deduplicate_overlapping_findings, run_fake_roadmap_rule, run_sov_review_rule
+from _vi_extra_rules import (
+    deduplicate_overlapping_findings,
+    has_same_sentence_pair,
+    merge_non_overlapping_matches,
+    resolve_match_hint,
+    run_fake_roadmap_rule,
+    run_sov_review_rule,
+)
 from _vi_hygiene_rules import run_document_and_table_hygiene
 from _vi_masker import (
     SemanticMasker,
     _extract_regex_anchors,
     build_scan_buffer,
+    filter_markdown_table_columns,
     line_end_offset,
     make_finding,
     offset_to_line_col,
@@ -44,13 +52,16 @@ from _vi_rules_data import (
     DEFAULT_VOCAB_CSV,
     build_default_rules,
     check_loanwords_maintenance,
+    filter_user_allowed_code_findings,
     load_rule_bundle,
     load_vocab_catalog,
 )
+from _vi_text_norm import check_strikethrough_drafts
 from _vi_types import (
     ALL_PROFILES,
     SCHEMA_VERSION,
     VERSION,
+    CodeAllowlist,
     Finding,
     Profile,
     RuleDefinition,
@@ -61,8 +72,9 @@ from _vi_types import (
     _CompiledRegex,
     _RegexMatch,
     _ScanBuffer,
-    build_stakeholder_next_step,
+    build_scan_report,
     compile_rule_regex,
+    refresh_scan_report_counts,
 )
 
 if TYPE_CHECKING:
@@ -77,7 +89,6 @@ _BRIDGE_NEGATION_RE = stdlib_re.compile(
 )
 _DECIMAL_COMMA_RE = stdlib_re.compile(r"(?<=\d),(?=\d)")
 _LEAD_SENT_PUNCT_RE = stdlib_re.compile(r"^(?:[ \t]*\|[ \t]*|[.!?…]+\s+|(?:[-*•◦–]|\d+[.)])\s+|[ \t]+)")
-_SENT_SEP_CHARS = frozenset(".!?…\n")
 _AI007_ROLE_LIST_RE = compile_rule_regex(
     r"(?i)\b(?:dù|cho\s+dù|bất\s+kể)\s+bạn\s+là\s+[^.;:!?\n]{2,90},\s*(?:bạn|nội\s+dung|bài\s+viết|hướng\s+dẫn)\b"
 )
@@ -149,14 +160,6 @@ def _select_para_threshold_matches(
     return triggered
 
 
-def _has_same_sentence_pair(valid_matches: Sequence[_RegexMatch], raw_text: str) -> _RegexMatch | None:
-    for idx in range(len(valid_matches) - 1):
-        gap = raw_text[valid_matches[idx].end() : valid_matches[idx + 1].start()]
-        if not any(ch in _SENT_SEP_CHARS for ch in gap):
-            return _group_repeated_matches(valid_matches[idx : idx + 2], raw_text) if raw_text else valid_matches[idx]
-    return None
-
-
 def _select_triggered_matches(
     valid_matches: Sequence[_RegexMatch],
     para_spans: Sequence[tuple[int, int, str]],
@@ -171,8 +174,12 @@ def _select_triggered_matches(
     if thresh.per_para is not None:
         triggered = _select_para_threshold_matches(valid_matches, para_spans, word_count, thresh, raw_text)
         if not triggered and rule_id == "VIS-TRANS-010" and len(valid_matches) >= 2:
-            pair_hit = _has_same_sentence_pair(valid_matches, raw_text)
-            out = [pair_hit] if pair_hit is not None else []
+            pair = has_same_sentence_pair(valid_matches, raw_text)
+            if pair is not None:
+                i, j = pair
+                out = [_group_repeated_matches(valid_matches[i:j], raw_text) if raw_text else valid_matches[i]]
+            else:
+                out = []
         elif not triggered and rule_id == "VIS-FMT-002" and len(valid_matches) >= 2:
             out = select_fmt002_consecutive_hits(valid_matches, raw_text)
         else:
@@ -201,28 +208,6 @@ def _prepare_rule_target_text(rid: str, buf: _ScanBuffer) -> str:
 _MAX_RULE_HITS_PER_LINE = 12
 
 
-def _merge_non_overlapping_matches(
-    primary: Sequence[_RegexMatch], secondary: Sequence[_RegexMatch]
-) -> list[_RegexMatch]:
-    out: list[_RegexMatch] = []
-    last_end = -1
-    for m in sorted([*primary, *secondary], key=lambda x: (x.start(), -x.end())):
-        if m.start() >= last_end:
-            out.append(m)
-            last_end = m.end()
-    return out
-
-
-def _resolve_match_hint(
-    tm: _RegexMatch, norm_key: tuple[str, str], phrase_hints: dict[tuple[str, str], str]
-) -> str | None:
-    if isinstance(tm, GroupedSpanMatch):
-        return tm.custom_hint
-    if isinstance(tm, PhraseHit):
-        return tm.entry.hint or phrase_hints.get(norm_key)
-    return phrase_hints.get(norm_key)
-
-
 def _build_regex_findings(
     rule: RuleDefinition, buf: _ScanBuffer, triggered: Sequence[_RegexMatch], phrase_hints: dict[tuple[str, str], str]
 ) -> list[Finding]:
@@ -242,22 +227,27 @@ def _build_regex_findings(
             if rid == "VIS-FMT-003" and raw_slice == ";"
             else None
         )
-        hint = _resolve_match_hint(tm, (rid, " ".join(raw_slice.split()).casefold()), phrase_hints)
+        custom_hint = tm.custom_hint if isinstance(tm, GroupedSpanMatch) else None
+        entry_hint = tm.entry.hint if isinstance(tm, PhraseHit) else None
+        hint = resolve_match_hint(custom_hint, entry_hint, (rid, " ".join(raw_slice.split()).casefold()), phrase_hints)
         findings.append(
             make_finding(rule, buf, hit_start, raw_slice, custom_suggestion=hint, override_profiles=ov_profs)
         )
     return findings
 
 
+_SCANNER_DISCLAIMER = (
+    "Công cụ vi_scanner chỉ đánh dấu các vị trí câu chữ máy móc, sáo rỗng, dịch sát hoặc dài dòng "
+    "cần người viết đọc lại. Kết quả này KHÔNG suy đoán tác giả và KHÔNG kết luận văn bản do AI tạo ra."
+)
+
+
 class ViScanner:
-    """Máy quét câu chữ tiếng Việt v3.1.0 (mặc định `profile="all"` xuất đủ 100% tín hiệu của 7 nhóm)."""
+    """Máy quét câu chữ tiếng Việt v3.2.0 (mặc định `profile="all"` xuất đủ 100% tín hiệu của 7 nhóm)."""
 
     VERSION: ClassVar[str] = VERSION
     SCHEMA_VERSION: ClassVar[str] = SCHEMA_VERSION
-    DISCLAIMER: ClassVar[str] = (
-        "Công cụ vi_scanner chỉ đánh dấu các vị trí câu chữ máy móc, sáo rỗng, dịch sát hoặc dài dòng "
-        "cần người viết đọc lại. Kết quả này KHÔNG suy đoán tác giả và KHÔNG kết luận văn bản do AI tạo ra."
-    )
+    DISCLAIMER: ClassVar[str] = _SCANNER_DISCLAIMER
 
     _offset_to_line_col = staticmethod(offset_to_line_col)
     _line_end_offset = staticmethod(line_end_offset)
@@ -388,7 +378,7 @@ class ViScanner:
         if vocab_hits:
             v_matches = self._collect_valid_vocab_matches(rid, vocab_hits, target_text, buf, prof)
             if v_matches:
-                valid_matches = _merge_non_overlapping_matches(valid_matches, v_matches)
+                valid_matches = merge_non_overlapping_matches(valid_matches, v_matches)
 
         if rid == "VIS-RHET-001" and not valid_matches:
             bridge_hits = list(_BRIDGE_NEGATION_RE.finditer(target_text))
@@ -410,6 +400,17 @@ class ViScanner:
         if rid == "VIS-AI-002":
             spans = [(m.start(), m.end()) for m in valid_matches]
             findings.extend(check_extended_placeholders(rule, buf, make_finding, spans))
+        if rid == "VIS-STRUCT-004":
+            findings.extend(
+                check_strikethrough_drafts(
+                    rule,
+                    buf,
+                    make_finding,
+                    mask_fences_fn=lambda t: SemanticMasker.mask_code_blocks_raw(
+                        SemanticMasker.mask_frontmatter_and_english(t)
+                    ),
+                )
+            )
         return findings
 
     def _run_rule(
@@ -418,14 +419,15 @@ class ViScanner:
         buf: _ScanBuffer,
         prof: Profile | None,
         *,
-        vocab_hits: Sequence[PhraseHit] = (),
-        rev_hits: Sequence[PhraseHit] = (),
+        hits: tuple[Sequence[PhraseHit], Sequence[PhraseHit]] = ((), ()),
         stylo: StylometryReport | None = None,
+        code_allowlist: CodeAllowlist | None = None,
     ) -> list[Finding]:
+        vocab_hits, rev_hits = hits
         if rule.regex_or_algorithm == "ALGO:LOANWORD_AND_FOREIGN_TOKEN_CHECK":
             return run_loanword_and_jargon_rule(rule, buf, prof, self.vocab, rev_hits=rev_hits)
         if rule.regex_or_algorithm == "ALGO:DOCUMENT_AND_TABLE_HYGIENE":
-            return run_document_and_table_hygiene(rule, buf, prof, stylo=stylo)
+            return run_document_and_table_hygiene(rule, buf, prof, stylo=stylo, code_allowlist=code_allowlist)
         algo_runner = _ALGO_RUNNERS.get(rule.regex_or_algorithm)
         if algo_runner is not None:
             return algo_runner(rule, buf, prof)
@@ -443,14 +445,16 @@ class ViScanner:
             custom_suggestion=mismatch_note,
         )
         report.findings.insert(0, finding)
-        report.findings_count = len(report.findings)
-        report.error_count = sum(1 for f in report.findings if f.severity == Severity.ERROR.value)
-        report.warning_count = sum(1 for f in report.findings if f.severity == Severity.WARNING.value)
-        report.findings_per_1000_words = round((len(report.findings) / max(report.word_count, 1)) * 1000, 2)
-        report.category_breakdown = dict(collections.Counter(f.category for f in report.findings))
+        refresh_scan_report_counts(report)
 
     def scan_text(
-        self, text: str, profile: Profile | str = "all", active_rule_ids: set[str] | None = None
+        self,
+        text: str,
+        profile: Profile | str = "all",
+        active_rule_ids: set[str] | None = None,
+        *,
+        ignore_cols: set[int] | None = None,
+        code_allowlist: CodeAllowlist | None = None,
     ) -> ScanReport:
         t0 = time.perf_counter()
         prof: Profile | None = (
@@ -458,12 +462,12 @@ class ViScanner:
             if str(profile).lower() == "all"
             else (profile if isinstance(profile, Profile) else Profile(str(profile)))
         )
-        buf = build_scan_buffer(text)
+        buf = build_scan_buffer(filter_markdown_table_columns(text, ignore_cols) if ignore_cols else text)
         vocab_by_rule, rev_hits = self.vocab.phrase_trie.scan_all(tokenize_prose(buf.masked_prose_lower))
-        prose_only = "\n".join(
+        prose = "\n".join(
             ln for ln in buf.masked_full.splitlines() if not (ln.strip().startswith("|") and ln.strip().endswith("|"))
         )
-        stylo = compute_stylometry(prose_only, max_table_sent=max_table_sentence_words(buf.masked_full))
+        stylo = compute_stylometry(prose, max_table_sent=max_table_sentence_words(buf.masked_full))
         findings: list[Finding] = []
         for rid, rule in self.rules.items():
             if (active_rule_ids is not None and rid not in active_rule_ids) or (
@@ -471,27 +475,24 @@ class ViScanner:
             ):
                 continue
             findings.extend(
-                self._run_rule(rule, buf, prof, vocab_hits=vocab_by_rule.get(rid, ()), rev_hits=rev_hits, stylo=stylo)
+                self._run_rule(
+                    rule,
+                    buf,
+                    prof,
+                    hits=(vocab_by_rule.get(rid, ()), rev_hits),
+                    stylo=stylo,
+                    code_allowlist=code_allowlist,
+                )
             )
+        findings.extend(run_booster_checks(self.rules, buf, prof, active_rule_ids, make_finding))
+        findings = filter_user_allowed_code_findings(findings, code_allowlist)
         findings = deduplicate_overlapping_findings(findings, self.rules)
         findings.sort(key=lambda f: (f.line, f.col, f.rule_id))
-        elapsed_ms = round((time.perf_counter() - t0) * 1000, 3)
-        return ScanReport(
-            schema_version=self.SCHEMA_VERSION,
-            scanner_version=self.VERSION,
-            profile="all" if prof is None else prof.value,
-            word_count=buf.word_count,
-            paragraph_count=len(buf.para_spans),
-            findings_count=len(findings),
-            error_count=sum(1 for f in findings if f.severity == Severity.ERROR.value),
-            warning_count=sum(1 for f in findings if f.severity == Severity.WARNING.value),
-            findings_per_1000_words=round((len(findings) / buf.word_count) * 1000, 2),
-            category_breakdown=dict(collections.Counter(f.category for f in findings)),
-            elapsed_ms=elapsed_ms,
-            maintenance_due=check_loanwords_maintenance()["due_for_quarterly_review"],
-            disclaimer=self.DISCLAIMER,
-            semantic_invariants_summary={k: len(v) for k, v in SemanticMasker.extract_invariants(buf.raw_text).items()},
-            stylometry=stylo,
-            findings=findings,
-            next_step=build_stakeholder_next_step(buf.word_count, "all" if prof is None else prof.value, len(findings)),
+        inv = {k: len(v) for k, v in SemanticMasker.extract_invariants(buf.raw_text).items()}
+        meta = (
+            "all" if prof is None else prof.value,
+            round((time.perf_counter() - t0) * 1000, 3),
+            check_loanwords_maintenance()["due_for_quarterly_review"],
+            self.DISCLAIMER,
         )
+        return build_scan_report(buf, findings, stylo, inv, meta)

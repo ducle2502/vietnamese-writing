@@ -742,6 +742,9 @@ Phần này tổng hợp các nhóm lỗi mới tích hợp từ khảo sát bá
 [Khẳng định tuyệt đối]  trái luật         -> chưa phù hợp với quy định
 [Tiêu đề listicle]      Bảy khái niệm...  -> Khái niệm cơ bản
 [Câu cụt kéo CV]        Nổi lên ba tồn tại. Cần xử lý ngay. -> KTNB ghi nhận ba tồn tại.
+[Đếm tuần tự né lặp]    Hồ sơ thứ nhất... Sang hồ sơ thứ hai... -> Trình bày các mục cùng cấu trúc bằng bảng.
+[Tự bịa khẩu ngữ]        in đúp / chép thiếu tiền -> lặp dòng / chuyển thiếu số dư
+[Xoay vòng động từ bảng] Cố định / Thiết kế / Xây dựng / Hiện thực... -> Bỏ động từ dẫn đầu, nêu trực tiếp tên tệp hoặc đầu việc.
 ```
 
 ### Danh sách kiểm tra bổ sung ở Bước 2
@@ -770,10 +773,29 @@ Bảng này là nguồn chuẩn về cặp mẫu sửa và toàn bộ ngoại l�
 Các biến thể mới hay khẩu ngữ đặt sai chuẩn đều quy chiếu theo năm trục thay thế trong bảng trên.
 
 ```text
-[Chỉnh từ ghép mới]  bóp cứng hạn mức    -> giới hạn chặt hạn mức
+[Chỉnh từ ghép mới]  bóp cứng hạn mức    -> giới hạn nghiêm ngặt hạn mức
 [Chỉnh từ ghép mới]  cắt trắng quyền     -> thu hồi toàn bộ quyền
 [Chỉnh từ ghép mới]  khóa sạch tài khoản -> khóa toàn bộ tài khoản
 [Chỉnh từ ghép mới]  đẩy thẳng sang prod -> chuyển trực tiếp sang vận hành
 [Chỉnh từ ghép mới]  lọc mềm điều kiện   -> lọc tạm theo điều kiện
 [Tránh khẩu ngữ]     lọc rát / chạy tươi -> sàng lọc chặt chẽ / chạy bản mới nhất
 ```
+
+### Cắt bỏ đuôi tăng cường rỗng sau động từ (phép thử xóa)
+
+Nếu xóa đuôi tăng cường khỏi câu mà cơ chế, điều kiện kích hoạt hoặc hạn chót vẫn giữ nguyên, hãy xóa hẳn thay vì đổi chữ khác.
+
+| Nhóm đuôi tăng cường | Câu mắc lỗi điển hình | Cách sửa gọn theo phép thử xóa |
+| :--- | :--- | :--- |
+| Thúc giục (`ngay`, `lập tức`, `tức thì`) | "Phòng Vận hành cần khắc phục ngay trước ngày 15/12." | Phòng Vận hành khắc phục trước ngày 15/12. |
+| Mồi quảng cáo và vị trí thừa (`+ ngay`) | "Người đọc thấy ngay kết luận ở ngay tại tiêu đề." | Người đọc nắm rõ kết luận ngay dưới tiêu đề. |
+| Phạm vi rỗng (`triệt để`, "quyết liệt", "dứt điểm") | "Đơn vị xử lý triệt để và chấn chỉnh quyết liệt tồn đọng." | Đơn vị xử lý hết 12 tồn đọng trước ngày 20/12. |
+| Nhóm `gắt` và `chặt` đứng lẻ (`VIS-TONE-001`, `VIS-CLICHE-003`) | "Đơn vị phản ứng gắt rồi siết chặt điều kiện và kiểm soát chặt." | Đơn vị phản ứng gay gắt rồi áp dụng nghiêm ngặt và kiểm soát chặt chẽ. |
+
+Bảng ngoại lệ giữ nguyên cho bốn nhóm kiểm tra trên (mọi trường hợp ngoài bảng đều bị gắn cờ `warning`):
+
+| Nhóm quy tắc | Ngoại lệ hợp lệ | Ví dụ đạt chuẩn |
+| :--- | :--- | :--- |
+| Thúc giục và vị trí (`VIS-CLICHE-003`) | Điều kiện tức thời ("ngay khi", "ngay sau khi", "ngay lúc", "ngay từ khi"), vị trí liền kề ("ngay dưới/trên/cạnh/bên/sau", "ngay tại quầy/hiện trường/chi nhánh/cửa khẩu/điểm giao dịch"), nghĩa đen ("ngay thẳng", "ngay ngắn", "ngay tình"), điều khoản luật ở `legal` và khẩn cấp an toàn ("cấp cứu", "cháy nổ", "rò rỉ điện", "ngắt điện", "sơ tán"). | Khóa phiên ngay khi sai mật khẩu 5 lần, đặt ngay dưới biểu đồ, người thứ ba ngay tình, văn bản có hiệu lực thi hành ngay (`legal`). |
+| Nhóm `gắt` đứng lẻ (`VIS-TONE-001`) | `12` từ ghép cố định ("gay gắt", "gắt gao", "gắt gỏng", "chói/nồng/hắc/đắng/chát/khô/nóng/rát/buốt gắt") và chủ ngữ cảm giác tự nhiên trong cùng vế (không nhận chữ "vị" đứng lẻ). | Nắng gắt, cạnh tranh gay gắt, quy định gắt gao, vị chát gắt. |
+| Nhóm `chặt` đứng lẻ (`VIS-CLICHE-003`) | "chặt chẽ", động từ nghĩa đen ("chặt cây/hạ/phá/gỗ/..."), buộc vặn vật lý ("buộc/trói/vặn/ôm/khép chặt", hoặc "đóng/nắm/kẹp/siết/khóa chặt" cùng vật thể thật) và vĩ mô chuẩn ("thắt chặt tiền tệ/tín dụng/tài khóa/chi tiêu công"). | Kiểm soát chặt chẽ, vặn chặt ốc, khóa chặt cửa phòng, chặt hạ cây xanh, thắt chặt tiền tệ. |

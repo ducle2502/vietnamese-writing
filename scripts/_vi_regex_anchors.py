@@ -297,7 +297,8 @@ _RULE_FALLBACK_SUGGESTIONS: dict[str, str] = {
     ),
     "VIS-STRUCT-001": "Xóa lời tự thuyết minh bố cục hoặc nhãn dàn ý nội bộ. Vào trực tiếp nội dung phân tích của mục.",
     "VIS-STRUCT-004": (
-        "Gỡ mã theo dõi nội bộ (EV-xx, WP-xx, CL-xx, GAP-xx) và lời tự kể phương án cũ khỏi văn bản gửi ngoài."
+        "Gỡ mã theo dõi nội bộ (EV-xx, WP-xx, CL-xx, GAP-xx), "
+        "vết chữ gạch bỏ nháp (`~~...~~`) và lời tự kể phương án cũ khỏi văn bản gửi ngoài."
     ),
     "VIS-STRUCT-005": (
         "Viết thường 'điểm', 'khoản' ở giữa câu và viết hoa 'Phần, Chương, Mục, Tiểu mục, Điều' khi viện dẫn."
@@ -352,7 +353,8 @@ _LEX001_SUBSTR_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
     ),
     (
         (" cứng",),
-        "Tránh khẩu ngữ dịch sát 'chặn/khóa/ép/gắn cứng'. Dùng 'báo lỗi ngay', 'từ chối ngay' hoặc 'ghi cố định'.",
+        "Tránh khẩu ngữ dịch sát 'chặn/khóa/ép/gắn cứng'. "
+        "Dùng 'báo lỗi tự động', 'từ chối giao dịch' hoặc 'ghi cố định'.",
     ),
     (
         (" thẳng",),

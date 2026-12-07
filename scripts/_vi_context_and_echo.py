@@ -84,7 +84,7 @@ _PHYSICAL_STRAIGHT_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"ra\s+(?:sân|đường|vườn|biển|hành\s+lang|mặt\s+phố))\b"
 )
 _PHYSICAL_LOCK_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
-    r"(?i)\b(?:cửa|tủ|két|xe|phòng|cổng\s+nhà|ổ\s+khóa|van|ốc|bu\s+lông)\b"
+    r"(?i)\b(?:cửa|tủ|két|xe|phòng|cổng(?:\s+nhà)?|nắp|ổ\s+khóa|van|ốc|bu\s+lông)\b"
 )
 _PHYSICAL_RIGID_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?i)\b(?:ốc\s+vít|bu\s+lông|bê\s+tông|khớp\s+nối|bản\s+lề|trục|vật\s+liệu|nền\s+đất|khung\s+sắt|vách)\b"

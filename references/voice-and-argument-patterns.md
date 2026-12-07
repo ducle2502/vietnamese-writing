@@ -19,7 +19,7 @@ Các tiêu chí định lượng (`C1`, `C4a`, `C5`, `C6`, `C7`) dùng nội suy
 | Nhóm tiêu chí | Mã & Tiêu chí | Cách đo chính | Trọng số gốc (`general`) |
 | :--- | :--- | :--- | :---: |
 | 1. Thông tin & Tin cậy (35 điểm) | `C1`. Mật độ dữ kiện có dẫn chứng | Số dữ kiện có đơn vị, mốc so sánh, ngày, địa danh, đầu mối trên 100 âm tiết (`6–11` đạt chuẩn, dưới `3` hoặc trên `18` văn xuôi bằng `0`). | 15 điểm |
-| 1. Thông tin & Tin cậy (35 điểm) | `C2`. Tín hiệu mới & rõ độ chắc chắn | Tỷ lệ câu mang phát hiện, nguyên nhân, bằng chứng mới từ `85%` trở lên, tách bạch dữ kiện thật với ước tính. | 20 điểm |
+| 1. Thông tin & Tin cậy (35 điểm) | `C2`. Tín hiệu mới & rõ độ chắc chắn | Tỷ lệ câu mang phát hiện, nguyên nhân, bằng chứng mới từ `85%` trở lên, tách bạch dữ kiện thật với ước tính và không để mã nội bộ chưa được chấp thuận. | 20 điểm |
 | 2. Cô đọng & Không lặp (20 điểm) | `C3`. Loại bỏ lặp ý & câu mào đầu rườm rà | Tỷ lệ câu lặp ý hoặc mở đầu, kết thúc bằng câu rào đón vô thưởng vô phạt dưới `5%` (trên `20%` bằng `0`). | 12 điểm |
 | 2. Cô đọng & Không lặp (20 điểm) | `C4`. Nhất quán thuật ngữ (`C4b`) & gọn đoạn (`C4a`) | Một khái niệm gọi đúng một tên xuyên suốt (`C4b`, 4 điểm). Độ dài đoạn văn không vượt `120` âm tiết (`C4a`, 4 điểm). | 8 điểm |
 | 3. Bình dị & Dễ hiểu (25 điểm) | `C5`. Độ dài câu & mạch cú pháp | Trung bình `18–26` âm tiết mỗi câu, dưới `10%` câu vượt ngưỡng dài mà thiếu số liệu kèm theo. | 10 điểm |
@@ -28,7 +28,7 @@ Các tiêu chí định lượng (`C1`, `C4a`, `C5`, `C6`, `C7`) dùng nội suy
 | 4. Quét nhanh & Hành động (20 điểm) | `C8`. Kết luận trước & dễ tìm ý | Kết luận nằm trong `3–5` dòng đầu (`BLUF`), tiêu đề nêu trực tiếp kết quả, danh sách từ `3` mục dùng bảng hoặc gạch đầu dòng. | 10 điểm |
 | 4. Quét nhanh & Hành động (20 điểm) | `C9`. Rõ đầu mối & bước tiếp theo | Mọi kiến nghị nêu đủ bốn điểm: ai làm, làm gì, bao giờ xong và đo bằng gì. | 10 điểm |
 
-Sau khi qua `scan_gate` và `3` cổng bắt buộc qua `--step2-review`, điểm tổng kết `0–100` chia thành bốn hạng. Hạng `85–100` là chuẩn phát hành ngay, `70–84` là đạt yêu cầu nhưng cần gọt nhẹ, `50–69` là rườm rà cần biên tập lại và `<50` là loãng hoặc sáo rỗng. Khi chưa truyền `--step2-review`, lệnh `score` chỉ trả điểm thô `earned/max_possible`, in hướng dẫn đọc tài liệu và thoát với mã `3` (`PENDING_GATES_AND_STEP2`). Truyền `--auto-only` nếu cần chạy thử trả mã `0` sau khi qua `scan_gate`. Nếu `scan_gate` còn lỗi chặn, lệnh chốt `FAIL_SCAN_ERRORS` với mã `1`.
+Sau khi qua `scan_gate` và `3` cổng bắt buộc qua `--step2-review`, điểm tổng kết `0–100` chia thành bốn hạng. Hạng `85–100` là đạt chuẩn phát hành, `70–84` là đạt yêu cầu nhưng cần gọt nhẹ, `50–69` là rườm rà cần biên tập lại và `<50` là loãng hoặc sáo rỗng. Khi chưa truyền `--step2-review`, lệnh `score` chỉ trả điểm thô `earned/max_possible`, in hướng dẫn đọc tài liệu và thoát với mã `3` (`PENDING_GATES_AND_STEP2`). Truyền `--auto-only` nếu cần chạy thử trả mã `0` sau khi qua `scan_gate`. Nếu `scan_gate` còn lỗi chặn, lệnh chốt `FAIL_SCAN_ERRORS` với mã `1`.
 
 ### 1.3. Năm chế độ đối tượng đọc (`--audience`)
 
@@ -110,7 +110,7 @@ Trong 12 chiều dưới đây, lệnh `score` tự động đếm 4 nhóm dấu
 
 ### 3.1. Tiêu đề cụm danh từ ngắn hoặc câu hỏi điều hành trực diện (`DIRECT_EXECUTIVE_GATEKEEPER`)
 
-Khi trình cấp phê duyệt cao nhất, hãy dùng cụm danh từ ngắn từ 3 đến 8 chữ gọi rõ mảng rủi ro. Trong bảng tóm tắt, đặt câu hỏi trực diện như *"Hạ tầng đã sẵn sàng tải thực tế chưa?"* rồi chốt ngay trạng thái đạt hay chưa ở câu đầu.
+Khi trình cấp phê duyệt cao nhất, hãy dùng cụm danh từ ngắn từ 3 đến 8 chữ gọi rõ mảng rủi ro. Trong bảng tóm tắt, đặt câu hỏi trực diện như *"Hạ tầng đã sẵn sàng tải thực tế chưa?"* rồi nêu rõ trạng thái đạt hay chưa ở câu đầu.
 
 ### 3.2. Tiêu đề câu ghép hai vế đối lập (`BALANCED_COMPARATIVE_SUPERVISORY`)
 
@@ -179,7 +179,7 @@ Phần này tổng hợp quy trình xử lý từ vựng, quy trình dịch, khu
 
 ### 6.1. 4 bước xử lý từ vựng AI
 
-1. Xóa biển báo dẫn dắt. Cắt các cụm chỉ báo thông tin sắp xuất hiện. Ví dụ: "Điều quan trọng cần lưu ý là", "Không thể phủ nhận rằng", "Hãy cùng khám phá". Mở câu ngay bằng chủ thể hoặc dữ kiện.
+1. Xóa biển báo dẫn dắt. Cắt các cụm chỉ báo thông tin sắp xuất hiện. Ví dụ: "Điều quan trọng cần lưu ý là", "Không thể phủ nhận rằng", "Hãy cùng khám phá". Mở câu trực tiếp bằng chủ thể hoặc dữ kiện.
 2. Hạ động từ vĩ mô. Đổi động từ khẩu hiệu sang động từ kiểm chứng được. Ví dụ: "mở rộng" thành "phân tích", "xây dựng" thành "lập", "tối ưu hóa" thành "giảm 12% thời gian chờ".
 3. Kiểm soát tính từ bằng số liệu. Chỉ giữ tính từ khi nó đi kèm kích thước, tốc độ, chi phí hoặc hiệu suất. Bỏ "đầy đủ", "liền mạch", "đột phá" nếu không có số đo.
 4. Thay ẩn dụ và từ nối cứng. Bỏ "tấm thảm đa sắc", "ngọn hải đăng", "bức tranh toàn cảnh". Thay từ nối đầu đoạn bằng mạch ý tự nhiên.
@@ -429,9 +429,9 @@ Phát hiện kiểm toán trình bày theo khung `5C` rút gọn theo từng c�
 - Thân bài nêu ba thông tin phân loại (Hạng rủi ro, sáu mức bằng chứng kèm `not_measured` khi thiếu dữ liệu và năm màu giám sát). Mỗi phát hiện đi đủ Tiêu chí, Hiện trạng, Nguyên nhân, Hệ quả, Kiến nghị và Ý kiến Đơn vị.
 - Mẫu phi thống kê nêu đủ năm thông số: quần thể, cỡ mẫu, số lỗi, tỷ lệ mẫu và câu không ngoại suy.
 - Nguyên nhân gốc truy vấn 5 Whys tới bốn nhóm kiểm soát (thiết kế kiểm soát, trống đầu mối, thiếu đào tạo hoặc quá tải), không quy kết động cơ cá nhân.
-- Bảng kiến nghị tách khắc phục ngay khỏi ngăn tái diễn với bốn cột: Kết quả cần đạt, Bằng chứng đóng, Một chức danh chủ trì và Ngày lịch `dd/mm/yyyy`.
+- Bảng kiến nghị tách khắc phục ngắn hạn khỏi ngăn tái diễn với bốn cột: Kết quả cần đạt, Bằng chứng đóng, Một chức danh chủ trì và Ngày lịch `dd/mm/yyyy`.
 
-Trích dẫn văn bản phải ghi rõ chủ đề ngay trong câu (*"theo Thông báo về tổ chức đào tạo ngày..."*), giữ đủ kính ngữ `Ông` hoặc `Bà` trước tên riêng và tránh viết tắt dễ nhầm. Trước khi phát hành, đối chiếu hai chiều số liệu, quét `audit_report` đạt `0` lỗi và soát bản PDF bằng mắt về phông chữ, tràn lề, thứ tự ưu tiên từ cao xuống thấp.
+Trích dẫn văn bản phải ghi rõ chủ đề trong câu (*"theo Thông báo về tổ chức đào tạo ngày..."*), giữ đủ kính ngữ `Ông` hoặc `Bà` trước tên riêng và tránh viết tắt dễ nhầm. Trước khi phát hành, đối chiếu hai chiều số liệu, quét `audit_report` đạt `0` lỗi và soát bản PDF bằng mắt về phông chữ, tràn lề, thứ tự ưu tiên từ cao xuống thấp.
 
 | Tình huống | Nói quá hoặc tuyệt đối (Cấm) | Nói nhẹ hoặc né tránh (Cấm) | Diễn đạt chuẩn xác |
 | :--- | :--- | :--- | :--- |
@@ -476,9 +476,9 @@ Khi biên tập báo cáo giám sát kiểm toán (`K1–K8`) và sách thực h
 
 Mở rộng từ rút gọn và đặt đúng chủ thể (`K1`, `K3`, `K4`). Hãy đổi động từ sổ ghi chú sang ngữ pháp đầy đủ ("rà" thành rà soát, "trình duyệt" dạng động từ thành trình phê duyệt, "duyệt" thành thông qua hoặc phê duyệt). Tương tự, đổi "chốt" thành xác định hoặc thống nhất và "vướng" thành vướng mắc. Đưa người hoặc đơn vị chịu trách nhiệm làm chủ ngữ thay cho văn bản hay đầu việc vô tri ("Báo cáo lưu ý...", "đầu việc tự ghi...").
 
-Giữ `CV >= 0,40` bằng câu ngắn đủ chủ–vị (`K2`). Xen kẽ câu `7–10` từ có đủ chủ ngữ và vị ngữ với câu dữ kiện `22–31` từ. Tuyệt đối không chặt câu thành đoạn `4–6` từ cụt chủ ngữ.
+Giữ `CV >= 0,40` bằng câu ngắn đủ chủ–vị (`K2`). Xen kẽ câu `7–10` từ có đủ chủ ngữ và vị ngữ với câu dữ kiện `22–31` từ. Tuyệt đối không cắt câu thành đoạn `4–6` từ cụt chủ ngữ.
 
-Tách thẩm định pháp lý, kiểm bản ghép và hậu kiểm (`K5–K8`). Giữ nguyên mức độ chắc chắn gốc khi sửa câu. Gắn cờ `NEEDS_AUTHOR_DECISION` nếu đổi chữ có nguy cơ làm lệch nghĩa pháp lý hoặc gặp mã viết tắt nội bộ thiếu tên đầy đủ. Quét giải nghĩa chữ viết tắt ngay ở lần xuất hiện đầu tiên trên bản ghép hoàn chỉnh.
+Tách thẩm định pháp lý, kiểm bản ghép và hậu kiểm (`K5–K8`). Giữ nguyên mức độ chắc chắn gốc khi sửa câu. Gắn cờ `NEEDS_AUTHOR_DECISION` nếu đổi chữ có nguy cơ làm lệch nghĩa pháp lý hoặc gặp mã viết tắt nội bộ thiếu tên đầy đủ. Quét giải nghĩa chữ viết tắt ở lần xuất hiện đầu tiên trên bản ghép hoàn chỉnh.
 
 Giữ ngữ cảnh đọc lướt và rà ảnh sau biên tập (`K7`, `K8`): ghi đầy đủ tên văn bản quy phạm, đơn vị trọng yếu tài chính và ranh giới thẩm quyền ba tuyến phòng thủ. Kiểm tra chữ tiếng Việt trong ảnh PNG (`matplotlib`, `Pillow`) cùng phân trang PDF sau khi sửa. Lưu ý lệnh `verify` chỉ xuất cảnh báo đối chiếu cực tính khi chuyển từ vựng phủ định ("trái", "sai", "vướng", "thiếu") sang "chưa" hoặc "không".
 
@@ -493,7 +493,7 @@ Tránh đếm số listicle và đồng bộ sách thực hành (`G1–G13`): b�
 | Trục đánh giá | Câu hỏi kiểm tra bắt buộc |
 | :--- | :--- |
 | Ngôn ngữ tự nhiên | Đọc thành tiếng có chỗ nào khựng, dịch ngầm, rập khuôn hay lẫn khẩu ngữ sổ ghi chú không? |
-| Khả năng hiểu nhanh | Đọc lướt 30 giây có thấy ngay kết luận, nghĩa viết tắt và hành động tiếp theo không? |
+| Khả năng hiểu nhanh | Đọc lướt 30 giây có nắm rõ kết luận, nghĩa viết tắt và hành động tiếp theo không? |
 | Tính nhất quán | Số liệu, mẫu số, thuật ngữ, đơn vị và xưng hô có khớp nhau giữa tiêu đề, thân bài, bảng và phụ lục không? |
 | Không thể hiểu sai | Có câu nào hiểu được theo hai nghĩa, lệch thẩm quyền, rơi điều kiện hay khẳng định vượt bằng chứng không? |
 
@@ -521,9 +521,9 @@ Agent chính viết chỉ dẫn chỉnh sửa Bước 2 hoàn toàn bằng tiế
 
 Riêng báo cáo kiểm toán và quản trị, xóa đoạn tóm tắt lặp lại thân bài mà thiếu quyết định, đầu mối hay hạn xử lý. Ngoại lệ hợp lệ gồm điều khoản hiệu lực theo Nghị định `30/2020` và mục Kết luận kiểm toán theo QĐ `08/2024/QĐ-KTNN`.
 
-Trong `C2` (vẫn giữ `C8` riêng cho cấu trúc `BLUF`), hạ từ `1.0` xuống `0.75` khi có `1` đến `2` chỗ mở đầu bằng đại từ mơ hồ ("điều này", "việc này") hay câu định lượng thiếu đơn vị, kỳ, mốc. Hạ còn `0.4` khi từ `3` chỗ trở lên, và chấm `0.0` khi đoạn mở đầu hoàn toàn không rõ đối tượng. Không phạt câu dẫn định tính hay pháp lý hợp lệ.
+Trong `C2` (giữ `C8` riêng cho `BLUF`), hạ từ `1.0` xuống `0.75` khi có `1` đến `2` chỗ mở đầu mơ hồ ("điều này", "việc này"). Mức `0.75` cũng áp dụng khi câu định lượng thiếu đơn vị, kỳ, mốc hoặc còn `1` đến `2` mã nội bộ chưa được chấp thuận. Hạ còn `0.4` khi có từ `3` chỗ trở lên, và chấm `0.0` khi đoạn mở đầu hoàn toàn không rõ đối tượng. Không phạt câu dẫn định tính hay pháp lý hợp lệ. Với `C2` và `C5`, hạ điểm khi kiến nghị dùng từ thúc giục hay nhấn phạm vi rỗng mà thiếu hạn hoàn thành hoặc tiêu chí đóng cụ thể.
 
-Agent chính xử lý triệt để mọi `BLOCKER`, mở đọc các tệp được chỉ định trên màn hình lệnh rồi tổng hợp đủ khóa bắt buộc vào tệp JSON `--step2-review` trước khi chạy lại `scan`, `score` và `verify`. Công cụ kiểm định `target_sha256_16` (chuẩn NFC trước khi lọc cột bảng), `cold_read_roles` (`>=2` vai với `>=150` từ hoặc chế độ chuyên biệt) và điểm `C2/C3/C4b/C8/C9` theo 4 bậc `{0.0, 0.4, 0.75, 1.0}`. Đồng thời hệ thống rà giải trình riêng bám sát từ khóa tài liệu và đòi hỏi `cited_references` có ít nhất `2` mục phủ đủ hướng dẫn đối tượng cùng từng cảnh báo kích hoạt. Khi `thin_paragraphs` khác rỗng, mỗi phần tử trong `thin_paragraph_dispositions` bắt buộc gồm `para_id`, `action` (`"cut"` hoặc `"deepen"`) và `rationale` nhắc từ khóa của đoạn đó (chỉ để `[]` khi không có đoạn thiếu dữ kiện). Nếu thiếu, trùng giải trình, mâu thuẫn Cổng 1 hoặc dùng chữ điền tạm, lệnh từ chối ngay với mã trạng thái `2`. Mẫu tệp `--step2-review`:
+Agent chính xử lý toàn bộ `BLOCKER`, mở đọc các tệp được chỉ định trên màn hình lệnh rồi tổng hợp đủ khóa bắt buộc vào tệp JSON `--step2-review` trước khi chạy lại `scan`, `score` và `verify`. Công cụ kiểm định `target_sha256_16` (chuẩn NFC trước khi lọc cột bảng), `cold_read_roles` (`>=2` vai với `>=150` từ hoặc chế độ chuyên biệt) và điểm `C2/C3/C4b/C8/C9` theo 4 bậc `{0.0, 0.4, 0.75, 1.0}`. Đồng thời hệ thống rà giải trình riêng bám sát từ khóa tài liệu và đòi hỏi `cited_references` có ít nhất `2` mục phủ đủ hướng dẫn đối tượng cùng từng cảnh báo kích hoạt. Khi `thin_paragraphs` khác rỗng, mỗi phần tử trong `thin_paragraph_dispositions` bắt buộc gồm `para_id`, `action` (`"cut"` hoặc `"deepen"`) và `rationale` nhắc từ khóa của đoạn đó (chỉ để `[]` khi không có đoạn thiếu dữ kiện). Nếu thiếu, trùng giải trình, mâu thuẫn Cổng 1 hoặc dùng chữ điền tạm, lệnh từ chối với mã trạng thái `2`. Mẫu tệp `--step2-review`:
 
 ```json
 {
@@ -532,7 +532,7 @@ Agent chính xử lý triệt để mọi `BLOCKER`, mở đọc các tệp đư
   "gates": {"gate_1": true, "gate_2": true, "gate_3": true},
   "gate_rationales": {
     "gate_1": "Khớp 100% số doanh thu 148 tỷ đồng và biên ròng 7,8% theo sổ tổng hợp.",
-    "gate_2": "Trả lời thẳng 3 phương án cắt lỗ để Ban Giám đốc duyệt ngay trên trang đầu.",
+    "gate_2": "Trả lời trực tiếp 3 phương án cắt lỗ để Ban Giám đốc duyệt trên trang đầu.",
     "gate_3": "Không thuộc văn bản hành chính nhà nước nên miễn bắt buộc thể thức Nghị định 30."
   },
   "criteria": {"C2": 1.0, "C3": 1.0, "C4b": 0.75, "C8": 1.0, "C9": 1.0},
@@ -540,7 +540,7 @@ Agent chính xử lý triệt để mọi `BLOCKER`, mở đọc các tệp đư
     "C2": "Mỗi câu nêu rõ phát hiện doanh thu, nguyên nhân tồn kho và ngưỡng cắt lỗ mới.",
     "C3": "Đã xóa toàn bộ đoạn mở bài hoàn cảnh và không lặp lại ý giữa các mục.",
     "C4b": "Dùng thống nhất cụm biên ròng xuyên suốt, chỉ cần đồng bộ thêm mục phụ lục.",
-    "C8": "Đặt kết luận doanh thu 148 tỷ đồng ngay đoạn đầu và tiêu đề nêu rõ hành động.",
+    "C8": "Đặt kết luận doanh thu 148 tỷ đồng ở đoạn đầu và tiêu đề nêu rõ hành động.",
     "C9": "Đủ 3 đầu mối Phòng Kinh doanh, Chuỗi cung ứng, Ban Giám đốc kèm hạn 30/11."
   },
   "cited_references": [

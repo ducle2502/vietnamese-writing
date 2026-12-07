@@ -330,7 +330,7 @@ def _reject_json_nan(token: str) -> Any:
 
 
 def load_step2_review(path: Path | None) -> Step2ReviewData | None:
-    """Đọc và kiểm định chặt bằng chứng đọc tài liệu + đọc soát độc lập trong tệp JSON `--step2-review`."""
+    """Đọc và kiểm định chặt chẽ bằng chứng đọc tài liệu + đọc soát độc lập trong tệp JSON `--step2-review`."""
     if path is None:
         return None
     raw = json.loads(path.read_text(encoding="utf-8-sig"), parse_constant=_reject_json_nan)

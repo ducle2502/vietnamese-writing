@@ -411,7 +411,7 @@ def _check_acronyms(
             rf"(?:\([^()\n]{{0,45}}\b{acr}\b[^()\n]{{0,15}}\)|\b{acr}\s*\()", txt[: m_acr.start() + 30]
         ):
             seen_plain.add(acr)
-            msg_acr = f"Giải nghĩa chữ viết tắt '{acr}' ngay lần đầu xuất hiện trong báo cáo kiểm toán."
+            msg_acr = f"Giải nghĩa chữ viết tắt '{acr}' ở lần đầu xuất hiện trong báo cáo kiểm toán."
             findings.append(
                 mk_fn(rule, buf, m_acr.start(), acr, custom_suggestion=msg_acr, override_profiles=("audit_report",))
             )

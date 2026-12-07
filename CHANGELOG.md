@@ -2,6 +2,33 @@
 
 Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) và quy tắc đánh số phiên bản [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.0] - 2026-12-07
+
+### Thêm mới (Added)
+
+- Bổ sung [scripts/_vi_booster_checks.py](scripts/_vi_booster_checks.py) tương thích `google-re2` ở mức `warning` nhằm rà ba nhóm đuôi động từ tăng cường rỗng nghĩa (`ngay`, `lập tức`, `tức thì`, `triệt để`, `dứt điểm`, `tận gốc`, `quyết liệt`, `mạnh tay`, cụm `+ ngay`, vị trí thừa ở `VIS-CLICHE-003`; chữ `gắt` đứng lẻ thuộc `VIS-TONE-001`; chữ `chặt` đứng lẻ theo `VIS-CLICHE-003`). Mô-đun này áp dụng danh sách ngoại lệ hợp lệ ngoài vùng mã nguồn và trích dẫn.
+- Bổ sung bộ kiểm thử [tests/test_v320.py](tests/test_v320.py) rà tình huống dương tính, phản ví dụ ngoại lệ và giới hạn thời gian tuyến tính. Bộ kiểm thử cũng đối chiếu tương thích `google-re2` và tự quét sạch gợi ý CSV cùng chuỗi giao diện dòng lệnh.
+
+### Thay đổi (Changed)
+
+- Thêm quy tắc phép thử xóa đuôi động từ tăng cường trong [SKILL.md](SKILL.md), bảng bốn nhóm kèm ma trận ngoại lệ tại [references/pattern-bank.md](references/pattern-bank.md), mô tả cập nhật tại [references/rule-catalog.md](references/rule-catalog.md) và tiêu chí chấm `C2`/`C5` ở [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md).
+- Rà sạch phần đuôi tăng cường rỗng còn sót trong `19` gợi ý của [data/vocab.csv](data/vocab.csv), chuỗi gợi ý trên [scripts/](scripts/vi_scanner.py) và toàn bộ tài liệu hướng dẫn, đồng thời nâng cấp phiên bản và `schema_version` lên `3.2.0`.
+
+## [3.1.1] - 2026-12-06
+
+### Thêm mới (Added)
+
+- Bổ sung [scripts/_vi_text_norm.py](scripts/_vi_text_norm.py) dùng chung cho `scan`, `verify` và `thin_paragraphs`. Mô-đun này chuẩn hóa khoảng trắng, gạch nối và nháy đơn từ Word/PDF ngoài vùng mã nguồn và phần đầu YAML, đồng thời giữ nguyên ngoặc kép cong `“...”`.
+- Bổ sung bộ lọc mã theo dõi nội bộ mặc định chặn (`VIS-STRUCT-002`) trên toàn bộ cột bảng và văn xuôi ở `--profile all`, `--profile audit_report`, `--audience executive` và `--audience public` (đồng bộ `--allow-codes`, `--allow-code-prefixes`, `--ignore-table-cols` giữa `scan` và `score`). Quy chuẩn công khai và văn bản quy phạm giữ ngoại lệ, còn mọi mã nội bộ khác phải được người dùng cho phép tường minh hoặc đổi sang tiếng Việt.
+- Bổ sung phát hiện vết chữ gạch bỏ còn sót từ bản nháp (`~~...~~`) ngoài vùng mã nguồn dưới mã `VIS-STRUCT-004` tại [scripts/_vi_text_norm.py](scripts/_vi_text_norm.py), [data/grammar.csv](data/grammar.csv) và [references/rule-catalog.md](references/rule-catalog.md). Các lỗi bên trong vùng gạch bỏ này vẫn bị chặn tại `scan_gate`.
+- Tạo tệp [NOTICE](NOTICE) độc lập chứa dòng `Required Notice:` theo yêu cầu `PolyForm-Noncommercial-1.0.0`, đưa vào cấu hình đóng gói tại [pyproject.toml](pyproject.toml) và bổ sung bộ kiểm thử [tests/test_v311_patch.py](tests/test_v311_patch.py).
+
+### Thay đổi (Changed)
+
+- Củng cố [SKILL.md](SKILL.md) với quy tắc mặc định cấm mọi mã nội bộ chưa được chấp thuận, tách dữ liệu nguồn khỏi chỉ thị thao tác và dự phòng minh bạch khi thiếu `vi_scanner.py`. Đồng thời cập nhật `C2` tại [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md), [references/rule-catalog.md](references/rule-catalog.md), [NOTICE](NOTICE) và [references/pattern-bank.md](references/pattern-bank.md).
+- Đồng bộ phiên bản và `schema_version` lên `3.1.1` trên toàn bộ cấu hình gói, biểu ngữ SVG, [SKILL.md](SKILL.md), [README.md](README.md), [scripts/_vi_types.py](scripts/_vi_types.py) và kiểm thử phát hành.
+- Di chuyển một số hàm thuần dùng chung sang [scripts/_vi_text_norm.py](scripts/_vi_text_norm.py) để giữ gọn các tệp mã nguồn và cố định giới hạn lớp `SemanticMasker`.
+
 ## [3.1.0] - 2026-12-06
 
 ### Thêm mới (Added)
@@ -139,7 +166,7 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 
 ### Sửa lỗi (Fixed)
 
-- Gỡ ngưỡng gom cụm ẩn (`>= 3` lần/đoạn) trên các ẩn dụ dịch sát không mơ hồ của `VIS-RHET-002`, `VIS-RHET-003`, `VIS-CLICHE-002` và `VIS-CLICHE-004` để bắt ngay từ lần xuất hiện đầu tiên.
+- Gỡ ngưỡng gom cụm ẩn (`>= 3` lần/đoạn) trên các ẩn dụ dịch sát không mơ hồ của `VIS-RHET-002`, `VIS-RHET-003`, `VIS-CLICHE-002` và `VIS-CLICHE-004` để bắt từ lần xuất hiện đầu tiên.
 - Chuẩn hóa `2.057` mục từ tại [data/vocab.csv](data/vocab.csv), mở rộng kiểm tra lặp từ sát nhau, tiêu đề dịch từng chữ và chuyển kiểm tra giới hạn mã sang `pytest` tại [tests/test_code_limits.py](tests/test_code_limits.py). Gợi ý `suggestion_vi` nay khớp trực tiếp với từng nhánh biểu thức chính quy, cụm lặp vượt ngưỡng và bộ 3 tính từ khen ngợi.
 
 ## [2.1.0] - 2026-11-10

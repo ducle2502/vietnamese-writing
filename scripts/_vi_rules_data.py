@@ -10,12 +10,15 @@ import io
 import re as stdlib_re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from _vi_phrase_matcher import PhraseEntry, PhraseTrie, build_vocab_entry, sanitize_hint
+from _vi_text_norm import _STRUCT004_CODE_RE, is_user_allowed_code, normalize_presentation_chars
 from _vi_types import (
     ALL_PROFILES,
     LOANWORDS_REVIEW_META,
+    CodeAllowlist,
+    Finding,
     MaintenanceReport,
     Profile,
     RuleDefinition,
@@ -26,7 +29,7 @@ from _vi_types import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Mapping, Sequence
 
 DATA_DIR: Path = Path(__file__).resolve().parent.parent / "data"
 DEFAULT_VOCAB_CSV: Path = DATA_DIR / "vocab.csv"
@@ -335,3 +338,54 @@ def check_loanwords_maintenance(
         "workplace_tech_loanwords_count": len(vocab.workplace_loanwords),
         "note": LOANWORDS_REVIEW_META["note"],
     }
+
+
+_CODE_OPT_KEYS: frozenset[str] = frozenset({"code_allowlist", "allow_codes", "allow_code_prefixes"})
+
+
+def _split_allow_items(raw: str | Sequence[str] | None, *, strip_dash: bool = False) -> frozenset[str]:
+    if not raw:
+        return frozenset()
+    parts = raw.split(",") if isinstance(raw, str) else raw
+    vals = (normalize_presentation_chars(p).strip().upper() for p in parts)
+    return frozenset(item for p in vals if (item := (p.rstrip("-_") if strip_dash else p)))
+
+
+def parse_code_allowlist(
+    allow_codes: str | Sequence[str] | None = None,
+    allow_code_prefixes: str | Sequence[str] | None = None,
+) -> CodeAllowlist:
+    """Chuẩn hóa danh sách mã và tiền tố mã nội bộ do người dùng cho phép tường minh."""
+    return CodeAllowlist(
+        codes=_split_allow_items(allow_codes), prefixes=_split_allow_items(allow_code_prefixes, strip_dash=True)
+    )
+
+
+def filter_user_allowed_code_findings(findings: list[Finding], allowlist: CodeAllowlist | None) -> list[Finding]:
+    """Lọc các cờ `VIS-STRUCT-004` (`WP-xx`/`EV-xx`) và `VIS-LEX-002` khi mã được người dùng cho phép tường minh."""
+    if allowlist is None or (not allowlist.codes and not allowlist.prefixes):
+        return findings
+    return [
+        f
+        for f in findings
+        if not (
+            (f.rule_id == "VIS-LEX-002" or (f.rule_id == "VIS-STRUCT-004" and _STRUCT004_CODE_RE.match(f.matched_text)))
+            and is_user_allowed_code(f.matched_text, allowlist)
+        )
+    ]
+
+
+def resolve_code_allowlist_kwargs(code_opts: Mapping[str, Any]) -> CodeAllowlist | None:
+    """Kiểm tra và hợp nhất tham số tùy chọn `code_allowlist` / `allow_codes` / `allow_code_prefixes`."""
+    if not code_opts:
+        return None
+    unknown = set(code_opts) - _CODE_OPT_KEYS
+    if unknown:
+        raise TypeError(f"score_text() nhận tham số không hỗ trợ: {', '.join(sorted(unknown))}")
+    base = code_opts.get("code_allowlist")
+    if base is not None and not isinstance(base, CodeAllowlist):
+        raise TypeError("code_allowlist phải là thực thể CodeAllowlist.")
+    extra = parse_code_allowlist(code_opts.get("allow_codes"), code_opts.get("allow_code_prefixes"))
+    if base is None:
+        return extra if (extra.codes or extra.prefixes) else None
+    return CodeAllowlist(codes=base.codes | extra.codes, prefixes=base.prefixes | extra.prefixes)

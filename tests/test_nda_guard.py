@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -47,8 +48,8 @@ class TestNdaGuard(unittest.TestCase):
         if not terms_path:
             self.skipTest(f"Chưa đặt {ENV_NAME}; bỏ qua kiểm tra NDA.")
         terms = [
-            line.strip().casefold()
-            for line in Path(terms_path).read_text(encoding="utf-8").splitlines()
+            unicodedata.normalize("NFC", line.strip()).casefold()
+            for line in Path(terms_path).read_text(encoding="utf-8-sig").splitlines()
             if line.strip() and not line.lstrip().startswith("#")
         ]
         if not terms:
@@ -56,7 +57,7 @@ class TestNdaGuard(unittest.TestCase):
         hits: list[str] = []
         for path in _tracked_files():
             try:
-                text = path.read_text(encoding="utf-8", errors="ignore").casefold()
+                text = unicodedata.normalize("NFC", path.read_text(encoding="utf-8-sig", errors="ignore")).casefold()
             except OSError:
                 continue
             hits.extend(str(path.relative_to(ROOT)) for term in terms if term in text)
@@ -66,6 +67,21 @@ class TestNdaGuard(unittest.TestCase):
             [],
             "Phát hiện tên cấm trong tệp được track: " + "; ".join(hits),
         )
+
+    def test_no_raw_files_tracked_by_git(self) -> None:
+        """Bảo đảm không có tệp nào trong `raw/` bị `git add -f` theo dõi."""
+        git_exe = shutil.which("git")
+        if git_exe is None:
+            self.skipTest("Không tìm thấy git.")
+        raw_tracked = subprocess.run(  # noqa: S603
+            [git_exe, "ls-files", "-z", "raw/"],
+            cwd=ROOT,
+            capture_output=True,
+            check=True,
+            text=True,
+            encoding="utf-8",
+        ).stdout
+        self.assertEqual([r for r in raw_tracked.split("\0") if r], [])
 
 
 if __name__ == "__main__":

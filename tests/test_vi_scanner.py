@@ -308,7 +308,7 @@ class TestViScannerSupersetAndDocx(unittest.TestCase):
             "vì khách hàng có thể bị tính sai số dư.\n"
         )
         sc = score_text(gatekeeper_doc, audience="executive", label="gatekeeper_sample")
-        self.assertEqual(sc["schema_version"], "3.1.0")
+        self.assertEqual(sc["schema_version"], "3.2.0")
         dm = sc["audit_evidence"]
         self.assertGreaterEqual(dm["ranh_gioi_bang_chung_d12"], 2)
         self.assertGreaterEqual(dm["cong_chan_dieu_kien_d6"], 2)

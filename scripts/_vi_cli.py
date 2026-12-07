@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 from _vi_docx_dhdna import extract_docx_text_and_meta, read_utf8
 from _vi_masker import parse_ignore_cols, verify_text
 from _vi_report_score import score_text
-from _vi_rules_data import check_loanwords_maintenance
+from _vi_rules_data import check_loanwords_maintenance, parse_code_allowlist
 from _vi_scanner_core import ViScanner
 from _vi_score_step2 import load_step2_review, print_score_report
 from _vi_types import (
@@ -23,6 +23,7 @@ from _vi_types import (
     EXIT_OK,
     EXIT_PENDING_STEP2,
     VERSION,
+    CodeAllowlist,
     DocxMetadata,
     Profile,
     RuleSummaryItem,
@@ -127,6 +128,10 @@ def _add_scan_and_score_parsers(sub: Any, profile_choices: Sequence[str]) -> Non
     scan_p.add_argument("files", metavar="file", nargs="*", default=["-"], help="Một hoặc nhiều tệp hoặc '-' (stdin)")
     scan_p.add_argument("--profile", choices=profile_choices, default="all")
     scan_p.add_argument("--ignore-table-cols", default="", help="Các cột bảng (từ 1, ví dụ '2,3') cần bỏ qua")
+    scan_p.add_argument("--allow-codes", default="", help="Mã nội bộ được người dùng cho phép (cách nhau bởi dấu phẩy)")
+    scan_p.add_argument(
+        "--allow-code-prefixes", default="", help="Tiền tố mã được người dùng cho phép (cách nhau bởi dấu phẩy)"
+    )
     scan_p.add_argument("--custom-rules", type=Path, help="Tệp JSON chứa quy tắc bổ sung riêng")
     scan_p.add_argument("--json", action="store_true", help="Xuất kết quả JSON ra stdout")
     scan_p.add_argument("--output", type=Path, help="Ghi kết quả JSON ra tệp")
@@ -136,6 +141,12 @@ def _add_scan_and_score_parsers(sub: Any, profile_choices: Sequence[str]) -> Non
     score_p.add_argument("file", nargs="?", default="-")
     score_p.add_argument("--audience", choices=[a.value for a in ALL_AUDIENCES], default="general")
     score_p.add_argument("--ignore-table-cols", default="")
+    score_p.add_argument(
+        "--allow-codes", default="", help="Mã nội bộ được người dùng cho phép (cách nhau bởi dấu phẩy)"
+    )
+    score_p.add_argument(
+        "--allow-code-prefixes", default="", help="Tiền tố mã được người dùng cho phép (cách nhau bởi dấu phẩy)"
+    )
     mode_grp = score_p.add_mutually_exclusive_group()
     mode_grp.add_argument("--step2-review", type=Path, help="Tệp JSON kết quả duyệt 3 Cổng và tiêu chí Bước 2")
     mode_grp.add_argument(
@@ -226,6 +237,7 @@ def _cmd_list_rules(args: argparse.Namespace) -> int:
 
 def _cmd_score(args: argparse.Namespace) -> int:
     ig_cols = parse_ignore_cols(args.ignore_table_cols)
+    code_allow = parse_code_allowlist(args.allow_codes, args.allow_code_prefixes)
     file_str = str(args.file)
     text, docx_meta = _load_cli_input(file_str, set())
     step2 = load_step2_review(args.step2_review)
@@ -236,6 +248,7 @@ def _cmd_score(args: argparse.Namespace) -> int:
         docx_meta=docx_meta,
         ignore_cols=ig_cols,
         step2_review=step2,
+        code_allowlist=code_allow,
     )
     payload = json.dumps(score_data, ensure_ascii=False, indent=2)
     if args.output:
@@ -263,9 +276,15 @@ def _scan_exit_code(report: ScanReport, fail_on: str) -> int:
     return 1 if report.findings_count > 0 else 0
 
 
-def _scan_single_target(scanner: ViScanner, file_str: str, profile: str, ig_cols: set[int]) -> ScanReport:
-    text, docx_meta_scan = _load_cli_input(file_str, ig_cols)
-    report = scanner.scan_text(text, profile=profile)
+def _scan_single_target(
+    scanner: ViScanner,
+    file_str: str,
+    profile: str,
+    ig_cols: set[int],
+    code_allow: CodeAllowlist | None = None,
+) -> ScanReport:
+    text, docx_meta_scan = _load_cli_input(file_str, set())
+    report = scanner.scan_text(text, profile=profile, ignore_cols=ig_cols, code_allowlist=code_allow)
     mismatch_note = docx_meta_scan.get("template_title_mismatch")
     if isinstance(mismatch_note, str) and mismatch_note:
         core_title = str(docx_meta_scan.get("core_title") or "docProps/core.xml")
@@ -275,11 +294,12 @@ def _scan_single_target(scanner: ViScanner, file_str: str, profile: str, ig_cols
 
 def _cmd_scan(args: argparse.Namespace) -> int:
     ig_cols = parse_ignore_cols(args.ignore_table_cols)
+    code_allow = parse_code_allowlist(args.allow_codes, args.allow_code_prefixes)
     extra = ViScanner.load_custom_rules(args.custom_rules) if args.custom_rules else None
     scanner = ViScanner(extra_rules=extra)
     raw_targets: list[str] = [str(f) for f in (args.files or ["-"])]
     targets = list(dict.fromkeys(raw_targets))
-    reports = [_scan_single_target(scanner, target, str(args.profile), ig_cols) for target in targets]
+    reports = [_scan_single_target(scanner, target, str(args.profile), ig_cols, code_allow) for target in targets]
     payload = (
         reports[0].to_json(indent=2)
         if len(reports) == 1

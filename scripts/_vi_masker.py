@@ -6,10 +6,10 @@ import bisect
 import collections
 import hashlib
 import re as stdlib_re
-import unicodedata
 from typing import TYPE_CHECKING, ClassVar
 
 from _vi_regex_anchors import _extract_regex_anchors, resolve_regex_suggestion, safe_lower_preserve_len
+from _vi_text_norm import mask_html_spans, normalize_presentation_chars, offset_to_line_col, row_cell_spans
 from _vi_types import (
     ALL_PROFILES,
     VERSION,
@@ -37,6 +37,7 @@ _INV_MODALS_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"\b(?:có thể|phải|bắt buộc|ước tính|khoảng|dự kiến|tối đa|tối thiểu)\b"
 )
 _LEXICAL_NEG_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"\b(?:trái|sai|vướng|thiếu)\b")
+_TILDE_BLOCK_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"~~~[\s\S]*?~~~")
 _SOFT_NEG_TOKENS: frozenset[str] = frozenset({"không", "chưa"})
 _INV_NEG_GATES: tuple[str, ...] = ("không", "chưa", "chẳng", "chớ", "miễn", "cấm", "phi", "vô")
 _INV_COND_GATES: tuple[str, ...] = ("nếu", "trừ", "miễn", "trường", "điều")
@@ -60,25 +61,11 @@ _STRICT_INVARIANT_LABELS: tuple[tuple[str, str], ...] = (
 
 
 def _build_newline_offsets(text: str) -> tuple[int, ...]:
-    """Xây mảng vị trí ký tự xuống dòng tăng dần trong O(N) để tra cứu dòng/cột O(log L)."""
-    offsets: list[int] = []
-    pos = text.find("\n")
+    offsets, pos = [], text.find("\n")
     while pos != -1:
         offsets.append(pos)
         pos = text.find("\n", pos + 1)
     return tuple(offsets)
-
-
-def offset_to_line_col(text: str, offset: int, nl_offsets: Sequence[int] | None = None) -> tuple[int, int]:
-    if nl_offsets is not None:
-        idx = bisect.bisect_left(nl_offsets, offset)
-        line = idx + 1
-        col = (offset + 1) if idx == 0 else (offset - nl_offsets[idx - 1])
-        return line, col
-    line = text.count("\n", 0, offset) + 1
-    last_nl = text.rfind("\n", 0, offset)
-    col = (offset + 1) if last_nl == -1 else (offset - last_nl)
-    return line, col
 
 
 def line_end_offset(text: str, offset: int, nl_offsets: Sequence[int]) -> int:
@@ -87,9 +74,7 @@ def line_end_offset(text: str, offset: int, nl_offsets: Sequence[int]) -> int:
 
 
 def context_at(text: str, start: int, end: int, radius: int = 65) -> str:
-    s = max(0, start - radius)
-    e = min(len(text), end + radius)
-    return " ".join(text[s:e].replace("\n", " ").split())
+    return " ".join(text[max(0, start - radius) : min(len(text), end + radius)].replace("\n", " ").split())
 
 
 def paragraph_spans(text: str) -> list[tuple[int, int, str]]:
@@ -108,8 +93,7 @@ def paragraph_spans(text: str) -> list[tuple[int, int, str]]:
 
 def sentence_around(text: str, start: int, end: int) -> str:
     left = max(text.rfind(".", 0, start), text.rfind("\n", 0, start))
-    right_dot = text.find(".", end)
-    right_nl = text.find("\n", end)
+    right_dot, right_nl = text.find(".", end), text.find("\n", end)
     candidates = [x for x in (right_dot, right_nl) if x != -1]
     right = min(candidates) if candidates else len(text)
     return text[left + 1 : right]
@@ -254,11 +238,7 @@ class SemanticMasker:
         if "`" in masked:
             masked = cls.INLINE_CODE_RE.sub(cls._blank_match, masked)
         if "<" in masked:
-            if "<!--" in masked:
-                masked = cls.HTML_COMMENT_RE.sub(cls._blank_match, masked)
-            masked = cls.HTML_CODE_TAG_RE.sub(cls._blank_match, masked)
-            masked = cls.HTML_KBD_TAG_RE.sub(cls._blank_match, masked)
-            masked = cls.HTML_IMG_RE.sub(cls._blank_match, masked)
+            masked = cls.HTML_IMG_RE.sub(cls._blank_match, mask_html_spans(masked))
         if mask_quotes and ('"' in masked or "“" in masked):
             masked = cls.QUOTED_SPEECH_RE.sub(cls._blank_quote_match, masked)
         return masked
@@ -309,7 +289,10 @@ class SemanticMasker:
             "modals": _INV_MODALS_RE.findall(lower_text) if any(k in lower_text for k in _INV_MOD_GATES) else [],
             "urls": ([u.split("?utm_source=")[0] for u in cls.BARE_URL_RE.findall(text)] if "://" in text else []),
             "citations": (_INV_CITATIONS_RE.findall(text) if ("(" in text or "[" in text) else []),
-            "code_blocks": cls.CODE_BLOCK_RE.findall(text) if "```" in text else [],
+            "code_blocks": (
+                (cls.CODE_BLOCK_RE.findall(text) if "```" in text else [])
+                + (_TILDE_BLOCK_RE.findall(text) if "~~~" in text else [])
+            ),
             "inline_code": cls.INLINE_CODE_RE.findall(text) if "`" in text else [],
             "frontmatter": (cls.FRONTMATTER_RE.findall(text) if text.startswith("---") else []),
         }
@@ -353,8 +336,8 @@ class SemanticMasker:
         *,
         strict_negations_and_modals: bool = False,
     ) -> tuple[bool, list[str]]:
-        inv_orig = cls.extract_invariants(original)
-        inv_rewr = cls.extract_invariants(rewritten)
+        inv_orig = cls.extract_invariants(normalize_presentation_chars(original))
+        inv_rewr = cls.extract_invariants(normalize_presentation_chars(rewritten))
         return cls.validate_invariants(
             inv_orig,
             inv_rewr,
@@ -363,7 +346,7 @@ class SemanticMasker:
 
 
 def build_scan_buffer(text: str) -> _ScanBuffer:
-    text = unicodedata.normalize("NFC", text)
+    text = normalize_presentation_chars(text)
     masked_no_code = SemanticMasker.mask_code_and_quotes(text, mask_quotes=True)
     masked_full = SemanticMasker.mask_urls_and_links(masked_no_code)
     masked_prose = SemanticMasker.flatten_markdown_tables_preserve_lines(masked_full)
@@ -403,8 +386,8 @@ def _detect_lexical_negation_softening(
 
 
 def verify_text(before: str, after: str) -> VerifyReport:
-    norm_b = unicodedata.normalize("NFC", before)
-    norm_a = unicodedata.normalize("NFC", after)
+    norm_b = normalize_presentation_chars(before)
+    norm_a = normalize_presentation_chars(after)
     inv_b = SemanticMasker.extract_invariants(norm_b)
     inv_a = SemanticMasker.extract_invariants(norm_a)
     warnings = _detect_lexical_negation_softening(norm_b, norm_a, inv_b, inv_a)
@@ -437,29 +420,57 @@ def parse_ignore_cols(raw: str | None) -> set[int]:
     return {int(p) for raw_p in raw.split(",") if (p := raw_p.strip()).isdigit() and int(p) >= 1}
 
 
+_TBL_FENCE_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+_TBL_SEP_TRANS: dict[int, str] = str.maketrans({"\xa0": " ", "\u202f": " ", "\u2010": "-", "\u2011": "-"})
+
+
+def _is_md_sep_row(st: str) -> bool:
+    norm = st.translate(_TBL_SEP_TRANS)
+    return "|" in norm and "-" in norm and not any(ch not in "|:-+ \t" for ch in norm)
+
+
+def _blank_table_row_cols(raw: str, eol: str, row: list[tuple[int, int]], ignore_cols: set[int]) -> str:
+    chars = list(raw)
+    for col_1based in ignore_cols:
+        if 1 <= col_1based <= len(row):
+            cs, ce = row[col_1based - 1]
+            chars[cs:ce] = [" "] * (ce - cs)
+    return "".join(chars) + eol
+
+
 def filter_markdown_table_columns(text: str, ignore_cols: set[int]) -> str:
     """Xóa nội dung các cột bảng được chỉ định bằng khoảng trắng cùng độ dài để giữ nguyên dòng/cột."""
     if not ignore_cols:
         return text
+    lines = text.splitlines(keepends=True)
     out_lines: list[str] = []
-    in_table = False
-    row_idx = 0
-    for line in text.splitlines(keepends=True):
-        stripped = line.strip()
-        if stripped.startswith("|") and stripped.endswith("|"):
-            row_idx = 0 if not in_table else (row_idx + 1)
-            in_table = True
-            if SemanticMasker.MD_TABLE_SEP_RE.match(stripped) or row_idx == 0:
-                out_lines.append(line)
-                continue
-            parts = line.split("|")
-            for col_1based in ignore_cols:
-                if 1 <= col_1based <= len(parts) - 2:
-                    parts[col_1based] = " " * len(parts[col_1based])
-            out_lines.append("|".join(parts))
+    in_tbl, piped_tbl, fc, fl = False, False, "", 0
+    for idx, line in enumerate(lines):
+        raw = line.rstrip("\r\n")
+        m_f = _TBL_FENCE_RE.match(raw)
+        if not fc and m_f and not (m_f.group(1).startswith("`") and "`" in m_f.group(2)):
+            fc, fl, in_tbl = m_f.group(1)[0], len(m_f.group(1)), False
+            out_lines.append(line)
+            continue
+        if fc:
+            if m_f and m_f.group(1)[0] == fc and len(m_f.group(1)) >= fl and not m_f.group(2).strip():
+                fc, fl = "", 0
+            out_lines.append(line)
+            continue
+        row = row_cell_spans(raw) if "|" in raw else []
+        nxt = lines[idx + 1].strip() if idx + 1 < len(lines) else ""
+        is_hdr = not in_tbl and bool(row) and _is_md_sep_row(nxt)
+        can_cont = in_tbl and bool(row) and (not piped_tbl or raw.lstrip().startswith("|"))
+        if is_hdr or can_cont:
+            if is_hdr:
+                in_tbl, piped_tbl = True, raw.lstrip().startswith("|")
+            out_lines.append(
+                line
+                if (is_hdr or _is_md_sep_row(raw.strip()))
+                else _blank_table_row_cols(raw, line[len(raw) :], row, ignore_cols)
+            )
         else:
-            in_table = False
-            row_idx = 0
+            in_tbl = False
             out_lines.append(line)
     return "".join(out_lines)
 

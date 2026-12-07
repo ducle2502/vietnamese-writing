@@ -7,13 +7,14 @@ import re as stdlib_re
 from typing import TYPE_CHECKING
 
 from _vi_docx_dhdna import compute_stylometry
-from _vi_masker import make_finding
-from _vi_types import Profile
+from _vi_masker import build_scan_buffer, make_finding
+from _vi_text_norm import check_opaque_internal_codes
+from _vi_types import Profile, refresh_scan_report_counts
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping, Sequence
 
-    from _vi_types import Finding, RuleDefinition, StylometryReport, _ScanBuffer
+    from _vi_types import CodeAllowlist, Finding, RuleDefinition, ScanReport, StylometryReport, _RegexMatch, _ScanBuffer
 
 _ROADMAP_HEADING_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?im)^#{1,6}[^\n]*\b(?:tiến\s+độ|lộ\s+trình|cột\s+mốc|milestone)\b[^\n]*$"
@@ -31,6 +32,12 @@ _SOV_FINAL_TOKENS: frozenset[str] = frozenset({"chưa", "chưa?", "rồi", "rồ
 _SEV_PRIORITY: dict[str, int] = {"error": 3, "warning": 2, "info": 1}
 
 _TBL_SEP_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"^[\s|:\-+]+$")
+_CURRENCY_UNIT_RE = stdlib_re.compile(r"(?i)\b(?:đồng|đ|vnd|tr|triệu|tỷ)\b")
+_PARSE_NUM_RE = stdlib_re.compile(r"^[+-]?\d+(?:[.,]\d+)*$")
+_THOUSAND_DOT_NUM_RE = stdlib_re.compile(r"^[+-]?\d{1,3}(?:\.\d{3})+$")
+_CELL_PAREN_RE = stdlib_re.compile(r"\([^)]*\)")
+_SENT_END_LOCAL_RE = stdlib_re.compile(r"[.!?…]+(?:[*_)\"”’\]])*\s|\|")
+_SENT_SEP_CHARS = frozenset(".!?…\n")
 _HR_OR_EMPTY_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"^\s*(?:[-*_]{3,})?\s*$")
 _CONTENT_TOKEN_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"[a-zà-ỹđ]{3,}")
 _STANDALONE_CIT_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
@@ -207,7 +214,8 @@ def deduplicate_overlapping_findings(
     by_line: dict[int, list[Finding]] = collections.defaultdict(list)
     for finding in findings:
         rule = rules.get(finding.rule_id)
-        if rule is not None and rule.regex_or_algorithm.startswith("ALGO:"):
+        is_strike = finding.rule_id == "VIS-STRUCT-004" and finding.matched_text.startswith("~~")
+        if (rule is not None and rule.regex_or_algorithm.startswith("ALGO:")) or is_strike:
             out.append(finding)
         else:
             by_line[finding.line].append(finding)
@@ -358,9 +366,7 @@ def _check_standalone_citations(rule: RuleDefinition, buf: _ScanBuffer, prof: Pr
                     buf,
                     m_cit.start(),
                     buf.raw_text[m_cit.start() : m_cit.end()],
-                    custom_suggestion=(
-                        "Trích dẫn thiếu tên văn bản. Hãy bổ sung ngắn gọn chủ đề văn bản ngay trong câu."
-                    ),
+                    custom_suggestion=("Trích dẫn thiếu tên văn bản. Hãy bổ sung ngắn gọn chủ đề văn bản trong câu."),
                     override_profiles=("audit_report",),
                 )
             )
@@ -392,6 +398,79 @@ def _check_checklist_notes(rule: RuleDefinition, buf: _ScanBuffer) -> list[Findi
                 )
         offset += len(ln)
     return findings
+
+
+def parse_table_number(cell: str) -> float | None:
+    """Chuyển đổi giá trị số trong ô bảng tiếng Việt (hỗ trợ dấu chấm hàng nghìn và dấu phẩy thập phân)."""
+    cleaned = _CURRENCY_UNIT_RE.sub("", _CELL_PAREN_RE.sub("", cell).strip()).strip()
+    if not cleaned or not _PARSE_NUM_RE.match(cleaned):
+        return None
+    if _THOUSAND_DOT_NUM_RE.match(cleaned):
+        return float(cleaned.replace(".", ""))
+    return float(cleaned.replace(",", "."))
+
+
+def merge_non_overlapping_matches(
+    primary: Sequence[_RegexMatch], secondary: Sequence[_RegexMatch]
+) -> list[_RegexMatch]:
+    out: list[_RegexMatch] = []
+    last_end = -1
+    for m in sorted([*primary, *secondary], key=lambda x: (x.start(), -x.end())):
+        if m.start() >= last_end:
+            out.append(m)
+            last_end = m.end()
+    return out
+
+
+def has_same_sentence_pair(valid_matches: Sequence[_RegexMatch], raw_text: str) -> tuple[int, int] | None:
+    for idx in range(len(valid_matches) - 1):
+        gap = raw_text[valid_matches[idx].end() : valid_matches[idx + 1].start()]
+        if not any(ch in _SENT_SEP_CHARS for ch in gap):
+            return idx, idx + 2
+    return None
+
+
+def resolve_match_hint(
+    custom_hint: str | None,
+    entry_hint: str | None,
+    norm_key: tuple[str, str],
+    phrase_hints: dict[tuple[str, str], str],
+) -> str | None:
+    return custom_hint or entry_hint or phrase_hints.get(norm_key)
+
+
+def sentence_slice_at(raw_lines: list[str], line: int, col: int) -> str:
+    if not (1 <= line <= len(raw_lines)):
+        return ""
+    tail = raw_lines[line - 1][max(col - 1, 0) :]
+    m_end = _SENT_END_LOCAL_RE.search(tail)
+    return tail[: m_end.end()] if m_end else tail
+
+
+def append_public_opaque_findings(report: ScanReport, extra: Sequence[Finding]) -> None:
+    """Gộp kết quả mã nội bộ chế độ `public` vào `ScanReport` và tính lại toàn bộ chỉ số tổng hợp."""
+    if not extra:
+        return
+    report.findings.extend(extra)
+    report.findings.sort(key=lambda f: (f.line, f.col, f.rule_id))
+    refresh_scan_report_counts(report)
+
+
+def apply_public_opaque_guard(
+    rules: Mapping[str, RuleDefinition],
+    scan_profile: Profile,
+    norm: str,
+    report: ScanReport,
+    code_allowlist: CodeAllowlist | None = None,
+) -> None:
+    """Áp dụng bộ lọc mã nội bộ chế độ `public` lên `ScanReport` khi `VIS-STRUCT-002` thuộc cấu hình quét."""
+    rule = rules.get("VIS-STRUCT-002")
+    if rule is None or scan_profile not in rule.profiles:
+        return
+    extra = check_opaque_internal_codes(
+        rule, build_scan_buffer(norm), make_finding, mode="public", allowlist=code_allowlist
+    )
+    append_public_opaque_findings(report, extra)
 
 
 def check_audit_structure_extras(

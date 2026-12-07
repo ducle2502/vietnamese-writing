@@ -6,7 +6,6 @@ import collections
 import re as stdlib_re
 import statistics
 import sys
-import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
@@ -14,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from _vi_doc_structure import extract_docx_borderless_layout_lines
 from _vi_masker import SemanticMasker, filter_markdown_table_columns
+from _vi_text_norm import blank_span, normalize_presentation_chars
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -149,20 +149,19 @@ def _extract_docx_para_text(p_elem: ET.Element) -> tuple[str, int]:
 
 def _extract_docx_table_md(tbl_elem: ET.Element, ignore_cols: set[int]) -> str:
     rows_md: list[str] = []
-    for r_idx, tr in enumerate(tbl_elem.findall("w:tr", _DOCX_NS)):
-        cells: list[str] = []
-        for c_idx, tc in enumerate(tr.findall("w:tc", _DOCX_NS), 1):
-            if r_idx >= 1 and c_idx in ignore_cols:
-                cells.append("")
-                continue
-            p_texts = [
-                pt.replace("|", "/") for p_el in tc.findall("w:p", _DOCX_NS) if (pt := _extract_docx_para_text(p_el)[0])
-            ]
-            cells.append("; ".join(p_texts))
-        if any(c.strip() for c in cells):
-            rows_md.append("| " + " | ".join(cells) + " |")
-            if len(rows_md) == 1:
-                rows_md.append("| " + " | ".join("---" for _ in cells) + " |")
+    for tr in tbl_elem.findall("w:tr", _DOCX_NS):
+        raw_cells = [
+            "; ".join(
+                pt.replace("|", "/") for p in tc.findall("w:p", _DOCX_NS) if (pt := _extract_docx_para_text(p)[0])
+            )
+            for tc in tr.findall("w:tc", _DOCX_NS)
+        ]
+        if not any(c.strip() for c in raw_cells):
+            continue
+        cells = ["" if rows_md and ci in ignore_cols else val for ci, val in enumerate(raw_cells, 1)]
+        rows_md.append("| " + " | ".join(cells) + " |")
+        if len(rows_md) == 1:
+            rows_md.append("| " + " | ".join("---" for _ in cells) + " |")
     return "\n".join(rows_md)
 
 
@@ -222,11 +221,17 @@ def extract_docx_text_and_meta(path: Path, ignore_cols: set[int] | None = None) 
 
 def read_utf8(path: Path | str, ignore_cols: set[int] | None = None) -> str:
     if str(path) == "-":
-        return filter_markdown_table_columns(sys.stdin.read(), ignore_cols or set())
+        raw_txt = sys.stdin.read()
+        return (
+            filter_markdown_table_columns(normalize_presentation_chars(raw_txt), ignore_cols)
+            if ignore_cols
+            else raw_txt
+        )
     p = Path(path)
     if p.suffix.lower() == ".docx":
         return extract_docx_text_and_meta(p, ignore_cols=ignore_cols)[0]
-    return filter_markdown_table_columns(p.read_text(encoding="utf-8-sig"), ignore_cols or set())
+    raw_txt = p.read_text(encoding="utf-8-sig")
+    return filter_markdown_table_columns(normalize_presentation_chars(raw_txt), ignore_cols) if ignore_cols else raw_txt
 
 
 _PCT_COMPARE_ANCHOR_RE = stdlib_re.compile(
@@ -263,7 +268,7 @@ _ACTOR_FACT_RE = stdlib_re.compile(
 
 def count_vi_syllables(text: str) -> int:
     """Đếm số âm tiết tiếng Việt sau khi che mã nguồn/URL và trải bảng Markdown."""
-    masked = SemanticMasker.mask_preserve_offsets(unicodedata.normalize("NFC", text), mask_quotes=False)
+    masked = SemanticMasker.mask_preserve_offsets(normalize_presentation_chars(text), mask_quotes=False)
     cleaned = SemanticMasker.flatten_markdown_tables_preserve_lines(masked)
     return len(_SYLLABLE_TOKEN_RE.findall(cleaned))
 
@@ -409,10 +414,6 @@ _PARA_ANCHOR_RES = (
 )
 
 
-def _blank_span(raw: str) -> str:
-    return "".join("\n" if ch == "\n" else " " for ch in raw)
-
-
 def _mask_for_thin_scan(norm_text: str) -> str:
     masked = SemanticMasker.mask_frontmatter_and_english(norm_text)
     for rx, marker in (
@@ -422,11 +423,26 @@ def _mask_for_thin_scan(norm_text: str) -> str:
         (_HTML_TAG_RE, "<"),
     ):
         if marker in masked:
-            masked = rx.sub(lambda m: _blank_span(m.group(0)), masked)
+            masked = rx.sub(lambda m: blank_span(m.group(0)), masked)
     return SemanticMasker.mask_urls_and_links(masked)
 
 
+def _count_paragraph_anchors(para_masked: str) -> int:
+    spans: list[tuple[int, int]] = []
+    for rx in _PARA_ANCHOR_RES:
+        spans.extend((m.start(), m.end()) for m in rx.finditer(para_masked))
+    spans.sort()
+    merged: list[tuple[int, int]] = []
+    for start, end in spans:
+        if merged and start < merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return len(merged)
+
+
 def _iter_prose_paragraphs(masked_text: str, raw_text: str) -> list[tuple[int, int, str, str]]:
+    """Tách các đoạn văn xuôi liên tiếp, bỏ qua tiêu đề, bảng, danh sách và trích dẫn."""
     m_lines, r_lines = masked_text.split("\n"), raw_text.split("\n")
     blocks: list[tuple[int, int, str, str]] = []
     start_idx: int | None = None
@@ -450,29 +466,14 @@ def _iter_prose_paragraphs(masked_text: str, raw_text: str) -> list[tuple[int, i
             start_idx = idx
     if start_idx is not None:
         end_ln = len(r_lines)
-        blocks.append(
-            (start_idx + 1, end_ln, "\n".join(m_lines[start_idx:end_ln]), " ".join(r_lines[start_idx:end_ln]))
-        )
+        rng_m, rng_r = "\n".join(m_lines[start_idx:end_ln]), " ".join(r_lines[start_idx:end_ln])
+        blocks.append((start_idx + 1, end_ln, rng_m, rng_r))
     return blocks
-
-
-def _count_paragraph_anchors(para_masked: str) -> int:
-    spans: list[tuple[int, int]] = []
-    for rx in _PARA_ANCHOR_RES:
-        spans.extend((m.start(), m.end()) for m in rx.finditer(para_masked))
-    spans.sort()
-    merged: list[tuple[int, int]] = []
-    for start, end in spans:
-        if merged and start < merged[-1][1]:
-            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
-        else:
-            merged.append((start, end))
-    return len(merged)
 
 
 def detect_thin_paragraphs(norm_text: str) -> list[ThinParagraphItem]:
     """Phát hiện đoạn văn xuôi dài `>=50` âm tiết nhưng `0` dữ kiện hoặc mật độ `<1,0/100`."""
-    clean_text = "\n".join(norm_text.splitlines())
+    clean_text = "\n".join(normalize_presentation_chars(norm_text).splitlines())
     masked = _mask_for_thin_scan(clean_text)
     items: list[ThinParagraphItem] = []
     for pidx, (line, end_line, m_blk, r_blk) in enumerate(_iter_prose_paragraphs(masked, clean_text), 1):

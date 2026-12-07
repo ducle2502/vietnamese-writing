@@ -1,6 +1,6 @@
 # Mẫu giọng văn chức năng, khung chấm 100 điểm và nguyên tắc lập luận thực tế
 
-Tài liệu này kết hợp bộ tiêu chí 100 điểm cho báo cáo tiếng Việt (`3` cổng bắt buộc, `9` tiêu chí `C1–C9`, `5` chế độ người đọc). Lệnh `python scripts/vi_scanner.py score` tự động chấm tầng hình thức theo âm tiết, rà khối `audit_evidence` và hợp nhất kết quả đọc soát độc lập Bước 2 qua `--step2-review`.
+Tài liệu này kết hợp bộ tiêu chí 100 điểm cho báo cáo tiếng Việt (`3` cổng bắt buộc, `9` tiêu chí `C1–C9`, `5` chế độ người đọc). Lệnh `python scripts/vi_scanner.py score` tự động chấm tầng hình thức theo âm tiết, rà soát khối `audit_evidence` và hợp nhất kết quả đọc kiểm tra độc lập Bước 2 qua `--step2-review`.
 
 ## 1. Hệ thống chấm báo cáo 100 điểm (`C1–C9`, 3 Cổng và 5 chế độ người đọc)
 
@@ -8,7 +8,7 @@ Tài liệu này kết hợp bộ tiêu chí 100 điểm cho báo cáo tiếng V
 
 | Cổng | Nội dung kiểm tra | Ngưỡng chặn |
 | :--- | :--- | :--- |
-| Cổng 1 | Đúng sự thật và có căn cứ: mọi số liệu, ngày tháng, đơn vị khớp dữ liệu gốc, kèm đơn vị và mốc đối chiếu. | `FAIL_GATE_1` |
+| Cổng 1 | Đúng sự thật và có căn cứ: mọi số liệu, ngày tháng, đơn vị khớp với dữ liệu gốc, kèm đơn vị và mốc đối chiếu. | `FAIL_GATE_1` |
 | Cổng 2 | Trả lời đúng nhu cầu người nhận: đi thẳng câu hỏi hoặc quyết định người đọc cần duyệt. | `FAIL_GATE_2` |
 | Cổng 3 | Đủ thể thức bắt buộc khi phát hành văn bản hành chính hoặc pháp lý theo Nghị định 30/2020/NĐ-CP. | `FAIL_GATE_3` |
 
@@ -46,7 +46,7 @@ Báo cáo hành chính công theo Nghị định 30/2020/NĐ-CP dùng trọng s�
 
 ### 1.4. Bản chấm nhanh 3 phút (`50×2`) và 5 thói quen cần bỏ
 
-Khi rà nhanh trong 3 phút, chấm 4 mục trên thang 50 điểm (`18/10/12/10`) theo 4 bậc rồi nhân đôi thành 100. Phép rút gọn này lệch tối đa 1 điểm ở trọng số từng nhóm tiêu chí:
+Khi kiểm tra nhanh trong 3 phút, chấm 4 mục trên thang 50 điểm (`18/10/12/10`) theo 4 bậc rồi nhân đôi thành 100. Phép rút gọn này lệch tối đa 1 điểm ở trọng số từng nhóm tiêu chí:
 
 1. Tín hiệu và dữ kiện có dẫn chứng (18 điểm).
 2. Không lặp ý và không rào đón mở bài (10 điểm).
@@ -84,7 +84,7 @@ Công cụ gắn cờ `thin_paragraphs` cho các đoạn văn xuôi dài từ `5
 
 | Hướng xử lý | Khi nào áp dụng | Cách sửa trực tiếp | Ví dụ mẫu tại chỗ làm việc |
 | :--- | :--- | :--- | :--- |
-| **Cắt gọn** (`cut`) | Đoạn lặp ý `C3`, mở kết rào đón hoặc chứa sáo ngữ `C6`. | Xóa cả đoạn hoặc rút gọn về `1` câu nối sang bảng dữ liệu. | Gọt đoạn "Trong bối cảnh nhiều thách thức..." thành `1` câu mở đầu: "Quý 3/2026 ghi nhận doanh thu giảm 12 tỷ đồng." |
+| **Cắt gọn** (`cut`) | Đoạn lặp ý `C3`, mở kết rào đón hoặc chứa sáo ngữ `C6`. | Xóa cả đoạn hoặc rút gọn về `1` câu nối sang bảng dữ liệu. | Rút gọn đoạn "Trong bối cảnh nhiều thách thức..." thành `1` câu mở đầu: "Quý 3/2026 ghi nhận doanh thu giảm 12 tỷ đồng." |
 | **Đào sâu** (`deepen`) | Đoạn thuộc phần nguyên nhân, tác động, bằng chứng hay kiến nghị nhưng thiếu số đo và người làm. | Bổ sung con số có đơn vị, mốc đối chiếu, đầu mối và hạn chót cụ thể. | Đổi "Cần đẩy mạnh rà soát quy trình vận hành." thành "Phòng Vận hành rà soát 4 bước bàn giao phiếu và chốt SLA 24 giờ trước ngày 31/10/2026." |
 
 ## 2. 12 chiều bằng chứng và ranh giới lập luận (`audit_evidence`)
@@ -126,9 +126,9 @@ Khi viết cột nhận xét tiến độ trong bảng lớn, hãy giữ thứ t
 
 ## 4. 6 nguyên tắc dẫn số liệu và xác định ranh giới bằng chứng
 
-Công cụ [scripts/vi_scanner.py](../scripts/vi_scanner.py) tự động rà 6 nguyên tắc này qua quy tắc `VIS-STRUCT-002` và khối `audit_evidence` trong lệnh `score`:
+Công cụ [scripts/vi_scanner.py](../scripts/vi_scanner.py) tự động kiểm tra 6 nguyên tắc này qua quy tắc `VIS-STRUCT-002` và khối `audit_evidence` trong lệnh `score`:
 
-### 4.1. Ghép cặp `Tử số/Mẫu số (Tỷ lệ %)` khi chốt kết luận
+### 4.1. Ghép cặp `Tử số/Mẫu số (Tỷ lệ %)` khi xác nhận kết luận
 
 Không viết tỷ lệ phần trăm đứng trơ một mình. Cách viết thiếu mẫu số rất dễ che giấu quy mô mẫu nhỏ. Hãy ghi đủ cả tử số, mẫu số và tỷ lệ, chẳng hạn *Có 138/213 đơn vị gửi báo cáo đánh giá, tương đương 64,8%*.
 
@@ -146,7 +146,7 @@ Tổng phát sinh Nợ bằng tổng phát sinh Có không chứng minh dữ li�
 
 ### 4.5. Tam giác đối chứng đa nguồn và kiểm soát trôi mẫu số
 
-Khi nhiều nguồn cùng báo cáo về một sự kiện, hãy đặt các con số cạnh nhau trong cùng một câu để đối chiếu trực tiếp. Kết hợp chạy `python scripts/vi_scanner.py score` để rà `ung_vien_lech_mau_so` và `so_cau_phan_tram_khong_neo`, phát hiện sớm chỗ lệch mẫu số hoặc sót tiêu đề (`template_title_mismatch`).
+Khi nhiều nguồn cùng báo cáo về một sự kiện, hãy đặt các con số cạnh nhau trong cùng một câu để đối chiếu trực tiếp. Kết hợp chạy `python scripts/vi_scanner.py score` để kiểm tra `ung_vien_lech_mau_so` và `so_cau_phan_tram_khong_neo`, phát hiện sớm chỗ lệch mẫu số hoặc sót tiêu đề (`template_title_mismatch`).
 
 ### 4.6. Chuẩn hóa từ tình thái và ranh giới phạm vi đánh giá (`Metacognition`)
 
@@ -296,7 +296,7 @@ Bảng truy vết tối thiểu gồm năm cột.
 | :--- | :--- | :---: | :--- | :--- |
 | `E01` | Số liệu hoàn thành | `[FACT]` | Biên bản đối chiếu có chữ ký | Đã kiểm chứng |
 | `E02` | Tỷ lệ tham gia | `[CLAIM]` | Báo cáo tự cập nhật của đơn vị | Chưa kiểm chứng |
-| `E03` | Nguyên nhân chênh lệch | `[INFERENCE]` | Nhật ký và phép tính đối chiếu | Cần rà lại |
+| `E03` | Nguyên nhân chênh lệch | `[INFERENCE]` | Nhật ký và phép tính đối chiếu | Cần kiểm tra lại |
 
 Phân luồng người đọc theo ba cấp: cấp phê duyệt nhận kết luận và điều kiện dừng, cấp điều hành nhận đối sánh và kiến nghị, cấp kỹ thuật nhận mã lỗi và phụ lục. Mỗi cấp chỉ đọc phần phục vụ quyết định của mình.
 
@@ -422,7 +422,7 @@ Quy chuẩn dưới đây tổng hợp từ 15 báo cáo kiểm toán và tư v�
 | Trang đầu | Tối đa 1 trang, `150–350` từ kèm bảng `3–6` dòng | Kết luận câu đầu, mốc quá hạn, giới hạn phạm vi, `3–5` quyết định cần chỉ đạo | Nhật ký theo phút, tên bảng dữ liệu, mã lỗi kỹ thuật, danh sách sự cố lẻ |
 | Thân bài | `2.000–4.000` từ, mỗi đoạn tối đa `2` câu | Tác động quy đổi sang tiền, khách hàng, dịch vụ hoặc tuân thủ | Bảng lặp số liệu, chép nguyên văn báo cáo đơn vị, mô tả kỹ thuật thừa |
 | Phụ lục | Đánh số `Phụ lục 1`, `Phụ lục 2`, `Phụ lục 3` | Chi tiết đủ đối chiếu hai chiều với từng nhận định thân bài | Kết luận mới không có ở thân bài, ảnh thừa, nhật ký thô hàng nghìn dòng |
-| Giấy tờ làm việc | Lưu nội bộ, không gửi kèm báo cáo mặc định | Bằng chứng gốc kèm `SHA256`, biến thể tên đơn vị, biên bản soát xét | Mã theo dõi nội bộ (`EV-xx`, `WP-xx`, `CL-xx`, `GAP-xx`) |
+| Giấy tờ làm việc | Lưu nội bộ, không gửi kèm báo cáo mặc định | Bằng chứng gốc kèm `SHA256`, biến thể tên đơn vị, biên bản rà soát | Mã theo dõi nội bộ (`EV-xx`, `WP-xx`, `CL-xx`, `GAP-xx`) |
 
 Phát hiện kiểm toán trình bày theo khung `5C` rút gọn theo từng cấp đọc:
 - Trang đầu chỉ giữ ba mảnh trên một dòng bảng: tiêu đề dẫn bằng Hệ quả (dưới `12` từ), Hiện trạng kèm mức xác minh và Quyết định cần chỉ đạo.
@@ -431,7 +431,7 @@ Phát hiện kiểm toán trình bày theo khung `5C` rút gọn theo từng c�
 - Nguyên nhân gốc truy vấn 5 Whys tới bốn nhóm kiểm soát (thiết kế kiểm soát, trống đầu mối, thiếu đào tạo hoặc quá tải), không quy kết động cơ cá nhân.
 - Bảng kiến nghị tách khắc phục ngắn hạn khỏi ngăn tái diễn với bốn cột: Kết quả cần đạt, Bằng chứng đóng, Một chức danh chủ trì và Ngày lịch `dd/mm/yyyy`.
 
-Trích dẫn văn bản phải ghi rõ chủ đề trong câu (*"theo Thông báo về tổ chức đào tạo ngày..."*), giữ đủ kính ngữ `Ông` hoặc `Bà` trước tên riêng và tránh viết tắt dễ nhầm. Trước khi phát hành, đối chiếu hai chiều số liệu, quét `audit_report` đạt `0` lỗi và soát bản PDF bằng mắt về phông chữ, tràn lề, thứ tự ưu tiên từ cao xuống thấp.
+Trích dẫn văn bản phải ghi rõ chủ đề trong câu (*"theo Thông báo về tổ chức đào tạo ngày..."*), giữ đủ kính ngữ `Ông` hoặc `Bà` trước tên riêng và tránh viết tắt dễ nhầm. Trước khi phát hành, đối chiếu hai chiều số liệu, quét `audit_report` đạt `0` lỗi và kiểm tra bản PDF bằng mắt về phông chữ, tràn lề, thứ tự ưu tiên từ cao xuống thấp.
 
 | Tình huống | Nói quá hoặc tuyệt đối (Cấm) | Nói nhẹ hoặc né tránh (Cấm) | Diễn đạt chuẩn xác |
 | :--- | :--- | :--- | :--- |
@@ -472,21 +472,21 @@ Lỗi cần tránh: viết `"Thiếu tài liệu X"` hoặc `"Không có bằng 
 
 ### 7.10. Biên tập chọn lọc báo cáo giám sát và sách thực hành (`K1–K8`, `G1–G13`)
 
-Khi biên tập báo cáo giám sát kiểm toán (`K1–K8`) và sách thực hành kỹ thuật (`G1–G13`), cần rà kỹ các lỗi thường lọt máy quét tự động dưới đây.
+Khi biên tập báo cáo giám sát kiểm toán (`K1–K8`) và sách thực hành kỹ thuật (`G1–G13`), cần rà soát kỹ các lỗi thường lọt máy quét tự động dưới đây.
 
-Mở rộng từ rút gọn và đặt đúng chủ thể (`K1`, `K3`, `K4`). Hãy đổi động từ sổ ghi chú sang ngữ pháp đầy đủ ("rà" thành rà soát, "trình duyệt" dạng động từ thành trình phê duyệt, "duyệt" thành thông qua hoặc phê duyệt). Tương tự, đổi "chốt" thành xác định hoặc thống nhất và "vướng" thành vướng mắc. Đưa người hoặc đơn vị chịu trách nhiệm làm chủ ngữ thay cho văn bản hay đầu việc vô tri ("Báo cáo lưu ý...", "đầu việc tự ghi...").
+Mở rộng từ rút gọn và đặt đúng chủ thể (`K1`, `K3`, `K4`). Hãy đổi động từ sổ ghi chú sang ngữ pháp đầy đủ ("rà ba mục hồ sơ" thành rà soát ba mục hồ sơ, "đang trình duyệt" thành đang trình phê duyệt, "duyệt hồ sơ" thành phê duyệt hồ sơ). Tương tự, đổi "chốt ngân sách" thành xác định ngân sách và "vướng thủ tục" thành gặp vướng mắc thủ tục. Đưa người hoặc đơn vị chịu trách nhiệm làm chủ ngữ thay cho văn bản hay đầu việc vô tri ("Báo cáo lưu ý...", "đầu việc tự ghi...").
 
 Giữ `CV >= 0,40` bằng câu ngắn đủ chủ–vị (`K2`). Xen kẽ câu `7–10` từ có đủ chủ ngữ và vị ngữ với câu dữ kiện `22–31` từ. Tuyệt đối không cắt câu thành đoạn `4–6` từ cụt chủ ngữ.
 
-Tách thẩm định pháp lý, kiểm bản ghép và hậu kiểm (`K5–K8`). Giữ nguyên mức độ chắc chắn gốc khi sửa câu. Gắn cờ `NEEDS_AUTHOR_DECISION` nếu đổi chữ có nguy cơ làm lệch nghĩa pháp lý hoặc gặp mã viết tắt nội bộ thiếu tên đầy đủ. Quét giải nghĩa chữ viết tắt ở lần xuất hiện đầu tiên trên bản ghép hoàn chỉnh.
+Tách thẩm định pháp lý, kiểm tra bản ghép và hậu kiểm (`K5–K8`). Giữ nguyên mức độ chắc chắn gốc khi sửa câu. Gắn cờ `NEEDS_AUTHOR_DECISION` nếu đổi chữ có nguy cơ làm lệch nghĩa pháp lý hoặc gặp mã viết tắt nội bộ thiếu tên đầy đủ. Quét giải nghĩa chữ viết tắt ở lần xuất hiện đầu tiên trên bản ghép hoàn chỉnh.
 
-Giữ ngữ cảnh đọc lướt và rà ảnh sau biên tập (`K7`, `K8`): ghi đầy đủ tên văn bản quy phạm, đơn vị trọng yếu tài chính và ranh giới thẩm quyền ba tuyến phòng thủ. Kiểm tra chữ tiếng Việt trong ảnh PNG (`matplotlib`, `Pillow`) cùng phân trang PDF sau khi sửa. Lưu ý lệnh `verify` chỉ xuất cảnh báo đối chiếu cực tính khi chuyển từ vựng phủ định ("trái", "sai", "vướng", "thiếu") sang "chưa" hoặc "không".
+Giữ ngữ cảnh đọc lướt và rà soát ảnh sau biên tập (`K7`, `K8`): ghi đầy đủ tên văn bản quy phạm, đơn vị trọng yếu tài chính và ranh giới thẩm quyền ba tuyến phòng thủ. Kiểm tra chữ tiếng Việt trong ảnh PNG (`matplotlib`, `Pillow`) cùng phân trang PDF sau khi sửa. Lưu ý lệnh `verify` chỉ xuất cảnh báo đối chiếu cực tính khi chuyển từ vựng phủ định ("trái", "sai", "vướng", "thiếu") sang "chưa" hoặc "không".
 
 Tránh đếm số listicle và đồng bộ sách thực hành (`G1–G13`): bỏ số đếm tùy ý trên tiêu đề và không thay máy móc bằng "một số", "những", "các". Chỉ giữ con số khi gắn với giới hạn thật của công cụ hoặc khung cấu trúc cố định. Giữ song hành ngữ pháp trong danh sách, bỏ văn điện tín, đổi cấu trúc mở và kết giữa các phần. Đồng bộ thuật ngữ xuyên suốt bìa, tiêu đề và thân bài, đồng thời đưa ví dụ đầu vào và đầu ra thật cho mọi câu lệnh hoặc `prompt`.
 
-### 7.11. Vòng đọc soát độc lập bằng `subagent` theo vai người đọc
+### 7.11. Vòng đọc kiểm tra độc lập bằng `subagent` theo vai người đọc
 
-Đạt `0` lỗi trên `vi_scanner.py` mới là Bước 1 về hình thức. Từ `150` từ trở lên, `score` kiểm tra tối thiểu `2` vai đọc soát độc lập. Với tài liệu từ `300` từ trở lên, `audit_report`, `legal` hoặc tài liệu gửi lãnh đạo, đối tác, Agent chạy đầy đủ Bước 2 (miễn dưới `150` từ).
+Đạt `0` lỗi trên `vi_scanner.py` mới là Bước 1 về hình thức. Từ `150` từ trở lên, `score` kiểm tra tối thiểu `2` vai đọc kiểm tra độc lập. Với tài liệu từ `300` từ trở lên, `audit_report`, `legal` hoặc tài liệu gửi lãnh đạo, đối tác, Agent chạy đầy đủ Bước 2 (miễn dưới `150` từ).
 
 Ở Bước 2, Agent mở song song `2` đến `3` `subagent` ở ngữ cảnh mới, chỉ cấp bản thảo hoàn chỉnh và vai người đọc. Không gửi lịch sử chỉnh sửa hay kết quả quét để tránh thiên lệch xác nhận. Mỗi vai chấm bản thảo trên `4` trục đánh giá dưới đây:
 
@@ -499,10 +499,10 @@ Tránh đếm số listicle và đồng bộ sách thực hành (`G1–G13`): b�
 
 Chọn `2` đến `3` vai phù hợp theo thể loại từ bảng dưới đây:
 
-| Nhóm văn bản | Vai `subagent` đọc soát độc lập khuyến nghị |
+| Nhóm văn bản | Vai `subagent` đọc kiểm tra độc lập khuyến nghị |
 | :--- | :--- |
 | `audit_report` | Lãnh đạo phê duyệt đọc 30 giây, Pháp chế hoặc đơn vị bị kiểm tra soi kẽ hở và Biên tập viên đọc thành tiếng. |
-| `general` và tài liệu kỹ thuật | Người mới làm theo hướng dẫn, Chuyên gia nghiệp vụ rà tính chính xác và Biên tập viên đọc thành tiếng. |
+| `general` và tài liệu kỹ thuật | Người mới làm theo hướng dẫn, Chuyên gia nghiệp vụ rà soát tính chính xác và Biên tập viên đọc thành tiếng. |
 | `legal` | Pháp chế bên đối tác tìm câu hai nghĩa và Người trực tiếp thực thi nghĩa vụ theo văn bản. |
 | `academic` | Phản biện cùng ngành soi phạm vi chứng cứ và Độc giả ngoài chuyên ngành hẹp kiểm tra độ rõ thuật ngữ. |
 | `translation` | Người đọc tiếng Việt chưa từng xem bản gốc và Chuyên gia ngành đối chiếu thuật ngữ chuyên môn. |
@@ -523,7 +523,7 @@ Riêng báo cáo kiểm toán và quản trị, xóa đoạn tóm tắt lặp l�
 
 Trong `C2` (giữ `C8` riêng cho `BLUF`), hạ từ `1.0` xuống `0.75` khi có `1` đến `2` chỗ mở đầu mơ hồ ("điều này", "việc này"). Mức `0.75` cũng áp dụng khi câu định lượng thiếu đơn vị, kỳ, mốc hoặc còn `1` đến `2` mã nội bộ chưa được chấp thuận. Hạ còn `0.4` khi có từ `3` chỗ trở lên, và chấm `0.0` khi đoạn mở đầu hoàn toàn không rõ đối tượng. Không phạt câu dẫn định tính hay pháp lý hợp lệ. Với `C2` và `C5`, hạ điểm khi kiến nghị dùng từ thúc giục hay nhấn phạm vi rỗng mà thiếu hạn hoàn thành hoặc tiêu chí đóng cụ thể.
 
-Agent chính xử lý toàn bộ `BLOCKER`, mở đọc các tệp được chỉ định trên màn hình lệnh rồi tổng hợp đủ khóa bắt buộc vào tệp JSON `--step2-review` trước khi chạy lại `scan`, `score` và `verify`. Công cụ kiểm định `target_sha256_16` (chuẩn NFC trước khi lọc cột bảng), `cold_read_roles` (`>=2` vai với `>=150` từ hoặc chế độ chuyên biệt) và điểm `C2/C3/C4b/C8/C9` theo 4 bậc `{0.0, 0.4, 0.75, 1.0}`. Đồng thời hệ thống rà giải trình riêng bám sát từ khóa tài liệu và đòi hỏi `cited_references` có ít nhất `2` mục phủ đủ hướng dẫn đối tượng cùng từng cảnh báo kích hoạt. Khi `thin_paragraphs` khác rỗng, mỗi phần tử trong `thin_paragraph_dispositions` bắt buộc gồm `para_id`, `action` (`"cut"` hoặc `"deepen"`) và `rationale` nhắc từ khóa của đoạn đó (chỉ để `[]` khi không có đoạn thiếu dữ kiện). Nếu thiếu, trùng giải trình, mâu thuẫn Cổng 1 hoặc dùng chữ điền tạm, lệnh từ chối với mã trạng thái `2`. Mẫu tệp `--step2-review`:
+Agent chính xử lý toàn bộ `BLOCKER`, mở đọc các tệp được chỉ định trên màn hình lệnh rồi tổng hợp đủ khóa bắt buộc vào tệp JSON `--step2-review` trước khi chạy lại `scan`, `score` và `verify`. Công cụ kiểm định `target_sha256_16` (chuẩn NFC trước khi lọc cột bảng), `cold_read_roles` (`>=2` vai với `>=150` từ hoặc chế độ chuyên biệt) và điểm `C2/C3/C4b/C8/C9` theo 4 bậc `{0.0, 0.4, 0.75, 1.0}`. Đồng thời hệ thống kiểm tra giải trình riêng bám sát từ khóa tài liệu và đòi hỏi `cited_references` có ít nhất `2` mục phủ đủ hướng dẫn đối tượng cùng từng cảnh báo kích hoạt. Khi `thin_paragraphs` khác rỗng, mỗi phần tử trong `thin_paragraph_dispositions` bắt buộc gồm `para_id`, `action` (`"cut"` hoặc `"deepen"`) và `rationale` nhắc từ khóa của đoạn đó (chỉ để `[]` khi không có đoạn thiếu dữ kiện). Nếu thiếu, trùng giải trình, mâu thuẫn Cổng 1 hoặc dùng chữ điền tạm, lệnh từ chối với mã trạng thái `2`. Mẫu tệp `--step2-review`:
 
 ```json
 {
@@ -565,6 +565,6 @@ Agent chính xử lý toàn bộ `BLOCKER`, mở đọc các tệp được ch�
 }
 ```
 
-Nếu công cụ đang chạy không hỗ trợ `subagent`, tự rà tuần tự từng vai theo đúng `4` trục trên.
+Nếu công cụ đang chạy không hỗ trợ `subagent`, tự kiểm tra tuần tự từng vai theo đúng `4` trục trên.
 
 Giới hạn sử dụng: sổ tay này mô tả lựa chọn văn bản, không phải thước đo phẩm chất cá nhân. Khi chuyển sang thể loại khác, cần hiệu chỉnh lại nhịp câu và mật độ thuật ngữ.

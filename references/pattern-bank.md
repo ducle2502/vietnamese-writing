@@ -1,6 +1,6 @@
 # Ngân hàng khuôn câu tổng hợp
 
-Tài liệu tổng hợp 25 cấu trúc văn AI, 25 cấu trúc dịch thô, 500 khuôn câu mẫu và 16 tình huống tài liệu kỹ thuật. Mỗi mục ghi rõ mã quy tắc đang xử lý hoặc chuyển sang rà thủ công. Các khuôn câu đặt trong khối mã để tách khỏi văn xuôi.
+Tài liệu tổng hợp 25 cấu trúc văn AI, 25 cấu trúc dịch thô, 500 khuôn câu mẫu và 16 tình huống tài liệu kỹ thuật. Mỗi mục ghi rõ mã quy tắc đang xử lý hoặc chuyển sang rà soát thủ công. Các khuôn câu đặt trong khối mã để tách khỏi văn xuôi.
 
 ## Phần A. Khuôn câu văn AI
 
@@ -30,8 +30,8 @@ Phần này liệt kê 25 cấu trúc đặc trưng, 250 khuôn câu lắp ghép
 | `C18` | Ẩn dụ mở màn "Hãy tưởng tượng" (Forced Analogy) | `VIS-AI-006` |
 | `C19` | Câu điều kiện gom mọi độc giả | `VIS-AI-007` |
 | `C20` | Khoe được báo chí nhắc tới thừa thãi (Metacoverage) | `VIS-RHET-009` |
-| `C21` | Ví dụ giả định vô danh (Placeholder Examples) | `VIS-AI-002` và rà thủ công |
-| `C22` | Lặp luận điểm bằng cách tráo từ (Paraphrase Looping) | rà thủ công |
+| `C21` | Ví dụ giả định vô danh (Placeholder Examples) | `VIS-AI-002` và rà soát thủ công |
+| `C22` | Lặp luận điểm bằng cách tráo từ (Paraphrase Looping) | rà soát thủ công |
 | `C23` | Khen nịnh tâm lý người đọc quá đà (Dramatic Flattery) | `VIS-RHET-009` |
 | `C24` | Viết hoa Tiêu đề kiểu Tiếng Anh (Title Case) | `VIS-STRUCT-002` |
 | `C25` | Lạm dụng chữ in đậm, cú pháp Markdown thô và Emoji | `VIS-STRUCT-002` |
@@ -361,7 +361,7 @@ Cảm ơn bạn đã đồng hành đến cuối bài viết chuyên sâu này12
 
 ### 4. Cách dùng
 
-Quét tệp sau khi viết bằng `python scripts/vi_scanner.py scan TEP.md --json`. Đối chiếu mã `C` với rule tương ứng trong [rule-catalog.md](rule-catalog.md). Mẫu không có rule tự động phải đưa vào danh sách rà thủ công.
+Quét tệp sau khi viết bằng `python scripts/vi_scanner.py scan TEP.md --json`. Đối chiếu mã `C` với rule tương ứng trong [rule-catalog.md](rule-catalog.md). Mẫu không có rule tự động phải đưa vào danh sách rà soát thủ công.
 
 ## Phần B. Khuôn câu dịch thô
 
@@ -379,9 +379,9 @@ Phần này liệt kê 25 cấu trúc cú pháp dịch sát, 250 khuôn câu và
 | `G06` | Bị động truyền tin vô nhân xưng cụt chủ ngữ | `VIS-TRANS-011` |
 | `G07` | Chủ ngữ giả vô nghĩa "Nó là... để..." | `VIS-TRANS-005` |
 | `G08` | Đại từ quan hệ chồng chất "Người mà / Cái mà" | `VIS-TRANS-005` |
-| `G09` | Dư thừa lượng từ số/giống "Những / Các / Một" | `VIS-LEX-001` và rà thủ công |
+| `G09` | Dư thừa lượng từ số/giống "Những / Các / Một" | `VIS-LEX-001` và rà soát thủ công |
 | `G10` | Chuỗi giới từ sở hữu "Của... của... của..." | `VIS-TRANS-006` |
-| `G11` | Giới từ mở đầu câu làm mất Chủ ngữ ("Bất thành cú") | `VIS-LEX-001` và rà thủ công |
+| `G11` | Giới từ mở đầu câu làm mất Chủ ngữ ("Bất thành cú") | `VIS-LEX-001` và rà soát thủ công |
 | `G12` | Phối hợp thừa cặp liên từ sai logic | `VIS-TRANS-007` |
 | `G13` | Mệnh đề động từ làm chủ ngữ gượng cho "Khiến cho" | `VIS-TRANS-007` |
 | `G14` | Cấu trúc lai căng chỉ nơi xuất thân "Đến từ" | `VIS-TRANS-008` |
@@ -718,7 +718,7 @@ RX12  Cú pháp Trung Hoa:        (?i)\b(?:đem\s+[^.,;]{2,35}\s+(?:giao|đưa|l
 
 ### 4. Cách dùng
 
-Quét tệp sau khi viết bằng `python scripts/vi_scanner.py scan TEP.md --json`. Đối chiếu mã `G` với rule tương ứng trong [rule-catalog.md](rule-catalog.md). Mẫu chưa có rule phải đưa vào danh sách rà thủ công.
+Quét tệp sau khi viết bằng `python scripts/vi_scanner.py scan TEP.md --json`. Đối chiếu mã `G` với rule tương ứng trong [rule-catalog.md](rule-catalog.md). Mẫu chưa có rule phải đưa vào danh sách rà soát thủ công.
 
 ## Phần C. Mẫu rút gọn sổ nội bộ, dịch ngầm và sách thực hành
 
@@ -728,8 +728,8 @@ Phần này tổng hợp các nhóm lỗi mới tích hợp từ khảo sát bá
 | :--- | :--- | :--- |
 | Kết hợp từ dịch ngầm (`G1`, `G6`, `G11`) | Ghép gượng động từ, thiếu giới từ hoặc lặp nghĩa Việt và Anh. | `VIS-LEX-001`, `VIS-CLICHE-003`, `VIS-RHET-003` |
 | Từ rút gọn sổ nội bộ (`K1`, `K3`, `K4`) | Cắt cụt động từ tác nghiệp, gán hành động cho tài liệu vô tri. | `VIS-TONE-001`, `VIS-TRANS-005`, `VIS-TONE-003` |
-| Nhồi số đếm vs lượng từ rỗng (`G7–G10`) | Đếm số tùy ý ở tiêu đề hoặc nhét "một số", "những", "các" máy móc. | Rà thủ công, chỉ giữ số gắn giới hạn thật của công cụ. |
-| Nhãn ảnh PNG và nhịp câu cụt (`K2`, `K8`) | Chữ vẽ trên ảnh (`matplotlib`, `Pillow`) hoặc câu `4–6` từ thiếu chủ ngữ. | `VIS-FMT-006`, rà chuỗi trong mã vẽ ảnh trước khi xuất PDF. |
+| Nhồi số đếm vs lượng từ rỗng (`G7–G10`) | Đếm số tùy ý ở tiêu đề hoặc nhét "một số", "những", "các" máy móc. | Rà soát thủ công, chỉ giữ số gắn giới hạn thật của công cụ. |
+| Nhãn ảnh PNG và nhịp câu cụt (`K2`, `K8`) | Chữ vẽ trên ảnh (`matplotlib`, `Pillow`) hoặc câu `4–6` từ thiếu chủ ngữ. | `VIS-FMT-006`, rà soát chuỗi trong mã vẽ ảnh trước khi xuất PDF. |
 
 ```text
 [Kết hợp từ dịch ngầm]  giữ đều thói quen -> giữ thói quen
@@ -766,7 +766,7 @@ Bảng này là nguồn chuẩn về cặp mẫu sửa và toàn bộ ngoại l�
 | `mềm` | "Tạm thời xóa mềm bản ghi và đặt hạn mềm." | Tạm ẩn bản ghi khỏi giao diện và đặt mốc nhắc dự kiến. | "phần mềm", "luật mềm" quốc tế, "xóa mềm" trong SQL/ORM |
 | `chết` | "Hồ sơ kẹt chết vì quá hạn chết ngày 20/11." | Hồ sơ ngừng xử lý hẳn vì quá thời hạn bắt buộc ngày 20/11. | "người chết", nghĩa y học hay ngành cơ khí |
 | `trần` | "Áp dụng số trần 5% theo quy định nội bộ." | Áp dụng giới hạn tối đa 5% theo quy định nội bộ. | "giá trần", "lãi suất trần", "số tiền trần", "trần nhà" |
-| `lạnh/khô/sống` | "Chạy khô quy trình bằng dữ liệu sống rồi đọc lạnh." | Chạy thử quy trình trên bản sao tách biệt trước khi đọc soát độc lập. | "chạy khô" máy bơm/khô dầu, "kho lạnh", "đóng băng", "làm sạch dữ liệu", "dữ liệu sống" sinh học |
+| `lạnh/khô/sống` | "Chạy khô quy trình bằng dữ liệu sống rồi đọc lạnh." | Chạy thử quy trình trên bản sao tách biệt trước khi đọc kiểm tra độc lập. | "chạy khô" máy bơm/khô dầu, "kho lạnh", "đóng băng", "làm sạch dữ liệu", "dữ liệu sống" sinh học |
 | `lõi` | "Xử lý hai vấn đề lõi và lỗi lõi trước tuần sau." | Xử lý hai vấn đề trọng tâm và lỗi nghiêm trọng nhất trước tuần sau. | "giá trị cốt lõi", "công nghệ lõi" kỹ thuật |
 | `gắt` | "Đơn vị siết gắt đầu vào và lọc gắt hồ sơ." | Đơn vị kiểm soát nghiêm ngặt đầu vào và sàng lọc chặt chẽ hồ sơ. | Không có ngoại lệ sau động từ xử lý (chỉ giữ nghĩa gốc như "nắng gắt", "giọng gắt") |
 

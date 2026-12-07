@@ -30,7 +30,7 @@ Mỗi quy tắc mới trong [scripts/vi_scanner.py](scripts/vi_scanner.py) cần
 Toàn bộ từ vựng và quy tắc nằm tại [data/vocab.csv](data/vocab.csv) và [data/grammar.csv](data/grammar.csv) (chuẩn `UTF-8 BOM` mở trực tiếp trong Microsoft Excel không lỗi dấu tiếng Việt):
 
 1. Thêm, sửa, tắt (`status=disabled`) hoặc xóa từ mượn (`loanword_universal`, `loanword_workplace`), cụm dịch ngược hoặc chêm từ ngoại lai (`reverse_calque`) và cụm văn mẫu (`banned_phrase`) trong [data/vocab.csv](data/vocab.csv). Mọi dòng `reverse_calque` và `banned_phrase` phải kèm gợi ý sửa ngắn gọn, khớp lỗi ở cột `replacement_hint`.
-2. Bật hoặc tắt quy tắc, chỉnh trọng số, nhóm áp dụng hay thêm regex mới trong [data/grammar.csv](data/grammar.csv). Khi cập nhật bảng CSV bằng công cụ tự động, ghi qua Python với `encoding="utf-8-sig"` để giữ nguyên 3 byte BOM.
+2. Bật hoặc tắt quy tắc, điều chỉnh trọng số, nhóm áp dụng hay thêm regex mới trong [data/grammar.csv](data/grammar.csv). Khi cập nhật bảng CSV bằng công cụ tự động, ghi qua Python với `encoding="utf-8-sig"` để giữ nguyên 3 byte BOM.
 3. Chạy `python -B scripts/vi_scanner.py selftest` và `python -B scripts/vi_scanner.py check-maintenance` để kiểm tra cú pháp CSV và hạn rà soát từ mượn.
 4. Danh sách từ mượn (`63` từ phổ thông ở `loanword_universal` và `115` từ công sở ở `loanword_workplace`) chỉ giữ từ ai cũng hiểu mà dịch sát lại xa lạ. Không đưa tên nội bộ hay từ lóng nhóm hẹp vào danh sách chung, thay bằng `--custom-rules <tệp.json>`. Sau khi cập nhật `last_reviewed` trong `LOANWORDS_REVIEW_META`, chạy lại `python -B -m pytest -v`.
 

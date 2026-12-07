@@ -30,8 +30,8 @@ Sửa1: Báo cáo kiểm tra của phòng Kế toán cho thấy tỷ lệ thu h�
 Sửa2: Qua báo cáo kiểm tra, ban giám đốc ghi nhận tỷ lệ thu hồi công nợ đã tăng.
 
 [Lệch chủ thể quan sát với "Qua..."]
-Sai:  Qua biên bản kiểm tra quý III, ba chi nhánh đã duyệt chi vượt hạn mức.
-Sửa:  Qua biên bản kiểm tra quý III, đoàn kiểm toán ghi nhận ba chi nhánh đã duyệt chi vượt hạn mức.
+Sai:  Qua biên bản kiểm tra quý III, ba chi nhánh đã phê duyệt chi vượt hạn mức.
+Sửa:  Qua biên bản kiểm tra quý III, đoàn kiểm toán ghi nhận ba chi nhánh đã phê duyệt chi vượt hạn mức.
 
 [Sai trật tự với cụm mục đích]
 Sai:  Nhằm rút ngắn thời gian xử lý khiếu nại, tổ trực kỹ thuật mới được thành lập.
@@ -74,12 +74,12 @@ Vô bổ: Kế toán lập bảng đối chiếu bằng số liệu.
 
 ## 3. Bốn thao tác biến đổi câu tự nhiên
 
-Chỉnh câu không chỉ là xóa lỗi. Bốn thao tác dưới đây giúp điều chỉnh nhịp điệu và sắc thái theo đúng ngữ cảnh.
+Chỉnh sửa câu không chỉ là xóa lỗi. Bốn thao tác dưới đây giúp điều chỉnh nhịp điệu và sắc thái theo đúng ngữ cảnh.
 
 1. Mở rộng câu có chủ đích bằng cách thêm định ngữ, bổ ngữ, trạng ngữ hoặc đề ngữ để cụ thể hóa dữ kiện. Ngược lại, rút gọn thành phần phụ khi cần câu chốt gọn hoặc tóm lược.
 2. Đảo trật tự Đề–Thuyết để đẩy phần cần nhấn mạnh hoặc cần nối ý ra đầu câu mà vẫn giữ nguyên nghĩa sự việc. Tránh các cặp đảo làm đổi nghĩa như *"kiểm tra hàng"* (hành động) với *"hàng kiểm tra"* (đối tượng). Có thể dùng trợ từ *"thì"* để tách đề khi đối chiếu hai vế.
 3. Chuyển đổi kiểu câu linh hoạt thay vì xóa chữ *"được"* một cách máy móc. Hãy giữ bị động tiếng Việt thuần khi cần giữ một chủ thể xuyên suốt đoạn văn. Phủ định của phủ định (*"không phải là không có cơ sở"*) giúp khẳng định chừng mực. Câu hỏi tu từ đầy đủ nghĩa và tiểu từ tình thái (*"chăng"*, *"đâu"*, *"thôi"*, *"chứ"*, *"nhỉ"*) chỉ dùng trong bài chia sẻ hoặc nghị luận, tuyệt đối không đưa vào `audit_report` hay `legal`.
-4. Chuyển lời dẫn trực tiếp sang gián tiếp theo ba bước rõ ràng. Bỏ dấu hai chấm cùng ngoặc kép, đổi ngôi đại từ rồi chỉnh lại từ định vị thời gian và địa điểm theo mốc thuật lại.
+4. Chuyển lời dẫn trực tiếp sang gián tiếp theo ba bước rõ ràng. Bỏ dấu hai chấm cùng ngoặc kép, đổi ngôi đại từ rồi điều chỉnh lại từ định vị thời gian và địa điểm theo mốc thuật lại.
 
 ```text
 [1. Mở rộng cụ thể hóa]
@@ -111,12 +111,12 @@ Khi giảm từ nối đầu câu sách vở theo `VIS-FMT-002`, hãy nối câu
 - Tỉnh lược có ngữ cảnh để rút gọn thành phần đã rõ ở câu liền trước.
 - Chuyển ý bằng cụm nối đời thường (*"Vẫn biết... nhưng"*, *"Còn... thì"*, hay *"Ấy vậy mà"* cho bài chia sẻ `social_media`) thay cho *"Hơn nữa"* hay *"Bên cạnh đó"*.
 
-Đồng thời rà ba lỗi phá vỡ mạch lạc đoạn văn gồm lạc chủ đề chung, hai câu kế nhau mâu thuẫn ý và dùng sai phương tiện liên kết.
+Đồng thời rà soát ba lỗi phá vỡ mạch lạc đoạn văn gồm lạc chủ đề chung, hai câu kế nhau mâu thuẫn ý và dùng sai phương tiện liên kết.
 
 ```text
 [Phép liên tưởng theo trường nghĩa]
 Hồ sơ thanh toán quý III có bốn điểm cần đối chiếu lại. Kế toán viên rà soát từng hóa đơn GTGT theo ngày phát hành.
-Thủ quỹ đối khớp chứng từ chuyển khoản với sao kê ngân hàng. Trưởng phòng kiểm tra chữ ký duyệt chi trước khi khóa sổ.
+Thủ quỹ đối chiếu chứng từ chuyển khoản với sao kê ngân hàng. Trưởng phòng kiểm tra chữ ký phê duyệt chi trước khi khóa sổ.
 
 [Lặp móc xích nối mạch lập luận]
 ... Tránh bỏ qua bước kiểm thử tải. Kiểm thử tải giúp phát hiện sớm nút cổ chai trước ngày mở hệ thống.
@@ -136,8 +136,8 @@ Sai: Sau đợt nâng cấp máy chủ cơ sở dữ liệu vào cuối tháng 8
 Sửa: Thêm dấu phẩy ở (-) và dấu chấm ở (*).
 
 [Dùng nhầm dấu chấm hỏi ở câu tường thuật]
-Sai: Biên bản chưa ghi rõ bộ phận nào duyệt hạn mức và mốc hoàn tất vào ngày nào?
-Sửa: Biên bản chưa ghi rõ bộ phận nào duyệt hạn mức và mốc hoàn tất vào ngày nào.
+Sai: Biên bản chưa ghi rõ bộ phận nào phê duyệt hạn mức và mốc hoàn tất vào ngày nào?
+Sửa: Biên bản chưa ghi rõ bộ phận nào phê duyệt hạn mức và mốc hoàn tất vào ngày nào.
 ```
 
 ## 6. Chọn từ theo 2 trục, sắc thái văn bản và lỗi chính âm

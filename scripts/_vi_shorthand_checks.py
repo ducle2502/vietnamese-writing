@@ -6,6 +6,7 @@ import re as stdlib_re
 from typing import TYPE_CHECKING
 
 from _vi_masker import line_end_offset
+from _vi_text_norm import clause_around
 from _vi_types import Profile, Severity, compile_rule_regex
 
 if TYPE_CHECKING:
@@ -81,6 +82,26 @@ _COLLOQUIAL_VERB_PATTERN = (
     r"gài[ \t]+(?:điều[ \t]+khoản|ràng[ \t]+buộc|bẫy|câu[ \t]+chữ))"
 )
 
+_GON_VERBS = (
+    r"xử[ \t]+l[ýí]|trình[ \t]+bày|chuẩn[ \t]+h[oó][aá]|tối[ \t]+ưu[ \t]+h[oó][aá]|đơn[ \t]+giản[ \t]+h[oó][aá]|"
+    r"số[ \t]+h[oó][aá]|hệ[ \t]+thống[ \t]+h[oó][aá]|tổng[ \t]+hợp|cập[ \t]+nhật|chỉnh[ \t]+sửa|biên[ \t]+tập|"
+    r"diễn[ \t]+đạt|kết[ \t]+luận|phân[ \t]+tích|giải[ \t]+thích|kiểm[ \t]+tra|rà[ \t]+soát|đối[ \t]+chiếu|"
+    r"đối[ \t]+soát|triển[ \t]+khai|hoàn[ \t]+thiện|khắc[ \t]+phục|giải[ \t]+quyết|sắp[ \t]+xếp|thu[ \t]+xếp|"
+    r"bố[ \t]+trí|thiết[ \t]+kế|cấu[ \t]+trúc|mô[ \t]+tả|liệt[ \t]+kê|báo[ \t]+cáo|ghi[ \t]+nhận|ghi[ \t]+chú|"
+    r"đánh[ \t]+giá|tối[ \t]+ưu|chuyển[ \t]+đổi|quy[ \t]+hoạch|kết[ \t]+nối|tích[ \t]+hợp|phân[ \t]+loại|"
+    r"phân[ \t]+nhóm|phân[ \t]+tách|khái[ \t]+quát|tóm[ \t]+tắt|lược[ \t]+bỏ|cắt[ \t]+bỏ|cắt[ \t]+giảm|"
+    r"thu[ \t]+hẹp|cô[ \t]+đọng|đóng[ \t]+gói|gom[ \t]+nhóm|chấm[ \t]+dứt|dứt[ \t]+điểm|giải[ \t]+trình|"
+    r"tổ[ \t]+chức|vận[ \t]+hành|quản[ \t]+l[ýí]|điều[ \t]+hành|thực[ \t]+hiện|tiến[ \t]+hành|xây[ \t]+dựng|"
+    r"cắt|viết|chốt|gom|tóm|gói|gộp|ghi|giữ|sửa|nằm|lọc|tách|nén|siết|kh[oó][aá]|báo|đóng|chạy|bóp|vẽ|"
+    r"kết|chặn|đổi|xoay|chia|đặt|bó|dọn|xếp|xén|tỉa|gọt|kê|đánh|lập|làm|đưa|ép|dồn|bọc|quấn|kéo|nhét|"
+    r"lược|chuyển|trích|nói|nêu|chỉnh|rà|soát|kể|đọc|x[oó][aá]|gỡ|bỏ|cất|gấp|cuộn|ghép|nối|dựng|bày|"
+    r"xây|giải|xử|trình|duyệt|nhóm|chọn|ôm|hốt|nuốt|túm|cô|khép|kết[ \t]+thúc|dẹp|quét|gắn|ghim|"
+    r"nắm|tinh[ \t]+giản|sáp[ \t]+nhập|đúc[ \t]+kết|chắt[ \t]+lọc"
+)
+_VERB_GON_PATTERN = (
+    rf"(?i)(?:(?:{_GON_VERBS})(?:[ \t]+(?:lại|bớt))?(?:[ \t]+(?:cho|chặt))?"
+    r"(?:[ \t]+(?:rất|khá|thật|tương[ \t]+đối))?|cho(?:[ \t]+(?:rất|thật|khá))?)[ \t]+gọn"
+)
 SHORTHAND_PATTERNS: tuple[str, ...] = (
     r"(?i)soát",
     r"(?i)rà",
@@ -96,6 +117,7 @@ SHORTHAND_PATTERNS: tuple[str, ...] = (
     _CAP_SO_PATTERN,
     _SEP_PATTERN,
     _COLLOQUIAL_VERB_PATTERN,
+    _VERB_GON_PATTERN,
 )
 
 _SOAT_RE = compile_rule_regex(r"(?i)soát")
@@ -112,6 +134,47 @@ _VUONG_RE = compile_rule_regex(_VUONG_PATTERN)
 _CAP_SO_RE = compile_rule_regex(_CAP_SO_PATTERN)
 _SEP_RE = compile_rule_regex(_SEP_PATTERN)
 _COLLOQUIAL_VERB_RE = compile_rule_regex(_COLLOQUIAL_VERB_PATTERN)
+_VERB_GON_RE = compile_rule_regex(_VERB_GON_PATTERN)
+_GON_NEXT_ADJS = _wset("gàng nhẹ gẽ ghẽ")
+_GON_PHYS_VERB_PREFIXES: tuple[str, ...] = (
+    "xếp ",
+    "dọn ",
+    "dẹp ",
+    "gấp ",
+    "cuộn ",
+    "cất ",
+    "bó ",
+    "kê ",
+    "dựng ",
+    "quấn ",
+    "bọc ",
+    "nằm ",
+    "tỉa ",
+    "xén ",
+    "gọt ",
+    "sắp xếp ",
+    "thu xếp ",
+)
+_GON_PHYS_VERB_RE = stdlib_re.compile(
+    r"(?i)\b(?:xếp|dọn|dẹp|gấp|cuộn|cất|bó|kê|dựng|quấn|bọc|tỉa|xén|nhặt|cắt[ \t]+tóc|sắp[ \t]+xếp|thu[ \t]+xếp)\b"
+)
+_GON_PHYS_OBJ_RE = stdlib_re.compile(
+    r"(?i)\b(?:bàn[ \t]+(?:ghế|làm[ \t]+việc|học|ăn|họp|trà|gỗ)|kho[ \t]+(?:bãi|hàng|vật[ \t]+tư)|vật[ \t]+tư|"
+    r"hàng[ \t]+h[oó][aá]|phòng[ \t]+(?:họp|làm[ \t]+việc|ngủ|khách|kho)|nhà[ \t]+(?:cửa|kho|xưởng)|tủ|kệ|"
+    r"giấy[ \t]+tờ|hồ[ \t]+sơ[ \t]+giấy|quần[ \t]+áo|dây[ \t]+(?:cáp|điện|mạng)|thiết[ \t]+bị|ghế|"
+    r"xe[ \t]+(?:đạp|đẩy|máy)|đồ[ \t]+(?:dùng|đạc|chơi)|dụng[ \t]+cụ|máy[ \t]+móc|bạt|lều|sân[ \t]+bãi|xưởng|"
+    r"giường|chăn[ \t]+màn|tóc|cành|cỏ|râu|móng|thùng|túi[ \t]+(?:áo|quần|xách)|lòng[ \t]+bàn[ \t]+tay|"
+    r"ba[ \t]+lô|vali|giỏ|rổ|phong[ \t]+bì|lá[ \t]+thư|bó[ \t]+rau|rau|tường)\b"
+)
+_GON_ABS_VETO_RE = stdlib_re.compile(
+    r"(?i)\b(?:dữ[ \t]+liệu|báo[ \t]+cáo|văn[ \t]+bản|quy[ \t]+trình|ý[ \t]+tưởng|nội[ \t]+dung|thông[ \t]+tin|"
+    r"chiến[ \t]+lược|kế[ \t]+hoạch|câu[ \t]+chữ|đoạn[ \t]+(?:văn|mở[ \t]+đầu)|mã[ \t]+nguồn|hạng[ \t]+mục|"
+    r"mục[ \t]+tiêu|nhiệm[ \t]+vụ|tài[ \t]+liệu|thủ[ \t]+tục|nhân[ \t]+sự|chế[ \t]+độ|khiếu[ \t]+nại|"
+    r"quy[ \t]+chế|họp[ \t]+báo|phương[ \t]+án|phụ[ \t]+lục|chương[ \t]+trình|tất[ \t]+cả|toàn[ \t]+bộ|"
+    r"chi[ \t]+phí|ngân[ \t]+sách|hạn[ \t]+mức|khối[ \t]+lượng|phạm[ \t]+vi|tiến[ \t]+độ)\b"
+)
+_GON_NOUN_VERBS = frozenset({"báo cáo", "cấu trúc", "kết luận", "phân tích", "thiết kế", "tổ chức"})
+_GON_NOUN_DETS = frozenset({"bản", "bài", "bộ", "một", "các", "những", "của", "phần", "có"})
 
 _SOAT_EX_PREV = _wset("rà kiểm đối tra")
 _SOAT_BAD_PREV = _wset("đọc xem truy")
@@ -147,6 +210,9 @@ _HINT_COLLOQUIAL = (
     "Đổi động từ khẩu ngữ sang diễn đạt trang trọng như 'biên tập', 'phát hiện lỗi' hoặc 'tính lại số liệu'. "
     "Có thể viết 'trích xuất', 'tổng hợp', 'khắc phục thiếu sót' hoặc 'bổ sung điều khoản'."
 )
+_HINT_VERB_GON = (
+    "Tránh ghép đuôi 'gọn' sau động từ, hãy đổi sang 'rút gọn', 'thu gọn', 'ngắn gọn' hoặc nêu thao tác cụ thể."
+)
 SHORTHAND_HINTS: tuple[str, ...] = (
     _HINT_SOAT,
     _HINT_RA,
@@ -154,6 +220,7 @@ SHORTHAND_HINTS: tuple[str, ...] = (
     _HINT_CHECK,
     _HINT_WORK_VERB,
     _HINT_COLLOQUIAL,
+    _HINT_VERB_GON,
 )
 
 
@@ -328,3 +395,32 @@ def run_shorthand_checks(
             continue
         findings.extend(_emit_tone_warning(t1, buf, mk_fn, sp, hint) for sp in _collect_spans(rx, buf, resolver))
     return findings
+
+
+def _resolve_verb_gon(text: str, s: int, e: int) -> tuple[int, int] | None:
+    if _next_word(text, e)[0] in _GON_NEXT_ADJS:
+        return None
+    matched = " ".join(text[s:e].split()).casefold()
+    base = matched[:-4].strip() if matched.endswith(" gọn") else matched
+    if (base in _GON_NOUN_VERBS and _prev_word(text, s)[0] in _GON_NOUN_DETS) or (
+        matched == "cấu trúc gọn" and s == 0 and _next_word(text, e)[0] in {"giúp", "làm", "sẽ", "thường", "hơn"}
+    ):
+        return None
+    clause = clause_around(text, s, e).casefold()
+    is_phys_verb = any(matched.startswith(v) for v in _GON_PHYS_VERB_PREFIXES)
+    tail18 = text[e : e + 18].casefold()
+    tail_phys = is_phys_verb and bool(_GON_PHYS_OBJ_RE.search(tail18)) and not _GON_ABS_VETO_RE.search(tail18)
+    verb_ok = is_phys_verb or (matched.startswith("cho ") and bool(_GON_PHYS_VERB_RE.search(clause)))
+    clause_phys = verb_ok and bool(_GON_PHYS_OBJ_RE.search(clause)) and not _GON_ABS_VETO_RE.search(clause)
+    return None if (tail_phys or clause_phys) else (s, e)
+
+
+def scan_verb_gon(rule: RuleDefinition, buf: _ScanBuffer, mk_fn: Callable[..., Finding]) -> list[Finding]:
+    """Bắt cấu trúc `động từ + gọn` ngoài từ ghép chuẩn (`rút gọn`, `thu gọn`) và thao tác vật lý."""
+    if "gọn" not in buf.masked_prose_lower:
+        return []
+    return [
+        mk_fn(rule, buf, pos, buf.raw_text[pos:end], custom_suggestion=_HINT_VERB_GON)
+        for pos, end in _collect_spans(_VERB_GON_RE, buf, _resolve_verb_gon)
+        if "`" not in buf.raw_text[pos:end]
+    ]

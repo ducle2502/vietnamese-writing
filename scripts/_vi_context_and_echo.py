@@ -6,7 +6,7 @@ import re as stdlib_re
 from typing import TYPE_CHECKING
 
 from _vi_masker import make_finding, sentence_around
-from _vi_metaphor_ctx import LITERAL_METAPHOR_CTX
+from _vi_metaphor_ctx import LITERAL_METAPHOR_CTX, is_metaphor_literally_exempt
 from _vi_regex_anchors import safe_lower_preserve_len
 
 if TYPE_CHECKING:
@@ -147,77 +147,20 @@ _CANH_BAO_CLAUSE_TAIL_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"gặp|gây|phát\s+sinh|tiềm\s+ẩn|tồn\s+tại|quá\s+tải|hết\s+hạn|lỏng\s+lẻo|cạn|căng\s+thẳng)\b"
 )
 
-_EXEMPT_TAIL_BIGRAMS: frozenset[str] = frozenset(
-    {
-        "tỷ đồng",
-        "triệu đồng",
-        "nghìn đồng",
-        "ngàn đồng",
-        "phần trăm",
-        "năm trước",
-        "kỳ trước",
-        "quý trước",
-        "tháng trước",
-        "tuần trước",
-        "ngày làm",
-        "làm việc",
-        "yêu cầu",
-        "quy định",
-        "hệ thống",
-        "dữ liệu",
-        "báo cáo",
-        "hồ sơ",
-        "đơn vị",
-        "giao dịch",
-        "khách hàng",
-    }
+_TAIL_BG_RAW = (
+    "tỷ đồng,triệu đồng,nghìn đồng,ngàn đồng,phần trăm,năm trước,kỳ trước,quý trước,"
+    "tháng trước,tuần trước,ngày làm,làm việc,yêu cầu,quy định,hệ thống,dữ liệu,báo cáo,"
+    "hồ sơ,đơn vị,giao dịch,khách hàng"
 )
-_ECHO_MODIFIER_BIGRAMS: frozenset[str] = frozenset(
-    {
-        "máy móc",
-        "vòng vo",
-        "rườm rà",
-        "sáo rỗng",
-        "gượng gạo",
-        "cứng nhắc",
-        "nặng nề",
-        "lủng củng",
-        "lửng lơ",
-        "rập khuôn",
-        "mơ hồ",
-        "chung chung",
-        "dài dòng",
-        "lan man",
-        "rối rắm",
-        "chặt chẽ",
-        "kỹ lưỡng",
-        "mượt mà",
-        "trơn tru",
-        "linh hoạt",
-        "nhanh chóng",
-        "nghiêm trọng",
-        "triệt để",
-        "đồng bộ",
-        "quyết liệt",
-        "khách quan",
-        "toàn diện",
-        "sâu sắc",
-        "rõ rệt",
-        "mạnh mẽ",
-        "vượt trội",
-        "tối ưu",
-        "tự nhiên",
-        "chuẩn xác",
-        "kịp thời",
-        "khẩn trương",
-        "cẩn thận",
-        "tỉ mỉ",
-        "sơ sài",
-        "qua loa",
-        "tùy tiện",
-        "vội vàng",
-    }
+_EXEMPT_TAIL_BIGRAMS: frozenset[str] = frozenset(_TAIL_BG_RAW.split(","))
+_ECHO_MOD_RAW = (
+    "máy móc,vòng vo,rườm rà,sáo rỗng,gượng gạo,cứng nhắc,nặng nề,lủng củng,lửng lơ,"
+    "rập khuôn,mơ hồ,chung chung,dài dòng,lan man,rối rắm,chặt chẽ,kỹ lưỡng,mượt mà,"
+    "trơn tru,linh hoạt,nhanh chóng,nghiêm trọng,triệt để,đồng bộ,quyết liệt,khách quan,"
+    "toàn diện,sâu sắc,rõ rệt,mạnh mẽ,vượt trội,tối ưu,tự nhiên,chuẩn xác,kịp thời,"
+    "khẩn trương,cẩn thận,tỉ mỉ,sơ sài,qua loa,tùy tiện,vội vàng"
 )
+_ECHO_MODIFIER_BIGRAMS: frozenset[str] = frozenset(_ECHO_MOD_RAW.split(","))
 _CALQUE_HEADING_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?i)^(?:"
     r"cách\s+sử\s+dụng(?:\s+(?:dòng\s+lệnh|cli|terminal|công\s+cụ|lệnh|api|thư\s+viện|phần\s+mềm|script|cơ\s+bản|nâng\s+cao))?"
@@ -309,9 +252,6 @@ def _check_polysemy_term(key: str, sent: str, lead: str, tail: str, prof: Profil
         res = not bool(_DON_BAY_VALID_LEAD_RE.search(lead) or _DON_BAY_VALID_TAIL_RE.match(tail))
     elif key in _MECH_RIGID_TERMS:
         res = not bool(_PHYSICAL_RIGID_CTX_RE.search(sent))
-    elif key in LITERAL_METAPHOR_CTX:
-        target = tail if key == "mở khóa" else sent
-        res = not bool(LITERAL_METAPHOR_CTX[key].search(target))
     return res
 
 
@@ -323,6 +263,8 @@ def check_contextual_vocab_hit(
     legacy = _check_legacy_homograph(key, prose_text, start, end, prof)
     if legacy is not None:
         return legacy
+    if key in LITERAL_METAPHOR_CTX:
+        return not is_metaphor_literally_exempt(key, prose_text, start, end)
     sent = sentence_around(prose_text, start, end)
     return _check_polysemy_term(key, sent, prose_text[max(0, start - 28) : start], prose_text[end : end + 38], prof)
 

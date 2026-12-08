@@ -6,6 +6,7 @@ import re as stdlib_re
 from typing import TYPE_CHECKING
 
 from _vi_masker import line_end_offset
+from _vi_shorthand_checks import scan_verb_gon
 from _vi_types import Profile, Severity, compile_rule_regex
 
 if TYPE_CHECKING:
@@ -293,6 +294,13 @@ def _scan_chat_standalone(rule: RuleDefinition, buf: _ScanBuffer, mk_fn: Callabl
     ]
 
 
+def _active_rule(
+    rules: dict[str, RuleDefinition], rid: str, ids: set[str] | None, prof: Profile | None = None
+) -> RuleDefinition | None:
+    r = rules.get(rid)
+    return r if r is not None and (ids is None or rid in ids) and (prof is None or prof in r.profiles) else None
+
+
 def run_booster_checks(
     rules: dict[str, RuleDefinition],
     buf: _ScanBuffer,
@@ -300,17 +308,13 @@ def run_booster_checks(
     active_rule_ids: set[str] | None,
     mk_fn: Callable[..., Finding],
 ) -> list[Finding]:
-    """Chạy 3 nhóm kiểm tra đuôi tăng cường (`ngay`, `gắt` đứng lẻ, `chặt` đứng lẻ) mức `warning`."""
+    """Chạy đuôi tăng cường rỗng (`ngay`, `gắt`, `chặt`) và bộ kiểm tra ghép `động từ + gọn`."""
     findings: list[Finding] = []
-    c3 = rules.get("VIS-CLICHE-003")
-    if (
-        c3 is not None
-        and (active_rule_ids is None or "VIS-CLICHE-003" in active_rule_ids)
-        and (prof is None or prof in c3.profiles)
-    ):
+    if (c3 := _active_rule(rules, "VIS-CLICHE-003", active_rule_ids, prof)) is not None:
         findings.extend(_scan_urgency_boosters(c3, buf, prof, mk_fn))
         findings.extend(_scan_chat_standalone(c3, buf, mk_fn))
-    t1 = rules.get("VIS-TONE-001")
-    if t1 is not None and (active_rule_ids is None or "VIS-TONE-001" in active_rule_ids):
+    if (r3 := _active_rule(rules, "VIS-RHET-003", active_rule_ids, prof)) is not None:
+        findings.extend(scan_verb_gon(r3, buf, mk_fn))
+    if (t1 := _active_rule(rules, "VIS-TONE-001", active_rule_ids)) is not None:
         findings.extend(_scan_gat_standalone(t1, buf, prof, mk_fn))
     return findings

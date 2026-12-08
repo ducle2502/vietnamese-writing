@@ -9,7 +9,13 @@ import re as stdlib_re
 from typing import TYPE_CHECKING, ClassVar
 
 from _vi_regex_anchors import _extract_regex_anchors, resolve_regex_suggestion, safe_lower_preserve_len
-from _vi_text_norm import mask_html_spans, normalize_presentation_chars, offset_to_line_col, row_cell_spans
+from _vi_text_norm import (
+    mask_html_spans,
+    normalize_presentation_chars,
+    offset_to_line_col,
+    row_cell_spans,
+    sentence_around,
+)
 from _vi_types import (
     ALL_PROFILES,
     VERSION,
@@ -91,14 +97,6 @@ def paragraph_spans(text: str) -> list[tuple[int, int, str]]:
     return spans
 
 
-def sentence_around(text: str, start: int, end: int) -> str:
-    left = max(text.rfind(".", 0, start), text.rfind("\n", 0, start))
-    right_dot, right_nl = text.find(".", end), text.find("\n", end)
-    candidates = [x for x in (right_dot, right_nl) if x != -1]
-    right = min(candidates) if candidates else len(text)
-    return text[left + 1 : right]
-
-
 def make_finding(
     rule: RuleDefinition,
     buf: _ScanBuffer,
@@ -110,7 +108,7 @@ def make_finding(
 ) -> Finding:
     line, col = offset_to_line_col(buf.raw_text, offset, buf.nl_offsets)
     end = min(len(buf.raw_text), offset + max(1, len(matched_text)))
-    default_fb = f"Viết gọn hơn (ví dụ: '{rule.better_example}')" if rule.better_example else rule.description_vi
+    default_fb = f"Viết ngắn gọn hơn (ví dụ: '{rule.better_example}')" if rule.better_example else rule.description_vi
     suggestion = custom_suggestion or resolve_regex_suggestion(rule.rule_id, matched_text) or default_fb
     app_profs = (
         list(override_profiles)

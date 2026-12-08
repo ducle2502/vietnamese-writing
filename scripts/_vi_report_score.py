@@ -207,7 +207,7 @@ def _score_c4a(spec: _AudienceSpec, prose_text: str) -> tuple[CriterionScoreItem
         ratio = 0.5 * _linear_band(float(max_para), 0.0, 120.0, None, 220.0) + 0.5 * max(0.0, 1.0 - over_ratio * 2.0)
         notes = [f"Đoạn dài nhất {max_para} âm tiết (mục tiêu <=120 âm tiết)."] if max_para > 120 else []
     item = _criterion_item(
-        ("C4a", "2. Cô đọng & Không lặp", "Gói gọn độ dài đoạn văn", spec.weights["C4a"]),
+        ("C4a", "2. Cô đọng & Không lặp", "Kiểm soát độ dài đoạn văn", spec.weights["C4a"]),
         "auto",
         ratio,
         (f"tối đa {max_para} âm tiết/đoạn", "<=120 âm tiết/đoạn"),

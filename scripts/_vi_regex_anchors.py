@@ -249,7 +249,7 @@ _RULE_FALLBACK_SUGGESTIONS: dict[str, str] = {
     "VIS-RHET-004": "Bỏ khung liệt kê hai đầu mút 'Từ [A] cho đến [B], tất cả đều...'. Gọi rõ từng đối tượng.",
     "VIS-RHET-005": "Nêu rõ tên tổ chức, tác giả và năm công bố, hoặc bỏ cụm 'Các chuyên gia/Nhiều nghiên cứu'.",
     "VIS-RHET-006": (
-        "Bỏ khung nâng tầm 'Hơn cả X, đây là Y' hoặc 'Không phải X, mà chính là Y', mô tả trực tiếp chức năng."
+        "Bỏ khung phóng đại 'Hơn cả X, đây là Y' hoặc 'Không phải X, mà chính là Y', mô tả trực tiếp chức năng."
     ),
     "VIS-RHET-007": "Tránh lặp kiểu đối lập 'Tưởng chừng/Thoạt nhìn..., nhưng...'. Nêu rõ sự việc và số liệu.",
     "VIS-RHET-008": (
@@ -415,7 +415,7 @@ _TRANS005_PREFIX_HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
     (("báo ",), "Đặt từ 'nhầm' ngay sau động từ 'báo' (ví dụ: 'báo nhầm mất kết nối' hoặc 'báo lỗi nhầm')."),
     (("giới hạn thời gian",), "Diễn đạt tự nhiên hơn (ví dụ: 'ngưỡng thời gian chờ cố định' hoặc 'thời hạn tối đa')."),
     (("một cách ",), "Bỏ cụm dịch sát 'một cách + tính từ kỹ thuật'. Dùng trạng ngữ tự nhiên ('nhất quán')."),
-    (("và không", "nên ", "không cần", "không phải"), "Viết gọn thành 'chỉ dùng thư viện chuẩn' hoặc nêu điều kiện."),
+    (("và không", "nên ", "không cần", "không phải"), "Đổi thành 'chỉ dùng thư viện chuẩn' hoặc nêu điều kiện."),
     (("hỗ trợ ",), "Thay 'hỗ trợ + động từ' bằng động từ trực tiếp (ví dụ: 'cho phép lọc...' hoặc 'lọc, tìm kiếm')."),
 )
 

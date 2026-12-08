@@ -39,7 +39,6 @@ from _vi_norm_checks import prepare_fmt003_target, select_fmt002_consecutive_hit
 from _vi_phrase_matcher import (
     GroupedSpanMatch,
     PhraseHit,
-    filter_non_overlapping_hits,
     filter_statistical_cluster_hits,
     is_valid_phrase_hit,
     run_bold_colon_list_rule,
@@ -57,7 +56,7 @@ from _vi_rules_data import (
     load_vocab_catalog,
 )
 from _vi_shorthand_checks import run_shorthand_checks
-from _vi_text_norm import check_strikethrough_drafts
+from _vi_text_norm import check_strikethrough_drafts, normalize_vi_tone_placement
 from _vi_types import (
     ALL_PROFILES,
     SCHEMA_VERSION,
@@ -349,21 +348,20 @@ class ViScanner:
         return valid_matches
 
     def _collect_valid_vocab_matches(
-        self, rid: str, raw_hits: Sequence[PhraseHit], target_text: str, buf: _ScanBuffer, prof: Profile | None
+        self, rid: str, raw_hits: Sequence[PhraseHit], buf: _ScanBuffer, prof: Profile | None
     ) -> list[_RegexMatch]:
         if not raw_hits:
             return []
         filtered = [
             h
             for h in raw_hits
-            if is_valid_phrase_hit(h.entry, target_text, h.pos, h.end_pos, prof)
-            and not is_linguistically_exempt(rid, target_text, h.pos, h.end_pos)
-            and not is_profile_exempt(rid, target_text, h.pos, h.end_pos, prof)
+            if is_valid_phrase_hit(h.entry, buf.masked_full, h.pos, h.end_pos, prof)
+            and not is_linguistically_exempt(rid, buf.masked_full, h.pos, h.end_pos)
+            and not is_profile_exempt(rid, buf.masked_full, h.pos, h.end_pos, prof)
         ]
         if not filtered:
             return []
-        non_overlapping = filter_non_overlapping_hits(filtered)
-        return filter_statistical_cluster_hits(non_overlapping, buf.para_spans, raw_text=buf.raw_text, rid=rid)
+        return filter_statistical_cluster_hits(filtered, buf.para_spans, raw_text=buf.raw_text, rid=rid)
 
     def _scan_regex_rule(
         self, rule: RuleDefinition, buf: _ScanBuffer, prof: Profile | None, vocab_hits: Sequence[PhraseHit] = ()
@@ -377,7 +375,7 @@ class ViScanner:
             if not anchors or any(sub in lower_haystack for sub in anchors):
                 valid_matches = self._collect_valid_regex_matches(rule, target_text, buf.nl_offsets, prof)
         if vocab_hits:
-            v_matches = self._collect_valid_vocab_matches(rid, vocab_hits, target_text, buf, prof)
+            v_matches = self._collect_valid_vocab_matches(rid, vocab_hits, buf, prof)
             if v_matches:
                 valid_matches = merge_non_overlapping_matches(valid_matches, v_matches)
 
@@ -464,7 +462,8 @@ class ViScanner:
             else (profile if isinstance(profile, Profile) else Profile(str(profile)))
         )
         buf = build_scan_buffer(filter_markdown_table_columns(text, ignore_cols) if ignore_cols else text)
-        vocab_by_rule, rev_hits = self.vocab.phrase_trie.scan_all(tokenize_prose(buf.masked_prose_lower))
+        prose_norm = normalize_vi_tone_placement(buf.masked_prose_lower)
+        vocab_by_rule, rev_hits = self.vocab.phrase_trie.scan_all(tokenize_prose(prose_norm))
         prose = "\n".join(
             ln for ln in buf.masked_full.splitlines() if not (ln.strip().startswith("|") and ln.strip().endswith("|"))
         )

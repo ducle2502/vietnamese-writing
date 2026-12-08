@@ -31,17 +31,12 @@ _EX_YEAR_RE = stdlib_re.compile(r"\b(?:19|20)\d{2}\b")
 _EX_PCT_RE = stdlib_re.compile(r"\b\d+(?:[.,]\d+)?%")
 _EX_AI003_GROWTH_RE = stdlib_re.compile(r"(?i)ngày càng\s+(?:phát triển|biến đổi)")
 _EX_19XX_RE = stdlib_re.compile(r"\b1\d{3}\b")
-_EX_RHET003_RE = stdlib_re.compile(
-    r"(?i)(?:\b\d+\s*(?:m|km|cm|mm|hải lý)\b|\bthế kỷ\s+[ivx]+\b|\b1\d{3}\b|"
-    r"\b(?:tàu thuyền|hàng hải|mực nước biển|dệt|tơ tằm|khung cửi)\b)"
-)
 _EX_RHET004_RE = stdlib_re.compile(r"(?i)^từ\s+(?:ngày|tháng|năm|quý|đợt|lần|mức|khoảng|số|\d+)")
 _EX_RHET005_TAIL_RE = stdlib_re.compile(r"^\s*(?:\(|\[|theo\s+[A-ZÀ-ỸĐ])")
 _EX_ATTRIB_HEAD_RE = stdlib_re.compile(r"(?i)^(?:nhiều\s+nghiên\s+cứu|các\s+nghiên\s+cứu|các\s+chuyên\s+gia|báo\s+cáo)")
 _EX_TRANS001_RE = stdlib_re.compile(r"(?i)\bđược\s+xác định\s+bởi\s+công thức\b")
 _SENT_EXEMPT_PATTERNS: dict[str, stdlib_re.Pattern[str]] = {
     "VIS-RHET-002": _EX_19XX_RE,
-    "VIS-RHET-003": _EX_RHET003_RE,
     "VIS-TRANS-001": _EX_TRANS001_RE,
 }
 _EXEMPT_GROUP_A = ("VIS-AI-003", "VIS-LEX-001", "VIS-RHET-004", "VIS-RHET-005", "VIS-STRUCT-001")
@@ -56,7 +51,6 @@ _EXEMPT_GROUP_B = (
 )
 _LINGUISTIC_EXEMPT_RULES: frozenset[str] = frozenset({*_EXEMPT_GROUP_A, *_EXEMPT_GROUP_B, *_SENT_EXEMPT_PATTERNS})
 
-_EX_MKT_PRAISE_RE = stdlib_re.compile(r"(?i)\b(?:minh\s+chứng\s+sống\s+động|vai\s+trò\s+then\s+chốt)\b")
 _EX_LEGAL_CLAUSE_RE = stdlib_re.compile(
     r"(?i)\b(?:điều|khoản|mục|chương|nghị định|thông tư|luật|bộ luật|hợp đồng)\s+(?:số\s+)?\d+"
 )
@@ -171,8 +165,6 @@ def is_profile_exempt(rule_id: str, target_text: str, start: int, end: int, prof
     sliced = target_text[start:end].strip()
     if rule_id == "VIS-FMT-003" and sliced == ";" and prof in (Profile.AUDIT_REPORT, Profile.ACADEMIC, Profile.LEGAL):
         return True
-    if rule_id == "VIS-RHET-003" and prof in (Profile.MARKETING, Profile.SOCIAL_MEDIA):
-        return len(sliced.split()) <= 3 or bool(_EX_MKT_PRAISE_RE.search(sliced))
     if prof != Profile.LEGAL:
         return False
     pat = _LEGAL_SENT_PATTERNS.get(rule_id)

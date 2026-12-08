@@ -191,13 +191,21 @@ def _finding_sort_key(finding: Finding) -> tuple[int, int, int, int, str]:
     )
 
 
+def _spans_duplicate(start: int, end: int, ks: int, ke: int) -> bool:
+    overlap = min(end, ke) - max(start, ks)
+    if overlap <= 0:
+        return False
+    longest = max(end - start, ke - ks)
+    return longest <= 35 or overlap * 3 >= longest
+
+
 def _dedup_line_findings(line_items: Sequence[Finding]) -> list[Finding]:
     kept_items: list[Finding] = []
     kept_spans: list[tuple[int, int]] = []
     for item in sorted(line_items, key=_finding_sort_key):
         start = item.col
         end = start + max(len(item.matched_text), 1)
-        if not any(start < ke and ks < end for ks, ke in kept_spans):
+        if not any(_spans_duplicate(start, end, ks, ke) for ks, ke in kept_spans):
             kept_items.append(item)
             kept_spans.append((start, end))
     return kept_items
@@ -215,7 +223,8 @@ def deduplicate_overlapping_findings(
     for finding in findings:
         rule = rules.get(finding.rule_id)
         is_strike = finding.rule_id == "VIS-STRUCT-004" and finding.matched_text.startswith("~~")
-        if (rule is not None and rule.regex_or_algorithm.startswith("ALGO:")) or is_strike:
+        is_grouped = " ... " in finding.matched_text
+        if (rule is not None and rule.regex_or_algorithm.startswith("ALGO:")) or is_strike or is_grouped:
             out.append(finding)
         else:
             by_line[finding.line].append(finding)

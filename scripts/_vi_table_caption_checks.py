@@ -280,7 +280,7 @@ def _check_single_md_image(
     findings: list[Finding] = []
     if len(alt.split()) > 8:
         findings.append(
-            _emit(ctx, off, alt[:80], "Thuộc tính alt ảnh Markdown vượt 8 từ, hãy viết gọn trong 2–8 từ nêu tên hình.")
+            _emit(ctx, off, alt[:80], "Thuộc tính alt ảnh Markdown vượt 8 từ, hãy rút gọn trong 2–8 từ nêu tên hình.")
         )
     adj = [
         lines[k][1].strip()

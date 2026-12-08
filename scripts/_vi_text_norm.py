@@ -25,6 +25,40 @@ _PRESENTATION_TRIGGERS: tuple[str, ...] = ("\xa0", "\u2010", "\u2011", "\u202f",
 _PRESENTATION_TABLE: dict[int, str] = str.maketrans(
     {"\xa0": " ", "\u2010": "-", "\u2011": "-", "\u202f": " ", "\u2018": "'", "\u2019": "'"}
 )
+_VI_TONE_OLD_TO_NEW: dict[str, str] = {
+    "oá": "óa",
+    "oà": "òa",
+    "oả": "ỏa",
+    "oã": "õa",
+    "oạ": "ọa",
+    "oé": "óe",
+    "oè": "òe",
+    "oẻ": "ỏe",
+    "oẽ": "õe",
+    "oẹ": "ọe",
+    "uý": "úy",
+    "uỳ": "ùy",
+    "uỷ": "ủy",
+    "uỹ": "ũy",
+    "uỵ": "ụy",
+    "kỉ": "kỷ",
+    "kĩ": "kỹ",
+    "lí": "lý",
+    "mĩ": "mỹ",
+    "quì": "quỳ",
+    "quí": "quý",
+    "quỉ": "quỷ",
+    "quĩ": "quỹ",
+    "quị": "quỵ",
+    "tỉ": "tỷ",
+}
+_VI_TONE_NORM_RE = stdlib_re.compile(
+    r"(?i)(?:(?<![a-zà-ỹđ])(?:k[ỉĩ]|lí|mĩ|qu[íìỉĩị]|tỉ)(?![a-zà-ỹđ])|(?:o[áàảãạéèẻẽẹ]|(?<![qQ])u[ýỳỷỹỵ])(?![a-zà-ỹđ]))"
+)
+_SENT_ABBR_TAIL_RE = stdlib_re.compile(r"(?:^|[^A-Za-zÀ-ỹĐđ])(?:TP|BS|TS|PGS|ThS|GS|KS|DS|CN)$", stdlib_re.IGNORECASE)
+_CLAUSE_PREP_HEAD_RE = stdlib_re.compile(
+    r"^\s*(?:tại|trong|ở|trên|dưới|về|theo|từ|sau|trước|giữa|nhờ|khi)\b", stdlib_re.IGNORECASE
+)
 _MAX_HITS_PER_LINE = 12
 _LINK_URL_STRIKE_RE = stdlib_re.compile(r"\]\([^)\n]+\)|(?<!~~)(?:https?|file)://[^\s)\">]*~~[^\s)\">~][^\s)\">]*")
 _STRIKETHROUGH_RE = stdlib_re.compile(r"(?<!~)~~(?![~\s])(?:[^\n~]|(?<!~)~(?!~))+?(?<![~\s])~~(?!~)")
@@ -92,6 +126,102 @@ def normalize_presentation_chars(text: str) -> str:
         else:
             out.append(ln if fc else _normalize_inline_line(ln))
     return fm + "".join(out)
+
+
+def _replace_vi_tone_match(m: stdlib_re.Match[str]) -> str:
+    raw = m.group(0)
+    mapped = _VI_TONE_OLD_TO_NEW.get(raw.lower())
+    if mapped is None:
+        return raw
+    if raw.isupper():
+        return mapped.upper()
+    if raw[0].isupper():
+        return mapped[0].upper() + mapped[1:]
+    return mapped
+
+
+def normalize_vi_tone_placement(text: str) -> str:
+    """Chuẩn hóa dấu thanh tiếng Việt âm tiết mở kiểu cũ sang mới và cặp i/y, bảo toàn 100% độ dài."""
+    if not any(ch in text for ch in "oOuUỉìỈÌ"):
+        return text
+    return _VI_TONE_NORM_RE.sub(_replace_vi_tone_match, text)
+
+
+def _is_sentence_dot(text: str, pos: int) -> bool:
+    if pos > 0 and pos + 1 < len(text) and text[pos - 1].isdigit() and text[pos + 1].isdigit():
+        return False
+    if pos + 1 < len(text) and not (text[pos + 1].isspace() or text[pos + 1] in "\"”'’)]"):
+        return False
+    return not _SENT_ABBR_TAIL_RE.search(text[max(0, pos - 6) : pos])
+
+
+def sentence_around(text: str, start: int, end: int) -> str:
+    """Trích câu bao quanh `[start, end]`, bảo toàn số thập phân/nghìn, viết tắt và cắt cứng tại `|`, `?`, `!`, `…`."""
+    n = len(text)
+    left = max(0, start)
+    while left > 0:
+        ch = text[left - 1]
+        if ch in "\n|?!…" or (ch == "." and _is_sentence_dot(text, left - 1)):
+            break
+        left -= 1
+    right = min(n, end)
+    while right < n:
+        ch = text[right]
+        if ch in "\n|?!…" or (ch == "." and _is_sentence_dot(text, right)):
+            break
+        right += 1
+    return text[left:right]
+
+
+def _is_clause_comma(text: str, pos: int, paren_depth: int) -> bool:
+    if paren_depth != 0:
+        return False
+    return not (pos > 0 and pos + 1 < len(text) and text[pos - 1].isdigit() and text[pos + 1].isdigit())
+
+
+def _scan_clause_left(text: str, start: int, *, allow_prep_head: bool) -> int:
+    left = max(0, start)
+    depth = 0
+    while left > 0:
+        ch = text[left - 1]
+        if ch in "\n|?!…;" or (ch == "." and _is_sentence_dot(text, left - 1)):
+            break
+        if ch == ")":
+            depth += 1
+        elif ch == "(" and depth > 0:
+            depth -= 1
+        elif ch == "," and _is_clause_comma(text, left - 1, depth):
+            if allow_prep_head:
+                prev_head = clause_around(text, left - 1, left - 1)
+                if _CLAUSE_PREP_HEAD_RE.match(prev_head) and len(prev_head) <= 45:
+                    left -= 1
+                    continue
+            break
+        left -= 1
+    return left
+
+
+def _scan_clause_right(text: str, end: int) -> int:
+    n = len(text)
+    right = min(n, end)
+    depth = 0
+    while right < n:
+        ch = text[right]
+        if ch in "\n|?!…;" or (ch == "." and _is_sentence_dot(text, right)):
+            break
+        if ch == "(":
+            depth += 1
+        elif ch == ")" and depth > 0:
+            depth -= 1
+        elif ch == "," and _is_clause_comma(text, right, depth):
+            break
+        right += 1
+    return right
+
+
+def clause_around(text: str, start: int, end: int, *, allow_prep_head: bool = False) -> str:
+    """Trích mệnh đề cục bộ chứa `[start, end]`, cắt thêm tại `;` và `,` ngoài ngoặc đơn/số thập phân."""
+    return text[_scan_clause_left(text, start, allow_prep_head=allow_prep_head) : _scan_clause_right(text, end)]
 
 
 def offset_to_line_col(text: str, offset: int, nl_offsets: Sequence[int] | None = None) -> tuple[int, int]:

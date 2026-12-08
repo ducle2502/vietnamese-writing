@@ -113,7 +113,7 @@ _AUDIENCE_ROUTES: dict[Audience, tuple[str, ...]] = {
     ),
 }
 _CRITERION_ROUTES: dict[str, tuple[str, ...]] = {
-    "thin_paragraphs": ("SKILL.md#Cắt gọn và Đào sâu", "references/voice-and-argument-patterns.md#1.6"),
+    "thin_paragraphs": ("SKILL.md#Rút gọn và Bổ sung dữ kiện", "references/voice-and-argument-patterns.md#1.6"),
     "C1": ("references/voice-and-argument-patterns.md#4.1", "references/voice-and-argument-patterns.md#4.5"),
     "C4a": ("references/voice-and-argument-patterns.md#1.2",),
     "C5": ("references/sentence-craft-and-syntax.md#1", "references/sentence-craft-and-syntax.md#3"),

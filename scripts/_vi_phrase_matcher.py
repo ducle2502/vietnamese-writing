@@ -10,6 +10,7 @@ from _vi_context_and_echo import check_contextual_vocab_hit
 from _vi_doc_structure import check_bold_leadin_lists
 from _vi_masker import make_finding, sentence_around
 from _vi_norm_checks import filter_rhet002_distinct_cluster
+from _vi_text_norm import normalize_vi_tone_placement
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -174,7 +175,7 @@ def tokenize_prose(lower_text: str) -> TokenizedProse:
     return TokenizedProse(words, starts, ends, has_space, same_para)
 
 
-def _needs_convert_context(term_key: str, word_count: int, note: str, *, is_bulk_ai: bool) -> bool:
+def _needs_convert_context(term_key: str, word_count: int, note: str, *, rule_id: str, is_bulk_ai: bool) -> bool:
     if is_bulk_ai:
         return False
     if term_key in _POLYSEMOUS_CONVERT_TERMS:
@@ -183,7 +184,12 @@ def _needs_convert_context(term_key: str, word_count: int, note: str, *, is_bulk
         return True
     if "Từ lậm convert" in note and term_key not in _CONVERT_UNAMBIGUOUS:
         return True
-    return word_count == 1 and not term_key.isdigit() and bool(_VI_CHAR_RE.search(term_key) or "!" in term_key)
+    return (
+        rule_id in ("VIS-LEX-001", "VIS-LEX-002")
+        and word_count == 1
+        and not term_key.isdigit()
+        and bool(_VI_CHAR_RE.search(term_key) or "!" in term_key)
+    )
 
 
 def build_vocab_entry(
@@ -194,11 +200,12 @@ def build_vocab_entry(
     raw_hint: str,
     note: str,
 ) -> PhraseEntry:
-    term_key = " ".join(term.split()).casefold()
+    term_key = normalize_vi_tone_placement(" ".join(term.split()).casefold())
     hint = sanitize_hint(raw_hint)
     words = term_key.split(" ")
     is_bulk_ai = note.startswith(("Cụm văn mẫu AI", "Khuôn câu AI cố định"))
-    needs_conv = _needs_convert_context(term_key, len(words), note, is_bulk_ai=is_bulk_ai)
+    eff_rid = "VIS-LEX-002" if kind == "reverse_calque" else rule_id
+    needs_conv = _needs_convert_context(term_key, len(words), note, rule_id=eff_rid, is_bulk_ai=is_bulk_ai)
     if kind == "reverse_calque":
         return PhraseEntry(
             rule_id="VIS-LEX-002",
@@ -389,8 +396,8 @@ def filter_statistical_cluster_hits(
     min_cluster: int = 3,
 ) -> list[_RegexMatch]:
     """Giữ trực tiếp cụm dài cố định; cụm ngắn `requires_cluster` chỉ kích hoạt khi lặp `>= min_cluster` trong đoạn."""
-    strong: list[_RegexMatch] = [h for h in hits if not h.entry.requires_cluster]
-    short_hits = [h for h in hits if h.entry.requires_cluster]
+    strong: list[_RegexMatch] = list(filter_non_overlapping_hits([h for h in hits if not h.entry.requires_cluster]))
+    short_hits = filter_non_overlapping_hits([h for h in hits if h.entry.requires_cluster])
     if rid == "VIS-RHET-002" and short_hits:
         strong.extend(filter_rhet002_distinct_cluster(short_hits, raw_text, GroupedSpanMatch, min_cluster=min_cluster))
         strong.sort(key=lambda m: m.start())

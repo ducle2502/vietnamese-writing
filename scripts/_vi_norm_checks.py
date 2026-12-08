@@ -354,7 +354,7 @@ def _check_number_separators_and_si(
     rule: RuleDefinition, buf: _ScanBuffer, prof: Profile | None, mk_fn: Callable[..., Finding]
 ) -> list[Finding]:
     txt = buf.masked_prose
-    if not any(ch.isdigit() for ch in txt):
+    if not any(d in txt for d in "0123456789"):
         return []
     findings: list[Finding] = []
     vi_m = _VI_DEC_RE.search(txt)

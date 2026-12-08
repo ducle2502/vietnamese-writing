@@ -42,7 +42,7 @@ Sửa:  Công ty thành lập tổ trực kỹ thuật mới nhằm rút ngắn 
 
 Các lỗi này lọt qua máy kiểm tra chính tả vì từng chữ đều đúng. Tuy nhiên, câu sẽ sai nghĩa ngay khi đối chiếu thực tế.
 
-- Liệt kê lệch trường logic do ghép hai đối tượng khác hệ quy chiếu vào cùng một vế, như trộn tên thiết bị kỹ thuật với địa danh hành chính.
+- Liệt kê lệch trường logic do ghép hai đối tượng khác khung đối chiếu vào cùng một vế, như trộn tên thiết bị kỹ thuật với địa danh hành chính.
 - Sai hoặc thiếu quan hệ từ so với quan hệ nghĩa thực tế, như dùng *"nhưng"* nối hai vế cùng chiều kết quả hay thiếu chữ *"vì"* làm mất quan hệ nguyên nhân.
 - Sai tương hợp từ loại và kết hợp trục ngang khi viết nháp. Sau *"bị"* không đi trực tiếp tính từ thuần túy, còn sau *"trở nên"* phải là tính từ hoặc cụm tính từ chỉ trạng thái. Động từ *"cho phép"* đòi hỏi đủ cả đối tượng tiếp nhận lẫn hành động đi sau. Không đặt *"rất"* hay *"rất là"* trực tiếp trước danh từ, đồng thời phân biệt danh từ *"kết cấu"* với động từ *"cấu kết"*.
 - Tránh câu thừa thông tin hiển nhiên, vô bổ. Mỗi câu phải mang thuộc tính hoặc dữ kiện khu biệt mới.
@@ -76,7 +76,7 @@ Vô bổ: Kế toán lập bảng đối chiếu bằng số liệu.
 
 Chỉnh sửa câu không chỉ là xóa lỗi. Bốn thao tác dưới đây giúp điều chỉnh nhịp điệu và sắc thái theo đúng ngữ cảnh.
 
-1. Mở rộng câu có chủ đích bằng cách thêm định ngữ, bổ ngữ, trạng ngữ hoặc đề ngữ để cụ thể hóa dữ kiện. Ngược lại, rút gọn thành phần phụ khi cần câu chốt gọn hoặc tóm lược.
+1. Mở rộng câu có chủ đích bằng cách thêm định ngữ, bổ ngữ, trạng ngữ hoặc đề ngữ để cụ thể hóa dữ kiện. Ngược lại, rút gọn thành phần phụ khi cần câu chốt ngắn gọn hoặc tóm lược.
 2. Đảo trật tự Đề–Thuyết để đẩy phần cần nhấn mạnh hoặc cần nối ý ra đầu câu mà vẫn giữ nguyên nghĩa sự việc. Tránh các cặp đảo làm đổi nghĩa như *"kiểm tra hàng"* (hành động) với *"hàng kiểm tra"* (đối tượng). Có thể dùng trợ từ *"thì"* để tách đề khi đối chiếu hai vế.
 3. Chuyển đổi kiểu câu linh hoạt thay vì xóa chữ *"được"* một cách máy móc. Hãy giữ bị động tiếng Việt thuần khi cần giữ một chủ thể xuyên suốt đoạn văn. Phủ định của phủ định (*"không phải là không có cơ sở"*) giúp khẳng định chừng mực. Câu hỏi tu từ đầy đủ nghĩa và tiểu từ tình thái (*"chăng"*, *"đâu"*, *"thôi"*, *"chứ"*, *"nhỉ"*) chỉ dùng trong bài chia sẻ hoặc nghị luận, tuyệt đối không đưa vào `audit_report` hay `legal`.
 4. Chuyển lời dẫn trực tiếp sang gián tiếp theo ba bước rõ ràng. Bỏ dấu hai chấm cùng ngoặc kép, đổi ngôi đại từ rồi điều chỉnh lại từ định vị thời gian và địa điểm theo mốc thuật lại.
@@ -105,7 +105,7 @@ Gián tiếp: Chiều thứ Hai, trưởng phòng thông báo rằng sẽ ký du
 
 Khi giảm từ nối đầu câu sách vở theo `VIS-FMT-002`, hãy nối câu bằng năm phép liên kết tự nhiên sau:
 
-- Lặp từ khóa có chủ ý hoặc lặp móc xích, lấy ý cuối câu trước làm điểm tựa mở câu sau.
+- Lặp từ khóa có chủ ý hoặc lặp móc xích, lấy ý cuối câu trước làm cơ sở mở câu sau.
 - Thay thế cụm danh từ đã nêu bằng đại từ hoặc từ đồng nghĩa ngắn gọn.
 - Liên tưởng ngữ nghĩa bằng cách đặt các từ cùng trường nghĩa cạnh nhau qua nhiều câu liên tiếp.
 - Tỉnh lược có ngữ cảnh để rút gọn thành phần đã rõ ở câu liền trước.
@@ -166,7 +166,7 @@ Người viết cũng phải giữ đúng **sắc thái xưng hô và phong các
 
 ## 8. Bộ từ rác AI tiếng Việt mới bổ sung (`VIS-LEX-001`, `VIS-AI-004`, `VIS-RHET-002/003`)
 
-Các mô hình ngôn ngữ hay tạo vẻ sắc bén giả bằng chữ *"thẳng"*, động từ *"khóa"* hoặc động từ cơ học, y khoa. Bộ lọc cũng chặn các cụm dẫn dắt làm màu. Công cụ `scripts/vi_scanner.py` tự động gắn cờ bốn nhóm dưới đây và giữ ngoại lệ cho nghĩa thật.
+Các mô hình ngôn ngữ hay tạo vẻ sắc bén giả bằng chữ *"thẳng"*, động từ *"khóa"* hoặc động từ cơ học, y khoa. Tiêu chí sàng lọc cũng chặn các cụm dẫn dắt làm màu. Công cụ `scripts/vi_scanner.py` tự động gắn cờ bốn nhóm dưới đây và giữ ngoại lệ cho nghĩa thật.
 
 | Nhóm rác AI | Quy tắc | Hướng xử lý | Ngoại lệ hợp lệ |
 | :--- | :--- | :--- | :--- |

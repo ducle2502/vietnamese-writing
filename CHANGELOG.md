@@ -32,7 +32,7 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 
 ### Thêm mới (Added)
 
-- Bổ sung [scripts/_vi_text_norm.py](scripts/_vi_text_norm.py) dùng chung cho `scan`, `verify` và `thin_paragraphs`. Mô-đun này chuẩn hóa khoảng trắng, gạch nối và nháy đơn từ Word/PDF ngoài vùng mã nguồn và phần đầu YAML, đồng thời giữ nguyên ngoặc kép cong `“...”`.
+- Bổ sung [scripts/_vi_text_norm.py](scripts/_vi_text_norm.py) dùng chung cho `scan`, `verify` và `thin_paragraphs`. Mô-đun này thống nhất khoảng trắng, gạch nối và nháy đơn từ Word/PDF ngoài vùng mã nguồn và phần đầu YAML, đồng thời giữ nguyên ngoặc kép cong `“...”`.
 - Bổ sung bộ lọc mã theo dõi nội bộ mặc định chặn (`VIS-STRUCT-002`) trên toàn bộ cột bảng và văn xuôi ở `--profile all`, `--profile audit_report`, `--audience executive` và `--audience public` (đồng bộ `--allow-codes`, `--allow-code-prefixes`, `--ignore-table-cols` giữa `scan` và `score`). Quy chuẩn công khai và văn bản quy phạm giữ ngoại lệ, còn mọi mã nội bộ khác phải được người dùng cho phép tường minh hoặc đổi sang tiếng Việt.
 - Bổ sung phát hiện vết chữ gạch bỏ còn sót từ bản nháp (`~~...~~`) ngoài vùng mã nguồn dưới mã `VIS-STRUCT-004` tại [scripts/_vi_text_norm.py](scripts/_vi_text_norm.py), [data/grammar.csv](data/grammar.csv) và [references/rule-catalog.md](references/rule-catalog.md). Các lỗi bên trong vùng gạch bỏ này vẫn bị chặn tại `scan_gate`.
 - Tạo tệp [NOTICE](NOTICE) độc lập chứa dòng `Required Notice:` theo yêu cầu `PolyForm-Noncommercial-1.0.0`, đưa vào cấu hình đóng gói tại [pyproject.toml](pyproject.toml) và bổ sung bộ kiểm thử [tests/test_v311_patch.py](tests/test_v311_patch.py).
@@ -41,7 +41,7 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 
 - Củng cố [SKILL.md](SKILL.md) với quy tắc mặc định cấm mọi mã nội bộ chưa được chấp thuận, tách dữ liệu nguồn khỏi chỉ thị thao tác và dự phòng minh bạch khi thiếu `vi_scanner.py`. Đồng thời cập nhật `C2` tại [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md), [references/rule-catalog.md](references/rule-catalog.md), [NOTICE](NOTICE) và [references/pattern-bank.md](references/pattern-bank.md).
 - Đồng bộ phiên bản và `schema_version` lên `3.1.1` trên toàn bộ cấu hình gói, biểu ngữ SVG, [SKILL.md](SKILL.md), [README.md](README.md), [scripts/_vi_types.py](scripts/_vi_types.py) và kiểm thử phát hành.
-- Di chuyển một số hàm thuần dùng chung sang [scripts/_vi_text_norm.py](scripts/_vi_text_norm.py) để giữ gọn các tệp mã nguồn và cố định giới hạn lớp `SemanticMasker`.
+- Di chuyển một số hàm thuần dùng chung sang [scripts/_vi_text_norm.py](scripts/_vi_text_norm.py) để rút ngắn các tệp mã nguồn và cố định giới hạn lớp `SemanticMasker`.
 
 ## [3.1.0] - 2026-12-06
 
@@ -55,7 +55,7 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 ### Thay đổi (Changed)
 
 - Nâng cấp phiên bản và `schema_version` lên `3.1.0` trên toàn bộ cấu hình gói, biểu ngữ SVG, [SKILL.md](SKILL.md), [scripts/_vi_types.py](scripts/_vi_types.py) và kiểm thử phát hành (bổ sung trường `borderless_layout_tables` trong kết quả `.docx`).
-- Chuẩn hóa nguyên tắc chống ghép tính từ vật lý dịch sát gồm `cứng, trắng, sạch, mềm, chết, trần, lạnh, khô, sống, lõi, gắt, thẳng`. Đồng thời tách các ví dụ xấu tự đặt khỏi [SKILL.md](SKILL.md) sang khối mã tại [references/pattern-bank.md](references/pattern-bank.md).
+- Quy chuẩn nguyên tắc chống ghép tính từ vật lý dịch sát gồm `cứng, trắng, sạch, mềm, chết, trần, lạnh, khô, sống, lõi, gắt, thẳng`. Đồng thời tách các ví dụ xấu tự đặt khỏi [SKILL.md](SKILL.md) sang khối mã tại [references/pattern-bank.md](references/pattern-bank.md).
 - Cập nhật [scripts/_vi_docx_dhdna.py](scripts/_vi_docx_dhdna.py) để chuyển bảng bố cục không viền Nghị định 30 trong `.docx` thành dòng văn bản. Khi đọc `.docx`, máy quét xử lý đoạn văn, kiểu `Heading 1–6` và bảng, còn thẻ vẽ (`<w:drawing>`, `<c:chart>`) và danh sách Word (`<w:numPr>`, `<w:b/>`) bị bỏ qua nên chỉ kiểm tra trên Markdown.
 
 ### Sửa lỗi (Fixed)
@@ -69,13 +69,13 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 
 - Bỏ lệnh `profile` cùng các chỉ số cũ (`MATTR-50`, `do_nen_zlib`, `TTR`, `weighted_density_score`, `info_count`, `skew` và `VoiceArchetype`). Hãy chuyển sang `score --audience <general|executive|technical|operational|public> --auto-only`.
 - Lệnh `score` (`schema_version = "3.0.0"`) chấm mặc định theo âm tiết cho `5` đối tượng đọc (`executive` tự ánh xạ `audit_report`, `technical` sang `academic`, các nhóm còn lại sang `general`). Văn bản `legal` cần tiếp tục dùng `scan --profile legal` để giữ ngưỡng `45` từ/câu.
-- Khi thiếu `--step2-review`, `score` trả mã trạng thái `3` (`PENDING_GATES_AND_STEP2`), còn `0` khi đạt hoặc dùng `--auto-only`, `1` khi không đạt cổng kiểm tra và `2` khi `--step2-review` sai định dạng. Bỏ `normalized_auto_100` để chỉ xuất `earned/max_possible` (`final_score` giữ `null` dưới `--auto-only`).
+- Khi thiếu `--step2-review`, `score` trả mã trạng thái `3` (`PENDING_GATES_AND_STEP2`), còn `0` khi đạt hoặc dùng `--auto-only`, `1` khi không đạt bước kiểm tra chặn và `2` khi `--step2-review` sai định dạng. Bỏ `normalized_auto_100` để chỉ xuất `earned/max_possible` (`final_score` giữ `null` dưới `--auto-only`).
 - Đổi giấy phép sang [PolyForm Noncommercial License 1.0.0](LICENSE) (`PolyForm-Noncommercial-1.0.0`) áp dụng từ `v3.0.0` trở đi. Dùng thương mại hoặc nội bộ doanh nghiệp cần thỏa thuận riêng với tác giả, hoặc giữ cố định bản `<= v2.8.0` (commit `036d715`) dưới giấy phép `MIT`.
 
 ### Thêm mới (Added)
 
 - Bổ sung hệ thống chấm báo cáo `100` điểm (`C1–C9`, `3` Cổng bắt buộc) và khối `audit_evidence` (`%` thiếu mẫu số, lệch mẫu số, rào đón, `d1/d6/d11/d12`) tại [scripts/_vi_report_score.py](scripts/_vi_report_score.py).
-- Bổ sung phát hiện đoạn loãng tin `thin_paragraphs` (`>= 50` âm tiết với `0` dữ kiện hoặc mật độ `< 1,0/100` âm tiết) kèm quy tắc Cắt gọn (`cut`) và Đào sâu (`deepen`) trong [SKILL.md](SKILL.md) và [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md).
+- Bổ sung phát hiện đoạn loãng tin `thin_paragraphs` (`>= 50` âm tiết với `0` dữ kiện hoặc mật độ `< 1,0/100` âm tiết) kèm quy tắc Rút gọn (`cut`) và Bổ sung dữ kiện (`deepen`) trong [SKILL.md](SKILL.md) và [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md).
 - Bổ sung kiểm định bằng chứng đọc tài liệu và đọc kiểm tra độc lập cho `--step2-review` tại [scripts/_vi_score_step2.py](scripts/_vi_score_step2.py).
 - Bổ sung `22` cụm `"công văn hóa"` vào [data/vocab.csv](data/vocab.csv) (`2.252` mục). Đồng thời cập nhật bộ tiêu chí `100` điểm, bản chấm nhanh `50×2`, `5` thói quen cần bỏ và `4` cặp `M1–M4` trong [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md).
 - Bổ sung Thỏa thuận quyền đóng góp (CLA) tại [CONTRIBUTING.md](CONTRIBUTING.md) và ô xác nhận CLA trong [mẫu Pull Request](.github/PULL_REQUEST_TEMPLATE.md).
@@ -181,7 +181,7 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 ### Sửa lỗi (Fixed)
 
 - Gỡ ngưỡng gom cụm ẩn (`>= 3` lần/đoạn) trên các ẩn dụ dịch sát không mơ hồ của `VIS-RHET-002`, `VIS-RHET-003`, `VIS-CLICHE-002` và `VIS-CLICHE-004` để bắt từ lần xuất hiện đầu tiên.
-- Chuẩn hóa `2.057` mục từ tại [data/vocab.csv](data/vocab.csv), mở rộng kiểm tra lặp từ sát nhau, tiêu đề dịch từng chữ và chuyển kiểm tra giới hạn mã sang `pytest` tại [tests/test_code_limits.py](tests/test_code_limits.py). Gợi ý `suggestion_vi` nay khớp trực tiếp với từng nhánh biểu thức chính quy, cụm lặp vượt ngưỡng và bộ 3 tính từ khen ngợi.
+- Thống nhất `2.057` mục từ tại [data/vocab.csv](data/vocab.csv), mở rộng kiểm tra lặp từ sát nhau, tiêu đề dịch từng chữ và chuyển kiểm tra giới hạn mã sang `pytest` tại [tests/test_code_limits.py](tests/test_code_limits.py). Gợi ý `suggestion_vi` nay khớp trực tiếp với từng nhánh biểu thức chính quy, cụm lặp vượt ngưỡng và bộ 3 tính từ khen ngợi.
 
 ## [2.1.0] - 2026-11-10
 

@@ -14,7 +14,7 @@ Tài liệu này kết hợp bộ tiêu chí 100 điểm cho báo cáo tiếng V
 
 ### 1.2. Chín tiêu chí `C1–C9` (đo theo âm tiết) và bốn hạng xếp loại
 
-Các tiêu chí định lượng (`C1`, `C4a`, `C5`, `C6`, `C7`) dùng nội suy tuyến tính giữa mục tiêu đạt chuẩn (`100%`) và ngưỡng cảnh báo (`0%`). Với `C1`, khi dữ kiện nằm gọn trong bảng hoặc danh sách gạch đầu dòng, ngưỡng quá tải được nới rộng thêm `40%`. Khi chấm tay Bước 2 (`C2`, `C3`, `C4b`, `C8`, `C9`), biên tập viên chấm theo thang `4` bậc (`100%`, `75%`, `40%`, `0%`).
+Các tiêu chí định lượng (`C1`, `C4a`, `C5`, `C6`, `C7`) dùng nội suy tuyến tính giữa mục tiêu đạt chuẩn (`100%`) và ngưỡng cảnh báo (`0%`). Với `C1`, khi dữ kiện đặt trong bảng hoặc danh sách gạch đầu dòng, ngưỡng quá tải được nới rộng thêm `40%`. Khi chấm tay Bước 2 (`C2`, `C3`, `C4b`, `C8`, `C9`), biên tập viên chấm theo thang `4` bậc (`100%`, `75%`, `40%`, `0%`).
 
 | Nhóm tiêu chí | Mã & Tiêu chí | Cách đo chính | Trọng số gốc (`general`) |
 | :--- | :--- | :--- | :---: |
@@ -78,14 +78,14 @@ Quy trình 5 bước biên tập báo cáo trong 10 phút giúp nâng điểm b�
 4. Cắt câu dài hơn 35 âm tiết và chuyển danh sách từ 3 hạng mục sang bảng hoặc gạch đầu dòng (2 phút).
 5. Chạy bảng chấm nhanh `50×2` và đối chiếu số liệu với Cổng 1 (2 phút).
 
-### 1.6. Xử lý đoạn thiếu dữ kiện (`thin_paragraphs`): Cắt gọn hay Đào sâu
+### 1.6. Xử lý đoạn thiếu dữ kiện (`thin_paragraphs`): Rút gọn hay Bổ sung dữ kiện
 
 Công cụ gắn cờ `thin_paragraphs` cho các đoạn văn xuôi dài từ `50` âm tiết trở lên khi đoạn có `0` dữ kiện cụ thể hoặc mật độ dưới `1,0` dữ kiện trên `100` âm tiết. Quy tắc này bỏ qua tiêu đề, danh sách, bảng và khối mã. Ngưỡng heuristic `1,0` giữ đúng mức tối thiểu của nhóm đại chúng để các bảng số liệu tốt không che lấp đoạn văn chung chung kề bên. Nếu đoạn vừa sáo rỗng vừa mang ý trọng tâm, hãy cắt sáo ngữ trước rồi bổ sung số liệu cho phần ý chính. Bản thảo còn đoạn thiếu dữ kiện bị giới hạn tối đa dưới `85` điểm cho đến khi sửa xong. Mỗi đoạn thiếu dữ kiện còn lại phải ghi rõ `cut` hoặc `deepen` kèm từ khóa của đoạn đó trong `thin_paragraph_dispositions`.
 
 | Hướng xử lý | Khi nào áp dụng | Cách sửa trực tiếp | Ví dụ mẫu tại chỗ làm việc |
 | :--- | :--- | :--- | :--- |
-| **Cắt gọn** (`cut`) | Đoạn lặp ý `C3`, mở kết rào đón hoặc chứa sáo ngữ `C6`. | Xóa cả đoạn hoặc rút gọn về `1` câu nối sang bảng dữ liệu. | Rút gọn đoạn "Trong bối cảnh nhiều thách thức..." thành `1` câu mở đầu: "Quý 3/2026 ghi nhận doanh thu giảm 12 tỷ đồng." |
-| **Đào sâu** (`deepen`) | Đoạn thuộc phần nguyên nhân, tác động, bằng chứng hay kiến nghị nhưng thiếu số đo và người làm. | Bổ sung con số có đơn vị, mốc đối chiếu, đầu mối và hạn chót cụ thể. | Đổi "Cần đẩy mạnh rà soát quy trình vận hành." thành "Phòng Vận hành rà soát 4 bước bàn giao phiếu và chốt SLA 24 giờ trước ngày 31/10/2026." |
+| **Rút gọn** (`cut`) | Đoạn lặp ý `C3`, mở kết rào đón hoặc chứa sáo ngữ `C6`. | Xóa cả đoạn hoặc rút gọn về `1` câu nối sang bảng dữ liệu. | Rút gọn đoạn "Trong bối cảnh nhiều thách thức..." thành `1` câu mở đầu: "Quý 3/2026 ghi nhận doanh thu giảm 12 tỷ đồng." |
+| **Bổ sung dữ kiện** (`deepen`) | Đoạn thuộc phần nguyên nhân, tác động, bằng chứng hay kiến nghị nhưng thiếu số đo và người làm. | Bổ sung con số có đơn vị, mốc đối chiếu, đầu mối và hạn chót cụ thể. | Đổi "Cần đẩy mạnh rà soát quy trình vận hành." thành "Phòng Vận hành rà soát 4 bước bàn giao phiếu và chốt SLA 24 giờ trước ngày 31/10/2026." |
 
 ## 2. 12 chiều bằng chứng và giới hạn lập luận (`audit_evidence`)
 
@@ -114,7 +114,7 @@ Khi trình cấp phê duyệt cao nhất, hãy dùng cụm danh từ ngắn từ
 
 ### 3.2. Tiêu đề câu ghép hai vế đối lập (`BALANCED_COMPARATIVE_SUPERVISORY`)
 
-Cách đặt tiêu đề này ghi nhận kết quả bước đầu của đơn vị thực hiện mà không làm mờ rủi ro trọng yếu. Mở vế đầu bằng tên mảng việc và điểm tiến bộ, nối bằng chữ *nhưng* rồi nêu rõ điểm nghẽn cốt lõi để người đọc nắm trọn kết luận ngay từ mục lục.
+Cách đặt tiêu đề này ghi nhận kết quả bước đầu của đơn vị thực hiện mà không làm mờ rủi ro trọng yếu. Mở vế đầu bằng tên mảng việc và điểm tiến bộ, nối bằng chữ *nhưng* rồi nêu rõ điểm nghẽn chủ yếu để người đọc nắm trọn kết luận ngay từ mục lục.
 
 ### 3.3. Nhãn phân đoạn văn xuôi kết thúc bằng dấu chấm (`.`)
 
@@ -148,7 +148,7 @@ Tổng phát sinh Nợ bằng tổng phát sinh Có không chứng minh dữ li�
 
 Khi nhiều nguồn cùng báo cáo về một sự kiện, hãy đặt các con số cạnh nhau trong cùng một câu để đối chiếu trực tiếp. Kết hợp chạy `python scripts/vi_scanner.py score` để kiểm tra `ung_vien_lech_mau_so` và `so_cau_phan_tram_khong_neo`, phát hiện sớm chỗ lệch mẫu số hoặc sót tiêu đề (`template_title_mismatch`).
 
-### 4.6. Chuẩn hóa từ tình thái và phạm vi đánh giá (`Metacognition`)
+### 4.6. Thống nhất từ tình thái và phạm vi đánh giá (`Metacognition`)
 
 Với sự kiện đã xảy ra và có số liệu, dùng động từ khẳng định hoặc phủ định dứt khoát (*mới đạt 48,6%*, *chưa hoàn thành*). Khi nêu hệ quả rủi ro tương lai nếu vận hành sớm, chỉ dùng đúng một từ tình thái *có thể* (*Khách hàng có thể bị tính sai dư nợ*). Không khẳng định tuyệt đối vô căn cứ và không chồng nhiều từ rào đón. Đầu báo cáo luôn nêu rõ nguồn dữ liệu tạm giả định, phạm vi chưa kiểm chứng độc lập và điều kiện thay đổi ý kiến đánh giá.
 
@@ -181,7 +181,7 @@ Phần này tổng hợp quy trình xử lý từ vựng, quy trình dịch, khu
 
 1. Xóa biển báo dẫn dắt. Cắt các cụm chỉ báo thông tin sắp xuất hiện. Ví dụ: "Điều quan trọng cần lưu ý là", "Không thể phủ nhận rằng", "Hãy cùng khám phá". Mở câu trực tiếp bằng chủ thể hoặc dữ kiện.
 2. Hạ động từ vĩ mô. Đổi động từ khẩu hiệu sang động từ kiểm chứng được. Ví dụ: "mở rộng" thành "phân tích", "xây dựng" thành "lập", "tối ưu hóa" thành "giảm 12% thời gian chờ".
-3. Kiểm soát tính từ bằng số liệu. Chỉ giữ tính từ khi nó đi kèm kích thước, tốc độ, chi phí hoặc hiệu suất. Bỏ "đầy đủ", "liền mạch", "đột phá" nếu không có số đo.
+3. Kiểm soát tính từ bằng số liệu. Chỉ giữ tính từ khi nó đi kèm kích thước, tốc độ, chi phí hoặc hiệu suất. Bỏ `"đầy đủ"`, `"liền mạch"`, `"đột phá"` nếu không có số đo.
 4. Thay ẩn dụ và từ nối cứng. Bỏ "tấm thảm đa sắc", "ngọn hải đăng", "bức tranh toàn cảnh". Thay từ nối đầu đoạn bằng mạch ý tự nhiên.
 
 ### 6.2. 4 bước phi ngôn từ hóa khi dịch
@@ -383,7 +383,7 @@ Quy trình ra quyết định bốn bước:
 
 ### 7.6. Kiến nghị và đối chiếu
 
-Công thức kiến nghị: `Chỉ ... khi ...`. Ví dụ: "Chỉ đóng lỗi khi có biên bản kiểm thử lại đạt." Câu kiến nghị phải nêu chủ thể, điều kiện và bằng chứng hoàn tất.
+Mẫu câu kiến nghị: `Chỉ ... khi ...`. Ví dụ: "Chỉ đóng lỗi khi có biên bản kiểm thử lại đạt." Câu kiến nghị phải nêu chủ thể, điều kiện và bằng chứng hoàn tất.
 
 Bảng đối chiếu hai chiều tối thiểu gồm bốn cột.
 
@@ -551,8 +551,8 @@ Agent chính xử lý toàn bộ `BLOCKER`, mở đọc các tệp được ch�
     },
     {
       "path": "SKILL.md",
-      "section": "Cắt gọn và Đào sâu",
-      "check_applied": "Chốt cắt gọn đoạn rào đón mở bài và đào sâu số tồn kho tại 6 cửa hàng."
+      "section": "Cắt gọn và Bổ sung dữ kiện",
+      "check_applied": "Chốt cắt gọn đoạn rào đón mở bài và bổ sung dữ kiện số tồn kho tại 6 cửa hàng."
     }
   ],
   "thin_paragraph_dispositions": [

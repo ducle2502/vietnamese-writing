@@ -13,7 +13,7 @@ Phần này liệt kê 25 cấu trúc đặc trưng, 250 khuôn câu lắp ghép
 | `C01` | Cấu trúc mở–thân–kết 5 đoạn (5-Paragraph Sandwich) | `VIS-STRUCT-001`, `VIS-AI-005` |
 | `C02` | Nhịp đoạn văn Máy đếm nhịp (Paragraph Metronome) | `VIS-FMT-005` |
 | `C03` | Song hành phủ định sáo rỗng (Negative Parallelism) | `VIS-RHET-001` |
-| `C04` | Đóng khung nâng tầm kiểu Claude (More-than Framing) | `VIS-RHET-006` |
+| `C04` | Đóng khung phóng đại kiểu Claude (More-than Framing) | `VIS-RHET-006` |
 | `C05` | Đóng khung đính chính kiểu GPT (Corrective Framing) | `VIS-RHET-008` |
 | `C06` | Đuôi phân từ bình luận hời hợt (Participial Tail) | `VIS-FMT-007`, `VIS-RHET-002` |
 | `C07` | Hội chứng né tránh từ "Là" & "Có" (Copula Avoidance) | `VIS-CLICHE-002` |
@@ -128,7 +128,7 @@ Không phải điểm kết thúc của [X], mà là bình minh của [Y]
 Không chỉ cho hôm nay, mà còn cho cả tương lai [Y]1.
 ```
 
-#### 04. Khuôn né tránh hệ từ & nâng tầm danh vị (25 khuôn)
+#### 04. Khuôn né tránh hệ từ & phóng đại danh vị (25 khuôn)
 
 ```text
 [X] đóng vai trò là [Y]
@@ -752,7 +752,7 @@ Phần này tổng hợp các nhóm lỗi mới tích hợp từ khảo sát bá
 | Điểm kiểm tra | Điều kiện gắn lỗi | Cách xử lý |
 | :--- | :--- | :--- |
 | Lệch thể thời gian | Cùng một phát hiện nhưng phần mô tả, bảng tiến độ và kiến nghị dùng lẫn "đã", "đang", "sẽ", "chưa". | Thống nhất trạng thái theo cùng mốc ngày xác nhận. |
-| Đồng hóa trích dẫn | Ý kiến giải trình trong ngoặc kép của đơn vị bị viết lại thành giọng văn bóng bẩy giống phần thân báo cáo. | Giữ nguyên văn phần trích dẫn trong ngoặc kép. Chỉ tóm gọn phần tường thuật gián tiếp khi giữ nguyên cam kết. |
+| Đồng hóa trích dẫn | Ý kiến giải trình trong ngoặc kép của đơn vị bị viết lại thành giọng văn bóng bẩy giống phần thân báo cáo. | Giữ nguyên văn phần trích dẫn trong ngoặc kép. Chỉ tóm tắt phần tường thuật gián tiếp khi giữ nguyên cam kết. |
 | Đoạn kết tóm tắt lặp ý | Báo cáo kiểm toán hoặc quản trị khép lại bằng đoạn tóm tắt lặp thân bài mà thiếu quyết định, đầu mối hay hạn xử lý. | Xóa đoạn tóm tắt lặp ý, kết bằng quyết định cần duyệt và đầu mối (trừ điều khoản hiệu lực và Kết luận kiểm toán QĐ `08/2024/QĐ-KTNN`). |
 
 ### Chống lỗi ghép tính từ vật lý dịch sát
@@ -785,7 +785,7 @@ Các biến thể mới hay khẩu ngữ đặt sai chuẩn đều quy chiếu t
 
 Nếu xóa đuôi tăng cường khỏi câu mà cơ chế, điều kiện kích hoạt hoặc hạn chót vẫn giữ nguyên, hãy xóa hẳn thay vì đổi chữ khác.
 
-| Nhóm đuôi tăng cường | Câu mắc lỗi điển hình | Cách sửa gọn theo phép thử xóa |
+| Nhóm đuôi tăng cường | Câu mắc lỗi điển hình | Cách sửa ngắn gọn theo phép thử xóa |
 | :--- | :--- | :--- |
 | Thúc giục (`ngay`, `lập tức`, `tức thì`) | "Phòng Vận hành cần khắc phục ngay trước ngày 15/12." | Phòng Vận hành khắc phục trước ngày 15/12. |
 | Mồi quảng cáo và vị trí thừa (`+ ngay`) | "Người đọc thấy ngay kết luận ở ngay tại tiêu đề." | Người đọc nắm rõ kết luận ngay dưới tiêu đề. |

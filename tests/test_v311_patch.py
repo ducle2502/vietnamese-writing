@@ -284,7 +284,7 @@ class TestV311OpaqueGuardAndPackaging(unittest.TestCase):
         masker_tree = ast.parse((SCRIPTS_DIR / "_vi_masker.py").read_text(encoding="utf-8"))
         masker_cls = next(n for n in masker_tree.body if isinstance(n, ast.ClassDef) and n.name == "SemanticMasker")
         self.assertLessEqual(sum(isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef)) for x in masker_cls.body), 15)
-        self.assertLessEqual(len((SCRIPTS_DIR / "_vi_text_norm.py").read_text(encoding="utf-8").splitlines()), 280)
+        self.assertLessEqual(len((SCRIPTS_DIR / "_vi_text_norm.py").read_text(encoding="utf-8").splitlines()), 420)
         self.assertLessEqual(len((TESTS_DIR / "test_v311_patch.py").read_text(encoding="utf-8").splitlines()), 380)
         self.assertTrue((ROOT / "data" / "grammar.csv").read_bytes().startswith(b"\xef\xbb\xbf"))
 

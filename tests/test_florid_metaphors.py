@@ -123,7 +123,7 @@ class TestFloridMetaphors(unittest.TestCase):
             sent = f"Tài liệu quản trị nêu rõ {term} trong quy trình vận hành."
             for prof in ("general", "all"):
                 rep = self.scanner.scan_text(sent, profile=prof)
-                hits = [f for f in rep.findings if f.rule_id == "VIS-RHET-003" and f.severity == "warning"]
+                hits = [f for f in rep.findings if f.rule_id == "VIS-RHET-003" and f.severity == "error"]
                 self.assertTrue(hits, f"Bỏ sót VIS-RHET-003 ({prof}) cho '{term}': {sent}")
         for sent in _NON_EXEMPT_TRAPS:
             hits = [f for f in self.scanner.scan_text(sent, profile="all").findings if f.rule_id == "VIS-RHET-003"]

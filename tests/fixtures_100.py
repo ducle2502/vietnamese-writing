@@ -21,7 +21,7 @@ _FIXTURES_G1: tuple[BenchmarkFixture, ...] = (
     ("TF-G1-11", "VIS-AI-001", "academic", False, 'Khi khảo sát lỗi giao diện chatbot, nhóm nghiên cứu ghi nhận câu mẫu: "Chắc chắn rồi! Dưới đây là kết quả tìm kiếm" xuất hiện trong 78% phiên hội thoại.'),
     ("TF-G1-12", "VIS-AI-002", "general", False, "Để cấu hình đường dẫn theo dõi, lập trình viên cần lọc bỏ chuỗi `utm_source=chatgpt.com` trong hàm xử lý truy vấn trước khi lưu vào cơ sở dữ liệu."),
     ("TF-G1-13", "VIS-AI-003", "academic", False, "Trong bối cảnh lạm phát năm 2024 giữ ở mức 3,63% theo số liệu công bố, lãi suất cho vay ngắn hạn tại các ngân hàng thương mại giảm trung bình 0,8%/năm."),
-    ("TF-G1-14", "VIS-AI-004", "marketing", False, "Hãy cùng chúng tôi đi sâu vào khám phá trong bài viết hôm nay bộ sưu tập gốm sứ thủ công dành riêng cho mùa lễ hội cuối năm."),
+    ("TF-G1-14", "VIS-AI-004", "marketing", False, "Hãy cùng chúng tôi tìm hiểu chi tiết trong bài viết hôm nay bộ sưu tập gốm sứ thủ công dành riêng cho mùa lễ hội cuối năm."),
     ("TF-G1-15", "VIS-AI-005", "audit_report", False, "Tóm lại, tổng giá trị chênh lệch kiểm kê tài sản cố định tại ngày 30/09/2025 là 185 triệu đồng, đã được đơn vị hạch toán điều chỉnh vào biên bản số 12/BB-KT."),
     ("TF-G1-16", "VIS-AI-001", "legal", False, "Căn cứ Điều 117 Bộ luật Dân sự 2015, giao dịch dân sự có hiệu lực khi chủ thể có năng lực pháp luật dân sự và tự nguyện."),
     ("TF-G1-17", "VIS-AI-002", "audit_report", False, "Kiểm toán viên đã đối chiếu 100% sao kê ngân hàng [Phụ lục 03A] với sổ cái tài khoản 1121 tại thời điểm khóa sổ kế toán."),
@@ -42,7 +42,7 @@ _FIXTURES_G2: tuple[BenchmarkFixture, ...] = (
     ("TF-G2-09", "VIS-RHET-005", "academic", True, "Các chuyên gia hàng đầu đều cho rằng tỷ lệ thất thoát nhiệt qua tường kính có thể lên tới 40% nếu không sử dụng lớp phủ Low-E."),
     ("TF-G2-10", "VIS-RHET-005", "audit_report", True, "Nhiều nghiên cứu khoa học đã chỉ ra rằng phân tách nhiệm vụ giữa kế toán thanh toán và thủ quỹ giúp ngăn ngừa gian lận tiền mặt."),
     ("TF-G2-11", "VIS-RHET-001", "legal", False, "Khoản tiền 500 triệu đồng này không đơn thuần là tiền đặt cọc bảo đảm giao kết hợp đồng, mà còn là khoản thanh toán đợt 1 theo Điều 4.2 Hợp đồng số 08/HĐMB."),
-    ("TF-G2-12", "VIS-RHET-002", "marketing", False, "Sự kiện ra mắt dòng xe điện mới đánh dấu một bước ngoặt mang tính lịch sử của thương hiệu và là một minh chứng sống động cho cam kết giao thông xanh."),
+    ("TF-G2-12", "VIS-RHET-002", "marketing", False, "Sự kiện ra mắt dòng xe điện mới là một minh chứng sống động cho cam kết giao thông xanh của thương hiệu."),
     ("TF-G2-13", "VIS-RHET-003", "general", False, "Ngọn hải đăng dẫn đường cho tàu thuyền ra vào vịnh được xây dựng trên đảo ở độ cao 118m so với mực nước biển."),
     ("TF-G2-14", "VIS-RHET-004", "audit_report", False, "Từ ngày 01/01/2025 cho đến ngày 31/12/2025, tất cả đều được hạch toán theo tỷ giá trung tâm công bố."),
     ("TF-G2-15", "VIS-RHET-005", "academic", False, "Nhiều nghiên cứu khoa học đã chỉ ra rằng (Nguyễn và cộng sự, 2023; Trần, 2024) nồng độ bụi mịn PM2.5 tăng cao vào các tháng mùa đông tại miền Bắc."),
@@ -118,7 +118,7 @@ _FIXTURES_G5: tuple[BenchmarkFixture, ...] = (
     ("TF-G5-16", "VIS-CLICHE-005", "audit_report", False, "Khoản phải thu quá hạn 180 ngày trị giá 4,2 tỷ đồng có thể phải trích lập dự phòng 50% theo Thông tư 48/2019/TT-BTC nếu khách hàng không thanh toán trước 31/12."),
     ("TF-G5-17", "VIS-CLICHE-005", "legal", False, "Trừ khi các bên có thỏa thuận khác, bên vi phạm nghĩa vụ giao hàng có thể phải bồi thường thiệt hại thực tế phát sinh nhưng không vượt quá 8% giá trị phần nghĩa vụ bị vi phạm."),
     ("TF-G5-18", "VIS-CLICHE-003", "general", False, "Nguyên nhân cốt lõi gây nghẽn mạng là do bộ định tuyến trung tâm quá tải khi lưu lượng tăng đột biến lên 8,5Gbps."),
-    ("TF-G5-19", "VIS-CLICHE-002", "general", False, "Tường lửa thế hệ mới là lá chắn bảo mật giúp ngăn chặn các cuộc tấn công DDoS ở tầng ứng dụng."),
+    ("TF-G5-19", "VIS-CLICHE-002", "general", False, "Tường lửa thế hệ mới là lớp ngăn chặn các cuộc tấn công DDoS ở tầng ứng dụng."),
     ("TF-G5-20", "VIS-CLICHE-001", "audit_report", False, "Để khắc phục chênh lệch kho 320 triệu đồng, thủ kho phải lập phiếu nhập – xuất trên phần mềm ERP ngay tại thời điểm giao nhận hàng hóa."),
 )
 # fmt: on

@@ -118,7 +118,7 @@ class TestNewRules(unittest.TestCase):
         """Số mục từ phải khớp bảng đã công bố và không có term trùng."""
         raw = DEFAULT_VOCAB_CSV.read_text(encoding="utf-8-sig")
         rows = list(csv.DictReader(io.StringIO(raw)))
-        self.assertEqual(len(rows), 2378)
+        self.assertEqual(len(rows), 2598)
         keys = [" ".join(r["term"].split()).casefold() for r in rows]
         self.assertEqual(len(keys), len(set(keys)))
 
@@ -372,7 +372,7 @@ class TestCalquesAndAuditExtras(unittest.TestCase):
                 "Báo cáo phân loại theo bậc tự khai của đơn vị.",
                 "Báo cáo phân loại theo trạng thái đơn vị tự khai.",
             ),
-            ("VIS-TRANS-015", "Quy trình bổ sung cổng kiểm tra bắt buộc.", "Quy trình bổ sung bước kiểm tra bắt buộc."),
+            ("VIS-RHET-003", "Quy trình bổ sung cổng kiểm tra bắt buộc.", "Quy trình bổ sung bước kiểm tra bắt buộc."),
             (
                 "VIS-LEX-002",
                 "Bộ phận tín dụng họp room vào sáng thứ hai.",

@@ -416,7 +416,9 @@ def check_extended_placeholders(
     existing_spans: Sequence[tuple[int, int]],
 ) -> list[Finding]:
     """Bắt thẻ giữ chỗ mở rộng (`[TBA]`, `[cần bổ sung]`, `[chờ số liệu]`, `???`) ngoài mã nguồn và URL (`R-023`)."""
-    masked = SemanticMasker.mask_urls_and_links(buf.masked_no_code)
+    masked = buf.masked_full
+    if "[" not in masked and "???" not in masked:
+        return []
     findings: list[Finding] = []
     lines_with_nl = masked.splitlines(keepends=True)
     line_starts: list[int] = []

@@ -374,12 +374,13 @@ class ViScanner:
             lower_haystack = buf.masked_no_code_lower if rid == "VIS-AI-002" else buf.masked_prose_lower
             if not anchors or any(sub in lower_haystack for sub in anchors):
                 valid_matches = self._collect_valid_regex_matches(rule, target_text, buf.nl_offsets, prof)
-        if vocab_hits:
-            v_matches = self._collect_valid_vocab_matches(rid, vocab_hits, buf, prof)
-            if v_matches:
-                valid_matches = merge_non_overlapping_matches(valid_matches, v_matches)
-
-        if rid == "VIS-RHET-001" and not valid_matches:
+        if vocab_hits and (v_matches := self._collect_valid_vocab_matches(rid, vocab_hits, buf, prof)):
+            valid_matches = merge_non_overlapping_matches(valid_matches, v_matches)
+        if (
+            rid == "VIS-RHET-001"
+            and not valid_matches
+            and ("nghĩa" in buf.masked_prose_lower or "đối lập" in buf.masked_prose_lower)
+        ):
             bridge_hits = list(_BRIDGE_NEGATION_RE.finditer(target_text))
             if len(bridge_hits) >= 3:
                 grp = _group_repeated_matches(
@@ -389,7 +390,6 @@ class ViScanner:
                     "hãy đổi sang câu khẳng định trực tiếp.",
                 )
                 return [make_finding(rule, buf, grp.start(), grp.display_text, custom_suggestion=grp.custom_hint)]
-            return []
         findings: list[Finding] = []
         if valid_matches:
             triggered = _select_triggered_matches(

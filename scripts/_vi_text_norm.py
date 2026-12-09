@@ -142,7 +142,8 @@ def _replace_vi_tone_match(m: stdlib_re.Match[str]) -> str:
 
 def normalize_vi_tone_placement(text: str) -> str:
     """Chuẩn hóa dấu thanh tiếng Việt âm tiết mở kiểu cũ sang mới và cặp i/y, bảo toàn 100% độ dài."""
-    if not any(ch in text for ch in "oOuUỉìỈÌ"):
+    low = text if text.islower() else text.lower()
+    if not any(k in low for k in _VI_TONE_OLD_TO_NEW):
         return text
     return _VI_TONE_NORM_RE.sub(_replace_vi_tone_match, text)
 

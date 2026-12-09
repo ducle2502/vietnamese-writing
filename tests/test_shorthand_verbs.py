@@ -124,6 +124,14 @@ class TestShorthandVerbChecks(unittest.TestCase):
         """Cả 4 nhóm động từ rút gọn và khẩu ngữ công sở kích hoạt `VIS-TONE-001` ở mức `warning`."""
         self._assert_tone_hits(_GROUP1_AND_2_SAMPLES)
         self._assert_tone_hits(_GROUP3_AND_4_SAMPLES)
+        self._assert_tone_hits(
+            (
+                "CHUYÊN VIÊN SO\tSỐ LIỆU HAI QUÝ.",
+                "KỸ THUẬT VIÊN ĐỔ\tDỮ LIỆU SANG MÁY CHỦ.",
+                "LÃNH ĐẠO ÉP\tTIẾN ĐỘ BÀN GIAO.",
+                "ĐƠN VỊ VÁ LỖ HỔNG QUY TRÌNH.",
+            )
+        )
 
     def test_profile_and_linguistic_exemptions(self) -> None:
         """Nhóm `marketing`/`social_media`, từ ghép chuẩn và ngoặc kép/mã nguồn không báo nhầm."""

@@ -154,25 +154,29 @@ class _TrieNode:
 
 
 def tokenize_prose(lower_text: str) -> TokenizedProse:
-    matches = list(_TOKEN_RE.finditer(lower_text))
-    n = len(matches)
+    words: list[str] = []
+    starts: list[int] = []
+    ends: list[int] = []
+    for m in _TOKEN_RE.finditer(lower_text):
+        words.append(m.group(0))
+        s, e = m.span()
+        starts.append(s)
+        ends.append(e)
+    n = len(words)
     if n == 0:
         return TokenizedProse((), (), (), (), ())
-    words = tuple(m.group(0) for m in matches)
-    starts = tuple(m.start() for m in matches)
-    ends = tuple(m.end() for m in matches)
-    has_space = (*(starts[i + 1] > ends[i] for i in range(n - 1)), False)
+    has_space = (*(s > e for s, e in zip(starts[1:], ends[:-1], strict=True)), False)
     if "\n" not in lower_text:
         same_para: tuple[bool, ...] = ((True,) * (n - 1)) + (False,)
     else:
         same_para = (
             *(
-                (starts[i + 1] - ends[i] < 2) or not _PARA_GAP_RE.search(lower_text, ends[i], starts[i + 1])
-                for i in range(n - 1)
+                (s - e < 2) or not _PARA_GAP_RE.search(lower_text, e, s)
+                for s, e in zip(starts[1:], ends[:-1], strict=True)
             ),
             False,
         )
-    return TokenizedProse(words, starts, ends, has_space, same_para)
+    return TokenizedProse(tuple(words), tuple(starts), tuple(ends), has_space, same_para)
 
 
 def _needs_convert_context(term_key: str, word_count: int, note: str, *, rule_id: str, is_bulk_ai: bool) -> bool:
@@ -260,6 +264,19 @@ def is_valid_phrase_hit(
     return True
 
 
+def _flush_trie_hits(
+    best_rev: PhraseHit | None,
+    best_by_rule: dict[str, PhraseHit] | None,
+    by_rule: dict[str, list[PhraseHit]],
+    rev_hits: list[PhraseHit],
+) -> None:
+    if best_rev is not None:
+        rev_hits.append(best_rev)
+    if best_by_rule is not None:
+        for rid, hit in best_by_rule.items():
+            by_rule.setdefault(rid, []).append(hit)
+
+
 class PhraseTrie:
     """Cây tiền tố băm theo token giúp quét hàng nghìn cụm từ `vocab.csv` trong thời gian tuyến tính O(N)."""
 
@@ -292,12 +309,22 @@ class PhraseTrie:
     def scan_all(self, tokens: TokenizedProse) -> tuple[dict[str, list[PhraseHit]], list[PhraseHit]]:
         by_rule: dict[str, list[PhraseHit]] = {}
         rev_hits: list[PhraseHit] = []
-        words = tokens.words
+        words, has_space, same_para = tokens.words, tokens.has_space_after, tokens.same_para_next
+        last = len(words) - 1
         root = self._root
-        for i in range(len(words)):
-            node = root.get(words[i])
-            if node is not None:
+        for i, word in enumerate(words):
+            node = root.get(word)
+            if node is None:
+                continue
+            if node.entries:
                 self._collect_from_index(i, node, tokens, by_rule, rev_hits)
+                continue
+            if i < last and same_para[i]:
+                nxt = node.edges.get((words[i + 1], has_space[i]))
+                if nxt is None and word == ",":
+                    nxt = node.edges.get((words[i + 1], True))
+                if nxt is not None:
+                    self._collect_from_index(i, nxt, tokens, by_rule, rev_hits, j=i + 1)
         return by_rule, rev_hits
 
     @staticmethod
@@ -307,33 +334,33 @@ class PhraseTrie:
         tokens: TokenizedProse,
         by_rule: dict[str, list[PhraseHit]],
         rev_hits: list[PhraseHit],
+        *,
+        j: int | None = None,
     ) -> None:
-        words = tokens.words
-        n = len(words)
-        best_by_rule: dict[str, PhraseHit] = {}
+        words, starts, ends = tokens.words, tokens.starts, tokens.ends
+        last = len(words) - 1
+        best_by_rule: dict[str, PhraseHit] | None = None
         best_rev: PhraseHit | None = None
-        j = i
+        cur_j = i if j is None else j
         while True:
             for ent in node.entries:
-                hit = PhraseHit(tokens.starts[i], tokens.ends[j], ent)
+                hit = PhraseHit(starts[i], ends[cur_j], ent)
                 if ent.is_reverse_calque:
                     best_rev = hit
                 else:
+                    if best_by_rule is None:
+                        best_by_rule = {}
                     best_by_rule[ent.rule_id] = hit
-            if j + 1 >= n or not tokens.same_para_next[j]:
+            if cur_j >= last or not tokens.same_para_next[cur_j]:
                 break
-            nxt = node.edges.get((words[j + 1], tokens.has_space_after[j]))
-            if nxt is None and words[j] == ",":
-                nxt = node.edges.get((words[j + 1], True))
+            nxt = node.edges.get((words[cur_j + 1], tokens.has_space_after[cur_j]))
+            if nxt is None and words[cur_j] == ",":
+                nxt = node.edges.get((words[cur_j + 1], True))
             if nxt is None:
                 break
             node = nxt
-            j += 1
-
-        if best_rev is not None:
-            rev_hits.append(best_rev)
-        for rid, hit in best_by_rule.items():
-            by_rule.setdefault(rid, []).append(hit)
+            cur_j += 1
+        _flush_trie_hits(best_rev, best_by_rule, by_rule, rev_hits)
 
 
 def select_first_reverse_calque(

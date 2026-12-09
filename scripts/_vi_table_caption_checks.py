@@ -431,8 +431,14 @@ def check_exhibit_cross_references(
     rule: RuleDefinition, buf: _ScanBuffer, prof: Profile | None, mk_fn: Callable[..., Finding]
 ) -> list[Finding]:
     """Đối chiếu hai chiều Bảng, Hình, Biểu đồ, Sơ đồ, Phụ lục và đánh số Phụ lục La Mã (`R-024`)."""
+    if not any(k in buf.masked_prose_lower for k in ("bảng", "hình", "biểu", "sơ", "phụ")):
+        return []
     defs, refs = _collect_exhibits(buf.masked_full)
-    masked_no_inline = _INLINE_CODE_RE.sub(lambda m: " " * len(m.group(0)), buf.masked_full)
+    masked_no_inline = (
+        _INLINE_CODE_RE.sub(lambda m: " " * len(m.group(0)), buf.masked_full)
+        if refs and "`" in buf.masked_full
+        else buf.masked_full
+    )
     findings: list[Finding] = []
     ref_keys = {(k, nid) for k, nid, _, _ in refs}
     for (k_norm, id_norm), (d_off, snippet, _, _) in defs.items():

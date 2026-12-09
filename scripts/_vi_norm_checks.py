@@ -28,6 +28,8 @@ _NEW_OPEN_TONE_RE = stdlib_re.compile(
     r"(?:oá|oà|oả|oã|oạ|oé|oè|oẻ|oẽ|oẹ|uý|uỳ|uỷ|uỹ|uỵ)\b",
     stdlib_re.IGNORECASE,
 )
+_OLD_TONE_SEQS = ("óa", "òa", "ỏa", "õa", "ọa", "óe", "òe", "ỏe", "õe", "ọe", "úy", "ùy", "ủy", "ũy", "ụy")
+_NEW_TONE_SEQS = ("oá", "oà", "oả", "oã", "oạ", "oé", "oè", "oẻ", "oẽ", "oẹ", "uý", "uỳ", "uỷ", "uỹ", "uỵ")
 
 _DECREE30_HEADER_DATE_RE = stdlib_re.compile(
     r"^[ \t*_]*([A-ZÀ-ỸĐ][A-Za-zÀ-ỹĐđ.-]*(?:[ \t]+[A-Za-zÀ-ỹĐđ.-]+){0,4}),[ \t]+"
@@ -308,22 +310,25 @@ def filter_rhet002_distinct_cluster(
     return []
 
 
+def _first_open_tone(rx: stdlib_re.Pattern[str], text: str) -> stdlib_re.Match[str] | None:
+    for m in rx.finditer(text):
+        tok = m.group(0)
+        if not tok[0].isupper() and not tok.casefold().startswith("qu"):
+            return m
+    return None
+
+
 def _check_tone_mark_consistency(rule: RuleDefinition, buf: _ScanBuffer, mk_fn: Any) -> list[Finding]:
-    old_hits = [
-        m
-        for m in _OLD_OPEN_TONE_RE.finditer(buf.masked_prose)
-        if not m.group(0).casefold().startswith("qu") and not m.group(0)[0].isupper()
-    ]
-    new_hits = [
-        m
-        for m in _NEW_OPEN_TONE_RE.finditer(buf.masked_prose)
-        if not m.group(0).casefold().startswith("qu") and not m.group(0)[0].isupper()
-    ]
-    if not (old_hits and new_hits):
+    low = buf.masked_prose_lower
+    if not (any(s in low for s in _OLD_TONE_SEQS) and any(s in low for s in _NEW_TONE_SEQS)):
         return []
-    sample = f"{old_hits[0].group(0)} / {new_hits[0].group(0)}"
+    old_hit = _first_open_tone(_OLD_OPEN_TONE_RE, buf.masked_prose)
+    new_hit = _first_open_tone(_NEW_OPEN_TONE_RE, buf.masked_prose) if old_hit is not None else None
+    if old_hit is None or new_hit is None:
+        return []
+    sample = f"{old_hit.group(0)} / {new_hit.group(0)}"
     msg = "Thống nhất một kiểu đặt dấu thanh trên toàn tài liệu (kiểu cũ 'hòa, thủy' hoặc kiểu mới 'hoà, thuỷ')."
-    return [mk_fn(rule, buf, new_hits[0].start(), sample, custom_suggestion=msg)]
+    return [mk_fn(rule, buf, new_hit.start(), sample, custom_suggestion=msg)]
 
 
 def _check_decree30_header_dateline(
@@ -382,7 +387,7 @@ def _check_acronyms(
     rule: RuleDefinition, buf: _ScanBuffer, prof: Profile | None, mk_fn: Callable[..., Finding]
 ) -> list[Finding]:
     findings: list[Finding] = []
-    for m_dot in _DOTTED_ACR_RE.finditer(buf.masked_prose):
+    for m_dot in _DOTTED_ACR_RE.finditer(buf.masked_prose) if "." in buf.masked_prose else ():
         tok = m_dot.group(1)
         if tok not in _DOTTED_EXEMPT:
             msg_dot = "Không chèn dấu chấm giữa các chữ viết tắt tiếng Anh (viết 'KPI' thay cho 'K.P.I.')."

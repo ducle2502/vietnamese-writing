@@ -18,9 +18,6 @@ _MAX_HITS_PER_LINE = 12
 _SHORTHAND_PROFILE_VALUES = ("general", "audit_report", "academic", "legal", "translation")
 _SHORTHAND_PROFILES = frozenset(Profile(p) for p in _SHORTHAND_PROFILE_VALUES)
 
-_WORD_LEFT_RE = stdlib_re.compile(r"([0-9A-Za-zÀ-ỹĐđ_]+)[ \t]+$")
-_WORD_RIGHT_RE = stdlib_re.compile(r"^[ \t]+([0-9A-Za-zÀ-ỹĐđ_]+)")
-
 
 def _wset(raw: str) -> frozenset[str]:
     return frozenset(raw.split())
@@ -120,38 +117,34 @@ SHORTHAND_PATTERNS: tuple[str, ...] = (
     _VERB_GON_PATTERN,
 )
 
-_SOAT_RE = compile_rule_regex(r"(?i)soát")
-_RA_RE = compile_rule_regex(r"(?i)rà")
-_CHINH_RE = compile_rule_regex(r"(?i)chỉnh")
-_CHECK_SHORTHAND_RE = compile_rule_regex(_CHECK_SHORTHAND_PATTERN)
-_BAO_RE = compile_rule_regex(_BAO_PATTERN)
-_XET_RE = compile_rule_regex(_XET_PATTERN)
-_THAM_RE = compile_rule_regex(_THAM_PATTERN)
-_DUYET_RE = compile_rule_regex(_DUYET_PATTERN)
-_TRINH_DUYET_RE = compile_rule_regex(_TRINH_DUYET_PATTERN)
-_CHOT_RE = compile_rule_regex(_CHOT_PATTERN)
-_VUONG_RE = compile_rule_regex(_VUONG_PATTERN)
-_CAP_SO_RE = compile_rule_regex(_CAP_SO_PATTERN)
-_SEP_RE = compile_rule_regex(_SEP_PATTERN)
-_COLLOQUIAL_VERB_RE = compile_rule_regex(_COLLOQUIAL_VERB_PATTERN)
-_VERB_GON_RE = compile_rule_regex(_VERB_GON_PATTERN)
+
+def _expand_char_classes(word: str) -> list[str]:
+    out = [""]
+    idx = 0
+    while idx < len(word):
+        if word[idx] == "[":
+            close = word.index("]", idx)
+            opts = word[idx + 1 : close]
+            out = [prefix + ch for prefix in out for ch in opts]
+            idx = close + 1
+        else:
+            out = [prefix + word[idx] for prefix in out]
+            idx += 1
+    return out
+
+
+def _build_gon_valid_prev_words() -> frozenset[str]:
+    words: set[str] = {"lại", "bớt", "cho", "chặt", "rất", "khá", "thật", "đối"}
+    for alt in _GON_VERBS.split("|"):
+        words.update(w.casefold() for w in _expand_char_classes(alt.split(r"[ \t]+")[-1]))
+    return frozenset(words)
+
+
+_VERB_GON_END_RE = compile_rule_regex(rf"{_VERB_GON_PATTERN}$")
+_GON_VALID_PREV_WORDS = _build_gon_valid_prev_words()
 _GON_NEXT_ADJS = _wset("gàng nhẹ gẽ ghẽ")
 _GON_PHYS_VERB_PREFIXES: tuple[str, ...] = (
-    "xếp ",
-    "dọn ",
-    "dẹp ",
-    "gấp ",
-    "cuộn ",
-    "cất ",
-    "bó ",
-    "kê ",
-    "dựng ",
-    "quấn ",
-    "bọc ",
-    "nằm ",
-    "tỉa ",
-    "xén ",
-    "gọt ",
+    *(f"{v} " for v in _wset("xếp dọn dẹp gấp cuộn cất bó kê dựng quấn bọc nằm tỉa xén gọt")),
     "sắp xếp ",
     "thu xếp ",
 )
@@ -231,14 +224,27 @@ def _is_word_boundary(text: str, start: int, end: int) -> bool:
 
 
 def _prev_word(text: str, start: int) -> tuple[str, int]:
-    lo = max(0, start - 32)
-    m = _WORD_LEFT_RE.search(text[lo:start])
-    return (m.group(1).casefold(), lo + m.start(1)) if m is not None else ("", start)
+    i = start
+    while i > 0 and text[i - 1] in " \t":
+        i -= 1
+    if i in (0, start):
+        return ("", start)
+    end = i
+    while i > 0 and (text[i - 1].isalnum() or text[i - 1] == "_"):
+        i -= 1
+    return (text[i:end].casefold(), i) if i < end else ("", start)
 
 
 def _next_word(text: str, end: int) -> tuple[str, int]:
-    m = _WORD_RIGHT_RE.match(text[end : end + 32])
-    return (m.group(1).casefold(), end + m.end(1)) if m is not None else ("", end)
+    i, n = end, len(text)
+    while i < n and text[i] in " \t":
+        i += 1
+    if i in (end, n):
+        return ("", end)
+    start = i
+    while i < n and (text[i].isalnum() or text[i] == "_"):
+        i += 1
+    return (text[start:i].casefold(), i) if i > start else ("", end)
 
 
 def _emit_tone_warning(
@@ -301,19 +307,16 @@ def _resolve_soat(text: str, s: int, e: int) -> tuple[int, int] | None:
 
 
 def _resolve_ra(text: str, s: int, e: int) -> tuple[int, int] | None:
-    pw, _ = _prev_word(text, s)
     nw, nw_end = _next_word(text, e)
     if nw == "kiểm":
         return (s, nw_end)
-    if nw in _RA_EX_NEXT or pw in _RA_EX_PREV:
+    if nw in _RA_EX_NEXT or _prev_word(text, s)[0] in _RA_EX_PREV:
         return None
     return (s, e)
 
 
 def _resolve_chinh(text: str, s: int, e: int) -> tuple[int, int] | None:
-    pw, _ = _prev_word(text, s)
-    nw, _ = _next_word(text, e)
-    if pw in _CHINH_EX_PREV or nw in _CHINH_EX_NEXT:
+    if _next_word(text, e)[0] in _CHINH_EX_NEXT or _prev_word(text, s)[0] in _CHINH_EX_PREV:
         return None
     return (s, e)
 
@@ -333,9 +336,11 @@ def _resolve_check_shorthand(text: str, s: int, e: int) -> tuple[int, int] | Non
 
 
 def _resolve_trinh_duyet(text: str, s: int, e: int) -> tuple[int, int] | None:
-    pw, _ = _prev_word(text, s)
     nw, _ = _next_word(text, e)
-    if nw in _BROWSER_NEXT or pw in _BROWSER_PREV:
+    if nw in _BROWSER_NEXT:
+        return None
+    pw, _ = _prev_word(text, s)
+    if pw in _BROWSER_PREV:
         return None
     if pw in _TRINH_DUYET_TRIG_PREV or nw in _TRINH_DUYET_TRIG_NEXT:
         return (s, e)
@@ -355,21 +360,33 @@ def _make_prev_exempt_resolver(ex_prev: frozenset[str]) -> Callable[[str, int, i
     return _resolve
 
 
-_SHORTHAND_SPECS: tuple[tuple[str, _CompiledRegex, Callable[[str, int, int], tuple[int, int] | None], str], ...] = (
-    ("soát", _SOAT_RE, _resolve_soat, _HINT_SOAT),
-    ("rà", _RA_RE, _resolve_ra, _HINT_RA),
-    ("chỉnh", _CHINH_RE, _resolve_chinh, _HINT_CHINH),
-    ("", _CHECK_SHORTHAND_RE, _resolve_check_shorthand, _HINT_CHECK),
-    ("báo", _BAO_RE, _make_prev_exempt_resolver(_BAO_EX_PREV), _HINT_WORK_VERB),
-    ("xét", _XET_RE, _make_prev_exempt_resolver(_XET_EX_PREV), _HINT_WORK_VERB),
-    ("thẩm", _THAM_RE, _make_prev_exempt_resolver(_THAM_EX_PREV), _HINT_WORK_VERB),
-    ("duyệt", _DUYET_RE, _make_prev_exempt_resolver(_DUYET_EX_PREV), _HINT_WORK_VERB),
-    ("trình", _TRINH_DUYET_RE, _resolve_trinh_duyet, _HINT_WORK_VERB),
-    ("chốt", _CHOT_RE, _make_prev_exempt_resolver(_CHOT_EX_PREV), _HINT_WORK_VERB),
-    ("vướng", _VUONG_RE, _make_prev_exempt_resolver(frozenset()), _HINT_WORK_VERB),
-    ("cấp", _CAP_SO_RE, _make_prev_exempt_resolver(_CAP_SO_EX_PREV), _HINT_WORK_VERB),
-    ("sếp", _SEP_RE, _make_prev_exempt_resolver(frozenset()), _HINT_WORK_VERB),
-    ("", _COLLOQUIAL_VERB_RE, _resolve_colloquial, _HINT_COLLOQUIAL),
+_SHORTHAND_SPECS: tuple[
+    tuple[tuple[str, ...], _CompiledRegex, Callable[[str, int, int], tuple[int, int] | None], str], ...
+] = (
+    (("soát",), compile_rule_regex(r"(?i)soát"), _resolve_soat, _HINT_SOAT),
+    (("rà",), compile_rule_regex(r"(?i)rà"), _resolve_ra, _HINT_RA),
+    (("chỉnh",), compile_rule_regex(r"(?i)chỉnh"), _resolve_chinh, _HINT_CHINH),
+    (
+        ("kiểm", "khớp", "dò", "soi", "so ", "so\t"),
+        compile_rule_regex(_CHECK_SHORTHAND_PATTERN),
+        _resolve_check_shorthand,
+        _HINT_CHECK,
+    ),
+    (("báo",), compile_rule_regex(_BAO_PATTERN), _make_prev_exempt_resolver(_BAO_EX_PREV), _HINT_WORK_VERB),
+    (("xét",), compile_rule_regex(_XET_PATTERN), _make_prev_exempt_resolver(_XET_EX_PREV), _HINT_WORK_VERB),
+    (("thẩm",), compile_rule_regex(_THAM_PATTERN), _make_prev_exempt_resolver(_THAM_EX_PREV), _HINT_WORK_VERB),
+    (("duyệt",), compile_rule_regex(_DUYET_PATTERN), _make_prev_exempt_resolver(_DUYET_EX_PREV), _HINT_WORK_VERB),
+    (("duyệt",), compile_rule_regex(_TRINH_DUYET_PATTERN), _resolve_trinh_duyet, _HINT_WORK_VERB),
+    (("chốt",), compile_rule_regex(_CHOT_PATTERN), _make_prev_exempt_resolver(_CHOT_EX_PREV), _HINT_WORK_VERB),
+    (("vướng",), compile_rule_regex(_VUONG_PATTERN), _make_prev_exempt_resolver(frozenset()), _HINT_WORK_VERB),
+    (("cấp",), compile_rule_regex(_CAP_SO_PATTERN), _make_prev_exempt_resolver(_CAP_SO_EX_PREV), _HINT_WORK_VERB),
+    (("sếp",), compile_rule_regex(_SEP_PATTERN), _make_prev_exempt_resolver(frozenset()), _HINT_WORK_VERB),
+    (
+        ("gọt", "nhặt", "bắt", "chạy", "kéo", "đổ ", "đổ\t", "gom", "đẩy", "ép ", "ép\t", "hổng", "gài"),
+        compile_rule_regex(_COLLOQUIAL_VERB_PATTERN),
+        _resolve_colloquial,
+        _HINT_COLLOQUIAL,
+    ),
 )
 
 
@@ -390,8 +407,8 @@ def run_shorthand_checks(
         return []
     lower = buf.masked_prose_lower
     findings: list[Finding] = []
-    for gate, rx, resolver, hint in _SHORTHAND_SPECS:
-        if gate and gate not in lower:
+    for gates, rx, resolver, hint in _SHORTHAND_SPECS:
+        if gates and not any(g in lower for g in gates):
             continue
         findings.extend(_emit_tone_warning(t1, buf, mk_fn, sp, hint) for sp in _collect_spans(rx, buf, resolver))
     return findings
@@ -415,12 +432,60 @@ def _resolve_verb_gon(text: str, s: int, e: int) -> tuple[int, int] | None:
     return None if (tail_phys or clause_phys) else (s, e)
 
 
+def _verb_gon_window_start(text: str, idx: int) -> int:
+    win_start = idx
+    i = idx
+    for _ in range(7):
+        ws_end = i
+        while i > 0 and text[i - 1] in " \t":
+            i -= 1
+        if i in (0, ws_end) or not (text[i - 1].isalnum() or text[i - 1] == "_"):
+            break
+        while i > 0 and (text[i - 1].isalnum() or text[i - 1] == "_"):
+            i -= 1
+        win_start = i
+    return win_start
+
+
+def _match_verb_gon_at(text: str, idx: int, end: int) -> tuple[int, int] | None:
+    if not _is_word_boundary(text, idx, end) or _prev_word(text, idx)[0] not in _GON_VALID_PREV_WORDS:
+        return None
+    win_start = _verb_gon_window_start(text, idx)
+    m = next(_VERB_GON_END_RE.finditer(text[win_start:end]), None)
+    if m is None:
+        return None
+    s = win_start + m.start()
+    return _resolve_verb_gon(text, s, end) if _is_word_boundary(text, s, end) else None
+
+
+def _collect_verb_gon_spans(buf: _ScanBuffer) -> list[tuple[int, int]]:
+    text, lower = buf.masked_full, buf.masked_prose_lower
+    text_len, spans, cur_end, cur_hits, pos = len(text), [], -1, 0, 0
+    while (idx := lower.find("gọn", pos)) != -1:
+        end = idx + 3
+        pos = end
+        adj = _match_verb_gon_at(text, idx, end)
+        if adj is None:
+            continue
+        as_, ae = adj
+        if as_ <= cur_end and cur_hits >= _MAX_HITS_PER_LINE:
+            if cur_end >= text_len - 1:
+                break
+            continue
+        if as_ > cur_end:
+            cur_end, cur_hits = line_end_offset(text, as_, buf.nl_offsets), 1
+        else:
+            cur_hits += 1
+        spans.append((as_, ae))
+    return spans
+
+
 def scan_verb_gon(rule: RuleDefinition, buf: _ScanBuffer, mk_fn: Callable[..., Finding]) -> list[Finding]:
     """Bắt cấu trúc `động từ + gọn` ngoài từ ghép chuẩn (`rút gọn`, `thu gọn`) và thao tác vật lý."""
     if "gọn" not in buf.masked_prose_lower:
         return []
     return [
         mk_fn(rule, buf, pos, buf.raw_text[pos:end], custom_suggestion=_HINT_VERB_GON)
-        for pos, end in _collect_spans(_VERB_GON_RE, buf, _resolve_verb_gon)
+        for pos, end in _collect_verb_gon_spans(buf)
         if "`" not in buf.raw_text[pos:end]
     ]

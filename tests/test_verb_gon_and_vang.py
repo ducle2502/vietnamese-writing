@@ -185,6 +185,13 @@ class TestVerbGonAndVangHardBan(unittest.TestCase):
             self.assertFalse(res["scan_gate"]["passed"], f"Không chặn scan_gate: {_VERB_GON_POSITIVE[idx]}")
         for prof in profiles:
             self.assertTrue(self._rhet003_hits(_VERB_GON_POSITIVE[0], prof), f"Lọt ở profile={prof}")
+        self.assertTrue(self._rhet003_hits("Đơn vị đơn giản hóa lại cho tương đối gọn báo cáo.", "all"))
+        capped = scan_verb_gon(
+            self.scanner.rules["VIS-RHET-003"],
+            build_scan_buffer("viết gọn " * 20),
+            make_finding,
+        )
+        self.assertEqual(len(capped), 12)
 
     def test_vang_positive_recall_and_idiom_compat(self) -> None:
         """Chiều 1b: bắt 100% `vắng bóng` và `vắng` trừu tượng trên cả 7 nhóm, giữ nguyên `VIS-LEX-001`."""
@@ -212,6 +219,7 @@ class TestVerbGonAndVangHardBan(unittest.TestCase):
             with self.subTest(sent=sent):
                 hits = self._rhet003_hits(sent, "all")
                 self.assertEqual(hits, [], f"Báo nhầm câu hợp lệ: {sent} -> {hits}")
+        self.assertEqual(self._rhet003_hits("| viết | gọn |", "all"), [])
 
     def test_re2_safety_and_scan_speed(self) -> None:
         """Chiều 3: mọi biểu thức sạch lookaround/backref và chạy dưới 250 ms trên văn bản lặp lớn."""

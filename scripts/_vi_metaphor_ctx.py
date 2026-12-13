@@ -243,7 +243,7 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
     ),
     (
         ("đồng bộ hóa",),
-        r"(?i)\bđồng\s+bộ\s+hóa\s+(?:luồng|tiến\s+trình|ntp|đồng\s+hồ|hòa\s+lưới|cơ\s+sở\s+dữ\s+liệu|tệp)\b",
+        r"(?i)\bđồng\s+bộ\s+hóa\s+(?:tiến\s+trình|ntp|đồng\s+hồ|hòa\s+lưới|cơ\s+sở\s+dữ\s+liệu|tệp)\b",
     ),
     (("hiệu ứng domino",), r"(?i)\b(?:quân\s+domino|xếp\s+domino|trò\s+chơi\s+domino)\b"),
     (

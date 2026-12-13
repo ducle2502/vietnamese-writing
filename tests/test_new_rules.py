@@ -118,7 +118,7 @@ class TestNewRules(unittest.TestCase):
         """Số mục từ phải khớp bảng đã công bố và không có term trùng."""
         raw = DEFAULT_VOCAB_CSV.read_text(encoding="utf-8-sig")
         rows = list(csv.DictReader(io.StringIO(raw)))
-        self.assertEqual(len(rows), 2598)
+        self.assertEqual(len(rows), 2600)
         keys = [" ".join(r["term"].split()).casefold() for r in rows]
         self.assertEqual(len(keys), len(set(keys)))
 
@@ -243,7 +243,7 @@ class TestCalquesAndAuditExtras(unittest.TestCase):
             "Nhóm kỹ thuật đã tái lập máy chủ dự phòng trong 25 phút sau diễn tập.",
             "Quy định nội bộ số 12/QĐ-HĐTV đã hết hiệu lực kể từ ngày 01/01/2026 theo Thông tư số 02/2026/TT-NHNN.",
             "Trong nhật ký thử tải ghi nhận mã lỗi HTTP 504 tại điểm cuối API.",
-            "Luật Doanh nghiệp phân định rõ tư cách pháp nhân của công ty mẹ và công ty con.",
+            "Luật Doanh nghiệp quy định rõ tư cách pháp nhân của công ty mẹ và công ty con.",
             "Thợ sửa xe đạp thay bàn đạp và dây phanh trước giờ xuất phát.",
             "Kỹ sư thi công hai trụ cột bê tông chịu lực cho công trình cầu.",
             "Nhân viên tháo nút thắt dây thừng buộc kiện hàng trên bến bãi.",

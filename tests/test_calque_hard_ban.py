@@ -169,6 +169,8 @@ _G1_UNCLUSTERED: tuple[str, ...] = (
     "quy trình khép kín",
     "điểm nghẽn vận hành",
     "chìa khóa thành công",
+    "phân định",
+    "luồng",
 )
 
 _TONE_AND_MORPH_VARIANTS: tuple[str, ...] = (
@@ -280,7 +282,7 @@ _LITERAL_TECH_AND_AUDIT_B: tuple[str, ...] = (
     "Quỹ công bố báo cáo thu nhập toàn diện và kết quả kiểm toán toàn diện.",
     "Chủ đầu tư hoàn tất giải phóng mặt bằng và giải phóng bộ nhớ RAM.",
     "Hàm xử lý chuẩn hóa dữ liệu Unicode sang dạng NFC và tối ưu hóa truy vấn SQL.",
-    "Hệ thống thực hiện đồng bộ hóa luồng và đồng bộ hóa NTP mỗi giờ.",
+    "Hệ thống thực hiện đồng bộ hóa tiến trình và đồng bộ hóa NTP mỗi giờ.",
     "Thuật toán quy hoạch tuyến tính thực hiện tối ưu hóa hàm mục tiêu.",
     "Tại sân bay, hành khách đi qua cổng kiểm tra bắt buộc.",
     "Máy bay hạ cánh gặp gió ngược tốc độ gió 25 hải lý trên đường băng.",
@@ -371,6 +373,22 @@ class TestCalqueHardBanTwoWay(unittest.TestCase):
 
         gate_res = score_text("Tài liệu nội bộ áp dụng viên đạn bạc.", audience="general")
         self.assertFalse(gate_res["scan_gate"]["passed"])
+
+        self._assert_rhet003_error("Luật Doanh nghiệp phân định rõ tư cách pháp nhân.", ("legal", "all"))
+        self.assertFalse(
+            score_text("Luật Doanh nghiệp phân định rõ tư cách pháp nhân.", audience="general")["scan_gate"]["passed"]
+        )
+        self._assert_rhet003_error("Luồng gió phòng máy cần đo hằng ngày.", ("all",))
+        sync_hits = [
+            (f.rule_id, f.matched_text.casefold())
+            for f in self.scanner.scan_text("Hệ thống đồng bộ hóa luồng.", profile="all").findings
+        ]
+        self.assertEqual(sync_hits, [("VIS-RHET-003", "đồng bộ hóa"), ("VIS-RHET-003", "luồng")])
+        self._assert_rhet003_error("Phân luồng giao dịch theo hai kênh.", ("all",))
+        self.assertFalse(score_text("Phân luồng giao dịch theo hai kênh.", audience="general")["scan_gate"]["passed"])
+        long_rep = self.scanner.scan_text("Dự án mang lại luồng sinh khí mới cho đơn vị.", profile="all")
+        long_hits = [f.matched_text.casefold() for f in long_rep.findings if f.rule_id == "VIS-RHET-003"]
+        self.assertEqual(long_hits, ["luồng sinh khí mới"])
 
     def test_dim1b_old_tone_and_morphological_variants(self) -> None:
         """Chiều 1b: 100% Recall biến thể dấu thanh cũ/mới và hình thái."""

@@ -102,7 +102,7 @@ _NON_EXEMPT_TRAPS: tuple[str, ...] = (
     "Mặc dù chi phí tăng, ứng dụng vẫn khoác chiếc áo mới.",
     "Trước mắt, quy trình kiểm soát vẫn còn điểm mù về rủi ro.",
     "Tầm nhìn chiến lược 2030 chưa đề cập góc khuất chi phí.",
-    "Cần phân định ranh giới giữa xử lý hành chính và hình sự.",
+    "Cần tách rõ ranh giới giữa xử lý hành chính và hình sự.",
     "Ranh giới giữa quy định quốc gia và thông lệ quốc tế còn mờ.",
     "Phòng Kế toán lập đường ngăn trách nhiệm giữa hai bộ phận.",
     "Yêu cầu kiểm toán phát hiện vết nứt trong quy trình kiểm soát.",

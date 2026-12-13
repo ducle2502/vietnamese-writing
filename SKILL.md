@@ -163,4 +163,4 @@ Required Notice: Copyright 2026 Duc Le (ducle2502) (https://github.com/ducle2502
 
 ## Bảo trì bảng quy tắc và từ vựng
 
-Toàn bộ `2.598` mục từ và `56` quy tắc nằm trong hai tệp CSV chuẩn `UTF-8 BOM` ([data/vocab.csv](data/vocab.csv) và [data/grammar.csv](data/grammar.csv)) để mở chỉnh sửa trực tiếp bằng Excel. Định kỳ hàng quý hoặc hàng năm, chạy `python -B scripts/vi_scanner.py check-maintenance` và rà soát danh sách từ mượn theo [CONTRIBUTING.md](CONTRIBUTING.md).
+Toàn bộ `2.600` mục từ và `56` quy tắc nằm trong hai tệp CSV chuẩn `UTF-8 BOM` ([data/vocab.csv](data/vocab.csv) và [data/grammar.csv](data/grammar.csv)) để mở chỉnh sửa trực tiếp bằng Excel. Định kỳ hàng quý hoặc hàng năm, chạy `python -B scripts/vi_scanner.py check-maintenance` và rà soát danh sách từ mượn theo [CONTRIBUTING.md](CONTRIBUTING.md).

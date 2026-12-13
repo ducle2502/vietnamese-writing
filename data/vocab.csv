@@ -1167,7 +1167,7 @@ xứng tầm đẳng cấp,banned_phrase,VIS-CLICHE-002,Bỏ sáo ngữ quảng 
 định hướng kết quả,banned_phrase,VIS-CLICHE-002,Bỏ sáo ngữ quảng cáo chung chung. Mô tả trực tiếp tính năng hoặc thông số thực tế.,active,Cụm văn mẫu AI
 đọc kỹ lại câu đó một lần nữa,banned_phrase,VIS-CLICHE-004,Bỏ câu hỏi tu từ / câu chốt một dòng tạo kịch tính. Viết câu trần thuật trực tiếp.,active,Khuôn câu AI cố định
 đối tượng mục tiêu,banned_phrase,VIS-CLICHE-001,Tránh lặp lại dày đặc danh từ khẩu hiệu công nghệ ('đối tượng mục tiêu'). Nêu rõ hệ thống và thông số thực tế.,active,Cụm văn mẫu AI (khẩu hiệu trừu tượng)
-đồng bộ hóa,banned_phrase,VIS-RHET-003,"Chỉ giữ với luồng xử lý, tiến trình, giao thức đồng bộ thời gian hoặc cơ sở dữ liệu, chỗ khác thay bằng 'thống nhất cùng thời điểm'.",active,Ẩn dụ dịch sát
+đồng bộ hóa,banned_phrase,VIS-RHET-003,"Chỉ giữ với tiến trình, giao thức đồng bộ thời gian, tệp hoặc cơ sở dữ liệu, chỗ khác thay bằng 'thống nhất cùng thời điểm'.",active,Ẩn dụ dịch sát
 đồng thời,banned_phrase,VIS-FMT-002,Hạn chế mở đầu nhiều câu liên tiếp bằng từ nối 'đồng thời'. Hãy gộp câu hoặc vào trực tiếp chủ ngữ.,active,Cụm văn mẫu AI
 độc bản,banned_phrase,VIS-FMT-004,Tránh xếp liên tiếp các tính từ quảng cáo chung chung. Nêu đặc tính kỹ thuật cụ thể.,active,Cụm văn mẫu AI
 độc nhất vô nhị,banned_phrase,VIS-RHET-002,Bỏ cụm tính từ phóng đại tầm vóc. Thay bằng thông tin định lượng kiểm chứng được.,active,Cụm văn mẫu AI
@@ -2104,7 +2104,7 @@ phép thử của người đọc phản biện,banned_phrase,VIS-TRANS-005,Thay
 chủ thể tổ chức,banned_phrase,VIS-TRANS-005,Thay bằng đơn vị hoặc bộ phận cụ thể.,active,Tránh dịch sát institutional actor
 nhãn bất biến,banned_phrase,VIS-TRANS-005,Thay bằng nhóm phân loại cố định.,active,Tránh dịch sát immutable label
 kho đổ dữ liệu,banned_phrase,VIS-LEX-001,Thay bằng nơi chứa dữ liệu thô chưa lọc.,active,Khẩu ngữ dịch từ data dump
-tường lửa điều tra,banned_phrase,VIS-RHET-003,Thay bằng tách luồng điều tra riêng.,active,Ẩn dụ dịch từ investigation firewall
+tường lửa điều tra,banned_phrase,VIS-RHET-003,Thay bằng tách riêng quy trình điều tra.,active,Ẩn dụ dịch từ investigation firewall
 đường truyền tác động,banned_phrase,VIS-RHET-003,Thay bằng hệ quả kéo theo.,active,Ẩn dụ dịch từ impact transmission channel
 tác động lan truyền,banned_phrase,VIS-RHET-003,Thay bằng hệ quả kéo theo sang các mảng khác.,active,Ẩn dụ dịch từ cascading impact
 trục thống nhất,banned_phrase,VIS-RHET-003,Thay bằng mạch nội dung thống nhất.,active,Ẩn dụ sáo kiểu AI
@@ -2326,11 +2326,11 @@ chặn gắt,banned_phrase,VIS-LEX-001,"Thay bằng 'ngăn chặn nghiêm ngặt
 lọc gắt,banned_phrase,VIS-LEX-001,"Thay bằng 'sàng lọc chặt chẽ', 'áp dụng tiêu chí loại trừ nghiêm ngặt' hoặc nêu rõ điều kiện lọc.",active,Tính từ vật lý dịch sát (Wave 1.5)
 đánh gắt,banned_phrase,VIS-LEX-001,"Thay bằng 'đánh giá nghiêm khắc', 'chấm điểm chặt chẽ' hoặc nêu rõ tiêu chí trừ điểm.",active,Tính từ vật lý dịch sát (Wave 1.5)
 khóa sạch,banned_phrase,VIS-LEX-001,Thay bằng 'khóa toàn bộ' hoặc 'chặn hoàn toàn'.,active,Tính từ vật lý dịch sát (Wave 2 slip fix)
-ranh giới,banned_phrase,VIS-RHET-003,"Tránh dùng từ hoa mỹ kiểu AI. Thay bằng 'phạm vi', 'giới hạn' hoặc nêu rõ tiêu chí phân định.",active,Ẩn dụ dịch sát
+ranh giới,banned_phrase,VIS-RHET-003,"Tránh dùng từ hoa mỹ kiểu AI. Thay bằng 'phạm vi', 'giới hạn' hoặc nêu rõ tiêu chí phân tách.",active,Ẩn dụ dịch sát
 lằn ranh,banned_phrase,VIS-RHET-003,"Tránh ẩn dụ kịch tính. Thay bằng 'mức giới hạn', 'ngưỡng vi phạm' hoặc 'điểm phân biệt'.",active,Ẩn dụ dịch sát
 đường gân,banned_phrase,VIS-RHET-003,"Tránh ẩn dụ lạ tai kiểu AI. Thay bằng 'cấu trúc chính', 'mạch nội dung' hoặc 'trục chính'.",active,Ẩn dụ dịch sát
 đường ngăn,banned_phrase,VIS-RHET-003,Tránh ẩn dụ gượng gạo. Thay bằng 'giới hạn phân tách' hoặc 'phạm vi tách biệt'.,active,Ẩn dụ dịch sát
-đường ranh,banned_phrase,VIS-RHET-003,"Tránh ẩn dụ hoa mỹ. Thay bằng 'phạm vi', 'giới hạn' hoặc 'điểm phân định'.",active,Ẩn dụ dịch sát
+đường ranh,banned_phrase,VIS-RHET-003,"Tránh ẩn dụ hoa mỹ. Thay bằng 'phạm vi', 'giới hạn' hoặc 'tiêu chí phân biệt'.",active,Ẩn dụ dịch sát
 đường biên,banned_phrase,VIS-RHET-003,Tránh ẩn dụ trừu tượng. Thay bằng 'giới hạn phạm vi' hoặc 'ngưỡng tối đa'.,active,Ẩn dụ dịch sát
 vùng xám,banned_phrase,VIS-RHET-003,Tránh lối nói mơ hồ. Nêu rõ điểm 'chưa quy định rõ' hoặc 'chưa đủ căn cứ phân loại'.,active,Ẩn dụ dịch sát
 hố sâu,banned_phrase,VIS-RHET-003,Tránh ẩn dụ phóng đại. Nêu rõ 'chênh lệch lớn' hoặc 'khác biệt đáng kể' kèm số liệu.,active,Ẩn dụ dịch sát
@@ -2544,7 +2544,7 @@ cổng kiểm tra,banned_phrase,VIS-RHET-003,"Chỉ giữ cổng an ninh sân ba
 cờ vàng,banned_phrase,VIS-RHET-003,"Chỉ giữ cờ tín hiệu bãi biển, trường đua, ngược lại thay bằng 'dấu hiệu cần lưu ý'.",active,Vỏ ẩn dụ miễn trừ nghĩa đen hẹp
 cờ xanh,banned_phrase,VIS-RHET-003,"Chỉ giữ cờ tín hiệu bãi biển, trường đua, ngược lại thay bằng 'tín hiệu cho phép tiếp tục'.",active,Vỏ ẩn dụ miễn trừ nghĩa đen hẹp
 cờ đỏ,banned_phrase,VIS-RHET-003,"Chỉ giữ cờ tín hiệu bãi biển, hàng hải hoặc quốc kỳ, ngược lại thay bằng 'dấu hiệu rủi ro cao'.",active,Vỏ ẩn dụ miễn trừ nghĩa đen hẹp
-dòng chảy,banned_phrase,VIS-RHET-003,"Chỉ giữ thủy văn, chất lỏng, ngược lại thay bằng 'luồng di chuyển' hoặc 'diễn biến'.",active,Vỏ ẩn dụ miễn trừ nghĩa đen hẹp
+dòng chảy,banned_phrase,VIS-RHET-003,"Chỉ giữ thủy văn, chất lỏng, ngược lại thay bằng 'hướng di chuyển' hoặc 'diễn biến'.",active,Vỏ ẩn dụ miễn trừ nghĩa đen hẹp
 giao điểm,banned_phrase,VIS-RHET-003,"Chỉ giữ hình học hoặc giao lộ, ngược lại thay bằng 'điểm chung' hoặc 'sự trùng khớp'.",active,Vỏ ẩn dụ miễn trừ nghĩa đen hẹp
 giàn giáo,banned_phrase,VIS-RHET-003,"Chỉ giữ thiết bị thi công xây dựng, ngược lại thay bằng 'bộ khung hỗ trợ tạm'.",active,Vỏ ẩn dụ miễn trừ nghĩa đen hẹp
 gió ngược,banned_phrase,VIS-RHET-003,"Chỉ giữ cho hàng không hoặc khí tượng, ngược lại thay bằng 'trở ngại thị trường'.",active,Vỏ ẩn dụ miễn trừ nghĩa đen hẹp
@@ -2596,4 +2596,6 @@ vắng mặt,banned_phrase,VIS-RHET-003,"Chỉ dùng cho người không dự h�
 đường băng,banned_phrase,VIS-RHET-003,"Chỉ giữ sân bay hàng không, ngược lại thay bằng 'quỹ thời gian dự phòng tài chính'.",active,Vỏ ẩn dụ miễn trừ nghĩa đen hẹp
 đường cong học tập,banned_phrase,VIS-RHET-003,"Chỉ giữ huấn luyện mô hình học máy, ngược lại thay bằng 'thời gian nhân sự làm quen công việc'.",active,Vỏ ẩn dụ miễn trừ nghĩa đen hẹp
 đường ray,banned_phrase,VIS-RHET-003,"Chỉ giữ hạ tầng đường sắt, ngược lại thay bằng 'định hướng kế hoạch'.",active,Vỏ ẩn dụ miễn trừ nghĩa đen hẹp
-đường ống,banned_phrase,VIS-RHET-003,"Chỉ giữ ống dẫn nước, dầu, khí vật lý, ngược lại thay bằng 'luồng xử lý công việc' hoặc 'danh sách khách hàng tiềm năng'.",active,Vỏ ẩn dụ miễn trừ nghĩa đen hẹp
+đường ống,banned_phrase,VIS-RHET-003,"Chỉ giữ ống dẫn nước, dầu, khí vật lý, ngược lại thay bằng 'quy trình xử lý công việc' hoặc 'danh sách khách hàng tiềm năng'.",active,Vỏ ẩn dụ miễn trừ nghĩa đen hẹp
+phân định,banned_phrase,VIS-RHET-003,"Tránh dùng từ kiểu văn mẫu AI. Thay bằng 'tách rõ', 'chia rõ', 'phân biệt' hoặc 'quy định rõ'.",active,Từ sáo rỗng AI
+luồng,banned_phrase,VIS-RHET-003,"Tránh dùng từ dịch sát kiểu AI. Thay bằng 'quy trình', 'trình tự', 'nhánh xử lý', 'kênh' hoặc 'hướng di chuyển'.",active,Ẩn dụ dịch sát

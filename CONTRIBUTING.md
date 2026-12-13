@@ -22,7 +22,7 @@ Mỗi quy tắc mới trong [scripts/vi_scanner.py](scripts/vi_scanner.py) cần
 
 1. Không ghi cố định dữ liệu nội bộ: Tuyệt đối không đưa tên hệ thống, mã bảng riêng, tên phòng ban hay số liệu dự án vào mã nguồn chung. Các quy tắc đặc thù của riêng tổ chức phải nạp qua tham số `--custom-rules <tệp.json>`.
 2. Khớp tuyến tính an toàn: Biểu thức chính quy không chứa lượng từ lồng nhau gây treo máy trên văn bản dài. Mọi quy tắc phải qua bài kiểm thử chuỗi lặp hơn `200.000` ký tự dưới `500 ms` trong [tests/test_repo_and_limits.py](tests/test_repo_and_limits.py).
-3. Phân định rõ ngữ cảnh ngoại lệ (`exempt_profiles`): Một câu có thể gượng gạo trong tin bài chung (`general`) nhưng hoàn toàn hợp lệ trong hợp đồng pháp lý (`legal`) hay bài báo khoa học (`academic`). Khai báo rõ `applicable_profiles` và `exempt_profiles`.
+3. Quy định rõ ngữ cảnh ngoại lệ (`exempt_profiles`): Một câu có thể gượng gạo trong tin bài chung (`general`) nhưng hoàn toàn hợp lệ trong hợp đồng pháp lý (`legal`) hay bài báo khoa học (`academic`). Khai báo rõ `applicable_profiles` và `exempt_profiles`.
 4. Ví dụ sửa mẫu phải tự qua máy quét: Mọi `better_example` của quy tắc mới phải đạt `0` lỗi ở chế độ `all` và bảo toàn đủ số liệu, phủ định, điều kiện so với `bad_example`.
 
 ## 3. Quy trình cập nhật từ vựng và quy tắc trên CSV

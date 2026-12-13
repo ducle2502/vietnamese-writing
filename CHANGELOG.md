@@ -149,8 +149,8 @@ Tệp này ghi lại các thay đổi chính của dự án theo chuẩn [Keep a
 - Thêm chín quy tắc: `VIS-RHET-008`, `VIS-RHET-009`, `VIS-FMT-007`, `VIS-FMT-008`, `VIS-STRUCT-003`, `VIS-TRANS-011`, `VIS-TRANS-012`, `VIS-TRANS-013` và `VIS-TRANS-014`.
 - Thêm cột `source_status` cho `grammar.csv` với ba giá trị `verified`, `missing`, `internal`, không tự gán `internal`.
 - Bổ sung `references/pattern-bank.md` tổng hợp khuôn câu AI và dịch thô, mở rộng `references/voice-and-argument-patterns.md` với quy trình biên tập và sổ tay giọng văn.
-- Phân loại giọng văn sinh thêm `MULTI_READER_ASSURANCE` khi có ít nhất `2` nhãn bằng chứng hoặc cấu trúc phân luồng người đọc.
-- Thêm metric đếm nhãn bằng chứng và cấu trúc phân luồng người đọc vào hồ sơ DHDNA.
+- Phân loại giọng văn sinh thêm `MULTI_READER_ASSURANCE` khi có ít nhất `2` nhãn bằng chứng hoặc cấu trúc phân nhóm người đọc.
+- Thêm metric đếm nhãn bằng chứng và cấu trúc phân nhóm người đọc vào hồ sơ DHDNA.
 
 ### Thay đổi (Changed)
 

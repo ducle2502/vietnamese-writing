@@ -418,7 +418,7 @@ def _check_mermaid_labels(rule: RuleDefinition, buf: _ScanBuffer, no_en_text: st
                         buf,
                         block.start(1) + m_label.start(1),
                         label[:100],
-                        custom_suggestion="Nhãn đường nối sơ đồ Mermaid nên gọn trong 2–8 từ, nêu đúng luồng dữ liệu.",
+                        custom_suggestion="Nhãn đường nối sơ đồ Mermaid nên gọn trong 2–8 từ, nêu đúng hướng dữ liệu.",
                     )
                 )
     return findings

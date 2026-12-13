@@ -88,7 +88,7 @@ _STACKED_HEDGING_RE = stdlib_re.compile(
 )
 _EVIDENCE_LABEL_RE = stdlib_re.compile(r"(?i)\[\s*(?:FACT|CLAIM|INFERENCE|GAP|RISK|DECISION|MÂU\s+THUẪN)\s*\]")
 _READER_ROUTING_RE = stdlib_re.compile(
-    r"(?i)\b(?:phân\s+luồng\s+người\s+đọc|kết\s+luận\s+cấp\s+[abc]|"
+    r"(?i)\b(?:phân\s+(?:luồng|nhóm)\s+người\s+đọc|kết\s+luận\s+cấp\s+[abc]|"
     r"bản\s+(?:hội\s+đồng|ban\s+chỉ\s+đạo|quản\s+trị|kỹ\s+thuật)|"
     r"cấp\s+(?:phê\s+duyệt|điều\s+hành|kỹ\s+thuật))\b"
 )

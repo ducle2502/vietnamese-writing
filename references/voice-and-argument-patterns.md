@@ -298,7 +298,7 @@ Bảng truy vết tối thiểu gồm năm cột.
 | `E02` | Tỷ lệ tham gia | `[CLAIM]` | Báo cáo tự cập nhật của đơn vị | Chưa kiểm chứng |
 | `E03` | Nguyên nhân chênh lệch | `[INFERENCE]` | Nhật ký và phép tính đối chiếu | Cần kiểm tra lại |
 
-Phân luồng người đọc theo ba cấp: cấp phê duyệt nhận kết luận và điều kiện dừng, cấp điều hành nhận đối sánh và kiến nghị, cấp kỹ thuật nhận mã lỗi và phụ lục. Mỗi cấp chỉ đọc phần phục vụ quyết định của mình.
+Phân nhóm người đọc theo ba cấp: cấp phê duyệt nhận kết luận và điều kiện dừng, cấp điều hành nhận đối sánh và kiến nghị, cấp kỹ thuật nhận mã lỗi và phụ lục. Mỗi cấp chỉ đọc phần phục vụ quyết định của mình.
 
 ### 7.5. Cổng và quyết định
 
@@ -309,7 +309,7 @@ G0  Điều kiện tiên quyết, tài liệu vận hành đã duyệt, mốc ch
 G1  Sau nạp dữ liệu: bảng kiểm soát tệp, nhật ký nạp và bản ghi bị từ chối.
 G2  Sau đối soát: cân đối sổ cái, đối soát từng tầng và chữ ký đồng phê duyệt.
 G3  Sau chạy xử lý cuối ngày đầu tiên: chuyển ngày, lỗi tồn đọng và bút toán dồn tích.
-G4  Sau kiểm thử vận hành: luồng trọng yếu, kênh số và quyết định mở hoặc quay lui.
+G4  Sau kiểm thử vận hành: giao dịch trọng yếu, kênh số và quyết định mở hoặc quay lui.
 ```
 
 Bảy lớp đối soát dữ liệu, không dùng tổng ròng để kết luận khớp đúng.
@@ -333,7 +333,7 @@ SL03  Thiếu chữ ký đồng phê duyệt của kế toán và quản trị r
 SL04  Sổ cái mất cân đối.
 SL05  Bút toán dồn tích sai kỳ hoặc sai lãi suất.
 SL06  Sự cố nghiêm trọng chưa đóng.
-SL07  Luồng giao dịch trọng yếu chưa kiểm thử đầu cuối.
+SL07  Giao dịch trọng yếu chưa kiểm thử đầu cuối.
 SL08  Kênh số chưa đạt kiểm thử chịu tải.
 SL09  Chưa có kết quả kiểm thử lại của lỗi nghiêm trọng.
 SL10  Chưa đối soát dữ liệu chuyển đổi theo đơn vị.
@@ -359,7 +359,7 @@ ER06  Chữ ký đồng phê duyệt của kế toán và quản trị rủi ro.
 ER07  Nhật ký chạy xử lý cuối ngày.
 ER08  Danh mục lỗi nghiêm trọng và trạng thái đóng.
 ER09  Biên bản kiểm thử lại có xác nhận của đơn vị.
-ER10  Kết quả kiểm thử đầu cuối luồng trọng yếu.
+ER10  Kết quả kiểm thử đầu cuối giao dịch trọng yếu.
 ER11  Báo cáo kiểm thử chịu tải kênh số.
 ER12  Kế hoạch quay lui đã diễn tập.
 ER13  Danh mục thay đổi cấu hình trước mốc chuyển đổi.

@@ -6,7 +6,12 @@ import math
 import re as stdlib_re
 from typing import TYPE_CHECKING
 
-from _vi_context_and_echo import is_lex001_context_exempt, is_trans015_context_exempt
+from _vi_context_and_echo import (
+    is_lex001_context_exempt,
+    is_trans005_them_exempt,
+    is_trans012_context_exempt,
+    is_trans015_context_exempt,
+)
 from _vi_masker import SemanticMasker, make_finding, sentence_around
 from _vi_norm_checks import (
     check_inline_two_word_openers,
@@ -125,16 +130,24 @@ def _is_direct_slice_exempt(rule_id: str, target_text: str, start: int, end: int
     if rule_id in ("VIS-CLICHE-001", "VIS-CLICHE-004") and _EX_ATTRIB_HEAD_RE.match(matched):
         return bool(_EX_RHET005_TAIL_RE.match(target_text[end : end + 45]))
     if rule_id == "VIS-TRANS-005":
-        return low.startswith("hỗ trợ ") and target_text[end : end + 2] == ", "
+        return (low == "hỗ trợ thêm" and is_trans005_them_exempt(target_text, start, end)) or (
+            low.startswith("hỗ trợ ") and target_text[end : end + 2] == ", "
+        )
     return rule_id == "VIS-TRANS-007" and low.startswith("tuy nhiên")
+
+
+_CTX_EXEMPT_HOOKS = {
+    "VIS-LEX-001": is_lex001_context_exempt,
+    "VIS-TRANS-012": is_trans012_context_exempt,
+    "VIS-TRANS-015": is_trans015_context_exempt,
+}
 
 
 def is_linguistically_exempt(rule_id: str, target_text: str, start: int, end: int) -> bool:
     """Các trường hợp loại trừ phổ quát về mặt ngôn ngữ học (không gắn tên riêng dự án)."""
     res = False
-    if rule_id in ("VIS-LEX-001", "VIS-TRANS-015"):
-        fn = is_lex001_context_exempt if rule_id == "VIS-LEX-001" else is_trans015_context_exempt
-        res = fn(target_text, start, end)
+    if (ctx_fn := _CTX_EXEMPT_HOOKS.get(rule_id)) is not None:
+        res = ctx_fn(target_text, start, end)
     elif rule_id in _LINGUISTIC_EXEMPT_RULES:
         hook = {"VIS-STRUCT-001": is_r021_exempt, "VIS-TRANS-004": is_r038_exempt, "VIS-TRANS-008": is_r040_exempt}.get(
             rule_id

@@ -72,15 +72,15 @@ _GAT_SENSORY_SUBJ_RE = stdlib_re.compile(
 _GAT_FAKE_COMPOUND_RE = stdlib_re.compile(r"(?i)(?:trà[ \t]+sữa|điện[ \t]+gió|đèn[ \t]+đường|quán[ \t]+cà[ \t]+phê)")
 
 _CHAT_CHOP_NEXT = _wset("cây hạ phá chém thịt gỗ cành tre củi đứt đôi xương gà")
-_CHAT_UNCOND_PREV = _wset("buộc trói vặn ôm khép")
+_CHAT_UNCOND_PREV = _wset("buộc trói vặn ôm khép bám")
 _CHAT_PAIRED_PREV = _wset("đóng nắm kẹp siết khóa khoá đậy cài bịt xiết")
 _CHAT_PHYS_OBJ_RE = stdlib_re.compile(
     r"(?i)(?:ốc|bu[- ]?lông|cửa|cổng|nắp|van|dây|tay|vết[ \t]+thương|tủ|két|bản[ \t]+lề|vít|"
     r"xe|phòng|ổ[ \t]+khóa|ổ[ \t]+khoá|chốt|khe[ \t]+hở)"
 )
 _CHAT_ABSTRACT_AFTER_RE = stdlib_re.compile(
-    r"(?i)^[ \t]+(?:trách[ \t]+nhiệm|ngân[ \t]+sách|quy[ \t]+trình|điều[ \t]+kiện|"
-    r"hạn[ \t]+mức|kỷ[ \t]+luật|tiêu[ \t]+chí|chính[ \t]+sách)"
+    r"(?i)^[ \t]+(?:trách[ \t]+nhiệm|ngân[ \t]+sách|quy[ \t]+trình|điều[ \t]+kiện|hạn[ \t]+mức|kỷ[ \t]+luật|"
+    r"tiêu[ \t]+chí|chính[ \t]+sách|mục[ \t]+tiêu|kế[ \t]+hoạch|tiến[ \t]+độ|lộ[ \t]+trình|chỉ[ \t]+tiêu)"
 )
 _CHAT_MACRO_AFTER_RE = stdlib_re.compile(
     r"(?i)^[ \t]+(?:chính[ \t]+sách[ \t]+(?:tiền[ \t]+tệ|tài[ \t]+khóa|tài[ \t]+khoá)|"
@@ -231,7 +231,7 @@ def _is_chat_exempt(text: str, s: int, e: int) -> bool:
     prev_w, prev_start = _prev_word(text, s)
     if prev_w in _CHAT_UNCOND_PREV:
         return not (
-            prev_w in {"buộc", "trói", "khép"}
+            prev_w in {"buộc", "trói", "khép", "bám"}
             and _match_boundary_at_start(_CHAT_ABSTRACT_AFTER_RE, _clause_slice(text, e, 28, backward=False))
         )
     if prev_w in _CHAT_PAIRED_PREV and (

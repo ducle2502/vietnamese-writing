@@ -24,8 +24,7 @@ def _wset(raw: str) -> frozenset[str]:
 
 
 _CHECK_SHORTHAND_PATTERN = (
-    r"(?i)(?:kiểm[ \t]+(?:xét|chéo|lại|số[ \t]+liệu|hồ[ \t]+sơ|bản[ \t]+ghép|lỗi)|"
-    r"đối[ \t]+khớp|"
+    r"(?i)(?:kiểm[ \t]+(?:xét|chéo|lại|số[ \t]+liệu|hồ[ \t]+sơ|bản[ \t]+ghép|lỗi)|đối[ \t]+khớp|"
     r"dò[ \t]+(?:lỗi|số[ \t]+liệu|bảng|hồ[ \t]+sơ|chứng[ \t]+từ|lại|từng[ \t]+dòng)|"
     r"soi[ \t]+(?:lỗi|kỹ|hồ[ \t]+sơ|số[ \t]+liệu|chứng[ \t]+từ|báo[ \t]+cáo|bảng|từng[ \t]+dòng|gắt|sạn)|"
     r"khớp[ \t]+(?:số[ \t]+liệu|số|sổ|bảng|chứng[ \t]+từ|hồ[ \t]+sơ|dữ[ \t]+liệu|hai[ \t]+bảng|lại)|"
@@ -39,43 +38,37 @@ _XET_PATTERN = (
     r"(?i)xét[ \t]+(?:lại|đề[ \t]+xuất|phương[ \t]+án|hồ[ \t]+sơ|kế[ \t]+hoạch|hạn[ \t]+mức|đơn|kiến[ \t]+nghị)"
 )
 _THAM_PATTERN = (
-    r"(?i)thẩm[ \t]+(?:hồ[ \t]+sơ|phương[ \t]+án|dự[ \t]+án|báo[ \t]+cáo|"
-    r"tài[ \t]+sản|giá|lại|kỹ|hạn[ \t]+mức|tín[ \t]+dụng|khoản[ \t]+vay)"
+    r"(?i)thẩm[ \t]+(?:hồ[ \t]+sơ|phương[ \t]+án|dự[ \t]+án|báo[ \t]+cáo|tài[ \t]+sản|giá|lại|kỹ|"
+    r"hạn[ \t]+mức|tín[ \t]+dụng|khoản[ \t]+vay)"
 )
 _DUYET_PATTERN = (
-    r"(?i)duyệt[ \t]+(?:lại|hồ[ \t]+sơ|chi|ngân[ \t]+sách|hạn[ \t]+mức|báo[ \t]+cáo|"
-    r"tờ[ \t]+trình|phương[ \t]+án|kế[ \t]+hoạch|đề[ \t]+xuất|dự[ \t]+toán|chuyển|dừng|"
-    r"cấp|tăng|giảm|bổ[ \t]+sung|gia[ \t]+hạn|miễn|khoản[ \t]+vay|giao[ \t]+dịch|đơn|hợp[ \t]+đồng|chứng[ \t]+từ)"
+    r"(?i)duyệt[ \t]+(?:lại|hồ[ \t]+sơ|chi|ngân[ \t]+sách|hạn[ \t]+mức|báo[ \t]+cáo|tờ[ \t]+trình|"
+    r"phương[ \t]+án|kế[ \t]+hoạch|đề[ \t]+xuất|dự[ \t]+toán|chuyển|dừng|cấp|tăng|giảm|"
+    r"bổ[ \t]+sung|gia[ \t]+hạn|miễn|khoản[ \t]+vay|giao[ \t]+dịch|đơn|hợp[ \t]+đồng|chứng[ \t]+từ)"
 )
 _TRINH_DUYET_PATTERN = r"(?i)trình[ \t]+duyệt"
 _CHOT_PATTERN = (
-    r"(?i)chốt[ \t]+(?:lại|hạ|số[ \t]+liệu|số|báo[ \t]+cáo|hồ[ \t]+sơ|nội[ \t]+dung|"
-    r"kết[ \t]+luận|tỷ[ \t]+lệ|lịch[ \t]+trình|lịch|thời[ \t]+hạn|mốc|tiến[ \t]+độ|"
-    r"ngân[ \t]+sách|đánh[ \t]+giá|một[ \t]+đầu[ \t]+mối|đầu[ \t]+mối|phạm[ \t]+vi|"
-    r"phương[ \t]+án|kế[ \t]+hoạch|danh[ \t]+sách|hạn[ \t]+mức|đơn[ \t]+giá|giá|"
+    r"(?i)chốt[ \t]+(?:lại|hạ|số[ \t]+liệu|số|báo[ \t]+cáo|hồ[ \t]+sơ|nội[ \t]+dung|kết[ \t]+luận|tỷ[ \t]+lệ|"
+    r"lịch[ \t]+trình|lịch|thời[ \t]+hạn|mốc|tiến[ \t]+độ|ngân[ \t]+sách|đánh[ \t]+giá|một[ \t]+đầu[ \t]+mối|"
+    r"đầu[ \t]+mối|phạm[ \t]+vi|phương[ \t]+án|kế[ \t]+hoạch|danh[ \t]+sách|hạn[ \t]+mức|đơn[ \t]+giá|giá|"
     r"hợp[ \t]+đồng|phương[ \t]+hướng|hạng[ \t]+mục|nhân[ \t]+sự|ngày|giờ|doanh[ \t]+thu)"
 )
 _VUONG_PATTERN = (
-    r"(?i)vướng[ \t]+(?:tiến[ \t]+độ|hồ[ \t]+sơ|khâu|chỗ|khoản|điều|luật|"
-    r"nghị[ \t]+định|thông[ \t]+tư|quy[ \t]+định|thẩm[ \t]+quyền|thu[ \t]+nợ|"
-    r"pháp[ \t]+lý|thủ[ \t]+tục|ngân[ \t]+sách|kỹ[ \t]+thuật|nhân[ \t]+sự|"
-    r"cơ[ \t]+chế|chính[ \t]+sách|quy[ \t]+trình|giấy[ \t]+tờ|ở)"
+    r"(?i)vướng[ \t]+(?:tiến[ \t]+độ|hồ[ \t]+sơ|khâu|chỗ|khoản|điều|luật|nghị[ \t]+định|thông[ \t]+tư|"
+    r"quy[ \t]+định|thẩm[ \t]+quyền|thu[ \t]+nợ|pháp[ \t]+lý|thủ[ \t]+tục|ngân[ \t]+sách|kỹ[ \t]+thuật|"
+    r"nhân[ \t]+sự|cơ[ \t]+chế|chính[ \t]+sách|quy[ \t]+trình|giấy[ \t]+tờ|ở)"
 )
 _CAP_SO_PATTERN = (
-    r"(?i)cấp[ \t]+số[ \t]+(?:cho|tài[ \t]+chính|báo[ \t]+cáo|ngân[ \t]+sách|"
-    r"doanh[ \t]+thu|chi[ \t]+phí|dư[ \t]+nợ|liệu|sang|lên|về|kế[ \t]+toán)"
+    r"(?i)cấp[ \t]+số[ \t]+(?:cho|tài[ \t]+chính|báo[ \t]+cáo|ngân[ \t]+sách|doanh[ \t]+thu|chi[ \t]+phí|"
+    r"dư[ \t]+nợ|liệu|sang|lên|về|kế[ \t]+toán)"
 )
 _SEP_PATTERN = r"(?i)(?:trình|xin|báo|gửi|hỏi)[ \t]+sếp"
 _COLLOQUIAL_VERB_PATTERN = (
-    r"(?i)(?:gọt[ \t]+(?:câu|chữ|văn|lại|bài|đoạn|ngắn)|"
-    r"nhặt[ \t]+(?:lỗi|sạn)|bắt[ \t]+(?:lỗi|sạn)|"
-    r"chạy[ \t]+lại[ \t]+(?:số[ \t]+liệu|báo[ \t]+cáo|bảng)|"
-    r"kéo[ \t]+(?:số[ \t]+liệu|dữ[ \t]+liệu|báo[ \t]+cáo)|"
-    r"đổ[ \t]+(?:dữ[ \t]+liệu|số[ \t]+liệu)|"
-    r"gom[ \t]+(?:số[ \t]+liệu|dữ[ \t]+liệu|hồ[ \t]+sơ|báo[ \t]+cáo)|"
-    r"đẩy[ \t]+(?:tiến[ \t]+độ|hồ[ \t]+sơ|việc|công[ \t]+việc)|"
+    r"(?i)(?:gọt[ \t]+(?:câu|chữ|văn|lại|bài|đoạn|ngắn)|nhặt[ \t]+(?:lỗi|sạn)|bắt[ \t]+(?:lỗi|sạn)|"
+    r"chạy[ \t]+lại[ \t]+(?:số[ \t]+liệu|báo[ \t]+cáo|bảng)|kéo[ \t]+(?:số[ \t]+liệu|dữ[ \t]+liệu|báo[ \t]+cáo)|"
+    r"đổ[ \t]+(?:dữ[ \t]+liệu|số[ \t]+liệu)|gom[ \t]+(?:số[ \t]+liệu|dữ[ \t]+liệu|hồ[ \t]+sơ|báo[ \t]+cáo)|"
+    r"đẩy[ \t]+(?:tiến[ \t]+độ|hồ[ \t]+sơ|việc|công[ \t]+việc)|(?:vá|bịt)[ \t]+lỗ[ \t]+hổng|"
     r"ép[ \t]+(?:tiến[ \t]+độ|thời[ \t]+hạn|hạn|chỉ[ \t]+tiêu|doanh[ \t]+số)|"
-    r"(?:vá|bịt)[ \t]+lỗ[ \t]+hổng|"
     r"gài[ \t]+(?:điều[ \t]+khoản|ràng[ \t]+buộc|bẫy|câu[ \t]+chữ))"
 )
 
@@ -92,8 +85,8 @@ _GON_VERBS = (
     r"cắt|viết|chốt|gom|tóm|gói|gộp|ghi|giữ|sửa|nằm|lọc|tách|nén|siết|kh[oó][aá]|báo|đóng|chạy|bóp|vẽ|"
     r"kết|chặn|đổi|xoay|chia|đặt|bó|dọn|xếp|xén|tỉa|gọt|kê|đánh|lập|làm|đưa|ép|dồn|bọc|quấn|kéo|nhét|"
     r"lược|chuyển|trích|nói|nêu|chỉnh|rà|soát|kể|đọc|x[oó][aá]|gỡ|bỏ|cất|gấp|cuộn|ghép|nối|dựng|bày|"
-    r"xây|giải|xử|trình|duyệt|nhóm|chọn|ôm|hốt|nuốt|túm|cô|khép|kết[ \t]+thúc|dẹp|quét|gắn|ghim|"
-    r"nắm|tinh[ \t]+giản|sáp[ \t]+nhập|đúc[ \t]+kết|chắt[ \t]+lọc"
+    r"xây|giải|xử|trình|duyệt|nhóm|chọn|ôm|hốt|nuốt|túm|cô|khép|dẹp|quét|gắn|kết[ \t]+thúc|ghim|nắm|"
+    r"tinh[ \t]+giản|sáp[ \t]+nhập|đúc[ \t]+kết|chắt[ \t]+lọc"
 )
 _VERB_GON_PATTERN = (
     rf"(?i)(?:(?:{_GON_VERBS})(?:[ \t]+(?:lại|bớt))?(?:[ \t]+(?:cho|chặt))?"
@@ -142,11 +135,19 @@ def _build_gon_valid_prev_words() -> frozenset[str]:
 
 _VERB_GON_END_RE = compile_rule_regex(rf"{_VERB_GON_PATTERN}$")
 _GON_VALID_PREV_WORDS = _build_gon_valid_prev_words()
+_CHOT_MARKET_CTX_RE = stdlib_re.compile(
+    r"(?i)(?:\b(?:vàng|dầu|xăng|cổ\s+phiếu|chứng\s+khoán|hợp\s+đồng\s+giao|phiên\s+(?:khớp\s+lệnh|giao\s+dịch)|"
+    r"sàn\s+(?:hose|hnx|upcom|new\s+york|london|giao\s+dịch\s+hàng\s+hóa)|usd/(?:ounce|thùng|tấn|kg)|ounce)\b|"
+    r"đồng/(?:lít|kg|tấn|cái))"
+)
+_GON_ARREST_CTX_RE = stdlib_re.compile(
+    r"(?i)\b(?:công\s+an|cảnh\s+sát|trinh\s+sát|cơ\s+quan\s+điều\s+tra|biên\s+phòng|băng\s+(?:trộm|cướp|nhóm|đảng)|"
+    r"tên\s+(?:trộm|cướp)|tội\s+phạm|nghi\s+phạm|hung\s+thủ|kẻ\s+(?:trộm|cướp|gian)|ma\s+túy|buôn\s+lậu|truy\s+nã|"
+    r"ổ\s+nhóm|đường\s+dây\s+(?:ma\s+túy|buôn\s+lậu|cá\s+độ|lừa\s+đảo|tội\s+phạm|trộm|cướp))\b"
+)
 _GON_NEXT_ADJS = _wset("gàng nhẹ gẽ ghẽ")
-_GON_PHYS_VERB_PREFIXES: tuple[str, ...] = (
-    *(f"{v} " for v in _wset("xếp dọn dẹp gấp cuộn cất bó kê dựng quấn bọc nằm tỉa xén gọt")),
-    "sắp xếp ",
-    "thu xếp ",
+_GON_PHYS_VERB_PREFIXES: tuple[str, ...] = tuple(
+    f"{v} " for v in (*_wset("xếp dọn dẹp gấp cuộn cất bó kê dựng quấn bọc nằm tỉa xén gọt"), "sắp xếp", "thu xếp")
 )
 _GON_PHYS_VERB_RE = stdlib_re.compile(
     r"(?i)\b(?:xếp|dọn|dẹp|gấp|cuộn|cất|bó|kê|dựng|quấn|bọc|tỉa|xén|nhặt|cắt[ \t]+tóc|sắp[ \t]+xếp|thu[ \t]+xếp)\b"
@@ -156,15 +157,16 @@ _GON_PHYS_OBJ_RE = stdlib_re.compile(
     r"hàng[ \t]+h[oó][aá]|phòng[ \t]+(?:họp|làm[ \t]+việc|ngủ|khách|kho)|nhà[ \t]+(?:cửa|kho|xưởng)|tủ|kệ|"
     r"giấy[ \t]+tờ|hồ[ \t]+sơ[ \t]+giấy|quần[ \t]+áo|dây[ \t]+(?:cáp|điện|mạng)|thiết[ \t]+bị|ghế|"
     r"xe[ \t]+(?:đạp|đẩy|máy)|đồ[ \t]+(?:dùng|đạc|chơi)|dụng[ \t]+cụ|máy[ \t]+móc|bạt|lều|sân[ \t]+bãi|xưởng|"
-    r"giường|chăn[ \t]+màn|tóc|cành|cỏ|râu|móng|thùng|túi[ \t]+(?:áo|quần|xách)|lòng[ \t]+bàn[ \t]+tay|"
-    r"ba[ \t]+lô|vali|giỏ|rổ|phong[ \t]+bì|lá[ \t]+thư|bó[ \t]+rau|rau|tường)\b"
+    r"giường|chăn[ \t]+màn|tóc|cành|cỏ|râu|móng|thùng|túi[ \t]+(?:áo|quần|xách)|lòng[ \t]+bàn[ \t]+tay|ba[ \t]+lô|"
+    r"vali|giỏ|rổ|phong[ \t]+bì|lá[ \t]+thư|bó[ \t]+rau|rau|tường|bao[ \t]+tải)\b"
 )
 _GON_ABS_VETO_RE = stdlib_re.compile(
     r"(?i)\b(?:dữ[ \t]+liệu|báo[ \t]+cáo|văn[ \t]+bản|quy[ \t]+trình|ý[ \t]+tưởng|nội[ \t]+dung|thông[ \t]+tin|"
     r"chiến[ \t]+lược|kế[ \t]+hoạch|câu[ \t]+chữ|đoạn[ \t]+(?:văn|mở[ \t]+đầu)|mã[ \t]+nguồn|hạng[ \t]+mục|"
-    r"mục[ \t]+tiêu|nhiệm[ \t]+vụ|tài[ \t]+liệu|thủ[ \t]+tục|nhân[ \t]+sự|chế[ \t]+độ|khiếu[ \t]+nại|"
-    r"quy[ \t]+chế|họp[ \t]+báo|phương[ \t]+án|phụ[ \t]+lục|chương[ \t]+trình|tất[ \t]+cả|toàn[ \t]+bộ|"
-    r"chi[ \t]+phí|ngân[ \t]+sách|hạn[ \t]+mức|khối[ \t]+lượng|phạm[ \t]+vi|tiến[ \t]+độ)\b"
+    r"mục[ \t]+tiêu|nhiệm[ \t]+vụ|tài[ \t]+liệu|thủ[ \t]+tục|nhân[ \t]+sự|chế[ \t]+độ|khiếu[ \t]+nại|quy[ \t]+chế|"
+    r"họp[ \t]+báo|phương[ \t]+án|phụ[ \t]+lục|chương[ \t]+trình|tất[ \t]+cả|toàn[ \t]+bộ|chi[ \t]+phí|ngân[ \t]+sách|"
+    r"hạn[ \t]+mức|khối[ \t]+lượng|phạm[ \t]+vi|tiến[ \t]+độ|kiểm[ \t]+toán|phê[ \t]+duyệt|sơ[ \t]+đồ|chứng[ \t]+từ|"
+    r"tài[ \t]+khoản|danh[ \t]+mục|khoản[ \t]+mục)\b"
 )
 _GON_NOUN_VERBS = frozenset({"báo cáo", "cấu trúc", "kết luận", "phân tích", "thiết kế", "tổ chức"})
 _GON_NOUN_DETS = frozenset({"bản", "bài", "bộ", "một", "các", "những", "của", "phần", "có"})
@@ -256,12 +258,7 @@ def _emit_tone_warning(
 ) -> Finding:
     pos, end = span
     finding = mk_fn(
-        rule,
-        buf,
-        pos,
-        buf.raw_text[pos:end],
-        custom_suggestion=hint,
-        override_profiles=_SHORTHAND_PROFILE_VALUES,
+        rule, buf, pos, buf.raw_text[pos:end], custom_suggestion=hint, override_profiles=_SHORTHAND_PROFILE_VALUES
     )
     finding.severity = Severity.WARNING.value
     return finding
@@ -353,6 +350,14 @@ def _resolve_colloquial(text: str, s: int, e: int) -> tuple[int, int] | None:
     return (s, e)
 
 
+def _resolve_chot(text: str, s: int, e: int) -> tuple[int, int] | None:
+    if _prev_word(text, s)[0] in _CHOT_EX_PREV:
+        return None
+    if " ".join(text[s:e].split()).casefold() == "chốt giá" and _CHOT_MARKET_CTX_RE.search(clause_around(text, s, e)):
+        return None
+    return (s, e)
+
+
 def _make_prev_exempt_resolver(ex_prev: frozenset[str]) -> Callable[[str, int, int], tuple[int, int] | None]:
     def _resolve(text: str, s: int, e: int) -> tuple[int, int] | None:
         return None if ex_prev and _prev_word(text, s)[0] in ex_prev else (s, e)
@@ -377,7 +382,7 @@ _SHORTHAND_SPECS: tuple[
     (("thẩm",), compile_rule_regex(_THAM_PATTERN), _make_prev_exempt_resolver(_THAM_EX_PREV), _HINT_WORK_VERB),
     (("duyệt",), compile_rule_regex(_DUYET_PATTERN), _make_prev_exempt_resolver(_DUYET_EX_PREV), _HINT_WORK_VERB),
     (("duyệt",), compile_rule_regex(_TRINH_DUYET_PATTERN), _resolve_trinh_duyet, _HINT_WORK_VERB),
-    (("chốt",), compile_rule_regex(_CHOT_PATTERN), _make_prev_exempt_resolver(_CHOT_EX_PREV), _HINT_WORK_VERB),
+    (("chốt",), compile_rule_regex(_CHOT_PATTERN), _resolve_chot, _HINT_WORK_VERB),
     (("vướng",), compile_rule_regex(_VUONG_PATTERN), _make_prev_exempt_resolver(frozenset()), _HINT_WORK_VERB),
     (("cấp",), compile_rule_regex(_CAP_SO_PATTERN), _make_prev_exempt_resolver(_CAP_SO_EX_PREV), _HINT_WORK_VERB),
     (("sếp",), compile_rule_regex(_SEP_PATTERN), _make_prev_exempt_resolver(frozenset()), _HINT_WORK_VERB),
@@ -424,6 +429,8 @@ def _resolve_verb_gon(text: str, s: int, e: int) -> tuple[int, int] | None:
     ):
         return None
     clause = clause_around(text, s, e).casefold()
+    if matched in {"tóm gọn", "hốt gọn"} and _GON_ARREST_CTX_RE.search(clause) and not _GON_ABS_VETO_RE.search(clause):
+        return None
     is_phys_verb = any(matched.startswith(v) for v in _GON_PHYS_VERB_PREFIXES)
     tail18 = text[e : e + 18].casefold()
     tail_phys = is_phys_verb and bool(_GON_PHYS_OBJ_RE.search(tail18)) and not _GON_ABS_VETO_RE.search(tail18)

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from _vi_masker import make_finding, sentence_around
 from _vi_metaphor_ctx import LITERAL_METAPHOR_CTX, is_metaphor_literally_exempt
 from _vi_regex_anchors import safe_lower_preserve_len
+from _vi_text_norm import clause_around
 
 if TYPE_CHECKING:
     from _vi_phrase_matcher import PhraseEntry
@@ -59,6 +60,41 @@ _DON_BAY_VALID_TAIL_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
 _PHYSICAL_STRAIGHT_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?i)\b(?:mét|km|ngã\s+tư|ngã\s+ba|rẽ\s+(?:trái|phải)|đường\s+thẳng|phía\s+trước|"
     r"ra\s+(?:sân|đường|vườn|biển|hành\s+lang|mặt\s+phố))\b"
+)
+_VAO_THANG_PHYS_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
+    r"(?i)^\s+(?:nhà(?:\s+riêng)?|phòng\s+(?:khám|bệnh|ngủ|trọ|cấp\s+cứu)|"
+    r"cửa|cổng|sân|kho|xưởng|bệnh\s+viện|cấp\s+cứu)\b"
+)
+_THUC_CHUNG_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
+    r"(?i)\b(?:chủ\s+nghĩa|triết\s+học|trường\s+phái)\s+thực\s+chứng\b"
+)
+_NHA_VALID_COMPOUND_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
+    r"(?i)^\s*(?:trang|khoa|sĩ|sỹ|chu|đam|phiến|trượng|vệ|tập|lệ)\b"
+)
+_NHA_TAY_BAN_PREV_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"(?i)\btây\s+ban\s+$")
+_NHA_PUNCT_AFTER_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"^\s*[,!?]")
+_CUNG_COMPOUND_TAIL_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"(?i)^\s+(?:nhắc|cáp|rắn|cỏi|đầu)\b")
+_TRANS012_PREV_WORDS_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"(?:([A-Za-zÀ-ỹĐđ]+)\s+)?([A-Za-zÀ-ỹĐđ]+)\s+$")
+_HT_THEM_PREV_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
+    r"(?i)\b(?:được|tính|xin|cần|sẽ|phải|chi|mức|khoản|gói|tiền|phụ\s+cấp|trợ\s+cấp)\s+$"
+)
+_HT_THEM_TAIL_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
+    r"(?i)^\s*(?:(?:đến|tới|khoảng)\s+)?(?:\d|triệu|tỷ|nghìn|ngàn|đồng|usd|%)|^\s*(?:[.,;!?]|$)"
+)
+
+
+def _wset(raw: str) -> frozenset[str]:
+    return frozenset(raw.split())
+
+
+_TRANS012_NON_CALQUE_AFTER = _wset(
+    "ta ấy này đó kia nọ mình họ em anh chị bà mẹ bố cha con cháu bé trai gái bạn của "
+    "bán mua giấy tiền hàng nhà xe được bị"
+)
+_TRANS012_VN_LEAD_VERBS = _wset(
+    "đưa giao trao gửi làm viết nhắn gọi bán trả mua tặng biếu cấp phát chia chuyển "
+    "nhường dành giúp giữ nộp đóng chi ứng bồi đền tính kê ghi chép in sao phân sắp xếp "
+    "chấp_nhận ủy_quyền mai_mối"
 )
 _PHYSICAL_LOCK_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?i)\b(?:cửa|tủ|két|xe|phòng|cổng(?:\s+nhà)?|nắp|ổ\s+khóa|van|ốc|bu\s+lông)\b"
@@ -180,17 +216,45 @@ def is_lex001_context_exempt(target_text: str, start: int, end: int) -> bool:
     sent = sentence_around(target_text, start, end)
     low_hit = " ".join(target_text[start:end].split()).casefold()
     pattern: stdlib_re.Pattern[str] | None = None
+    target_win = sent
     if "thực chứng" in low_hit:
-        pattern = stdlib_re.compile(r"(?i)\b(?:chủ\s+nghĩa|triết\s+học|trường\s+phái)\s+thực\s+chứng\b")
+        pattern = _THUC_CHUNG_CTX_RE
+    elif low_hit.endswith(" cứng") and _CUNG_COMPOUND_TAIL_RE.match(target_text[end : end + 16]):
+        return True
     elif low_hit in _MECH_RIGID_TERMS:
         pattern = _PHYSICAL_RIGID_CTX_RE
+    elif low_hit == "vào thẳng":
+        return bool(_VAO_THANG_PHYS_RE.match(target_text[end : end + 32]))
     elif low_hit.endswith(" thẳng"):
         pattern = _PHYSICAL_STRAIGHT_CTX_RE
-    elif low_hit in ("khóa chặt", "khoá chặt"):
+        target_win = clause_around(target_text, start, end)
+    elif low_hit in ("khóa chặt", "khoá chặt", "khóa cổng", "khoá cổng"):
         pattern = _PHYSICAL_LOCK_CTX_RE
     elif "bảo toàn" in low_hit:
         pattern = _BAO_TOAN_VALID_CTX_RE
-    return bool(pattern.search(sent)) if pattern is not None else False
+    return bool(pattern.search(target_win)) if pattern is not None else False
+
+
+def is_trans012_context_exempt(target_text: str, start: int, end: int) -> bool:
+    """Miễn trừ cấu trúc tiếng Việt bình thường trong nhánh `cho <đại từ> ...` của `VIS-TRANS-012`."""
+    parts = target_text[start:end].casefold().split()
+    if len(parts) < 3 or parts[0] != "cho":
+        return False
+    if parts[2] in _TRANS012_NON_CALQUE_AFTER:
+        return True
+    m_prev = _TRANS012_PREV_WORDS_RE.search(target_text[max(0, start - 32) : start])
+    if m_prev is None:
+        return False
+    w1, w2 = (m_prev.group(1) or "").casefold(), m_prev.group(2).casefold()
+    return w2 in _TRANS012_VN_LEAD_VERBS or (bool(w1) and f"{w1}_{w2}" in _TRANS012_VN_LEAD_VERBS)
+
+
+def is_trans005_them_exempt(target_text: str, start: int, end: int) -> bool:
+    """Miễn trừ `hỗ trợ thêm` trong ngữ cảnh trợ cấp/tiền bạc, giữ nguyên bắt CRUD IT."""
+    return bool(
+        _HT_THEM_PREV_RE.search(target_text[max(0, start - 20) : start])
+        or _HT_THEM_TAIL_RE.match(target_text[end : end + 24])
+    )
 
 
 def is_trans015_context_exempt(target_text: str, start: int, end: int) -> bool:
@@ -211,15 +275,37 @@ def is_trans015_context_exempt(target_text: str, start: int, end: int) -> bool:
     return bool(_CANH_BAO_CLAUSE_TAIL_RE.match(clause_tail))
 
 
-def _check_legacy_homograph(key: str, prose_text: str, start: int, end: int, prof: Profile | None) -> bool | None:
+def _is_bad_nha_hit(prose_text: str, start: int, end: int) -> bool:
+    tok = prose_text[start:end]
+    if _NHA_TAY_BAN_PREV_RE.search(prose_text[max(0, start - 16) : start]) or _NHA_VALID_COMPOUND_RE.match(
+        prose_text[end : end + 16]
+    ):
+        return False
+    if tok.islower():
+        return True
+    if tok.isupper():
+        return not any(ch.islower() for ch in sentence_around(prose_text, start, end))
+    return bool(_NHA_PUNCT_AFTER_RE.match(prose_text[end : end + 4]))
+
+
+def _check_simple_homograph(key: str, prose_text: str, start: int, end: int, prof: Profile | None) -> bool | None:
     res: bool | None = None
-    if key == "ban chỉ":
+    if key == "nha":
+        res = _is_bad_nha_hit(prose_text, start, end)
+    elif key == "ban chỉ":
         res = not bool(_BAN_CHI_EXEMPT_TAIL_RE.match(prose_text[end : end + 12]))
     elif key == "kho mã nguồn":
         res = "thư mục" not in safe_lower_preserve_len(sentence_around(prose_text, start, end))
     elif key == "khuyến mãi":
         res = prof is None or prof.value in ("audit_report", "legal")
-    elif key == "góa phụ":
+    return res
+
+
+def _check_legacy_homograph(key: str, prose_text: str, start: int, end: int, prof: Profile | None) -> bool | None:
+    res = _check_simple_homograph(key, prose_text, start, end, prof)
+    if res is not None:
+        return res
+    if key == "góa phụ":
         res = prose_text[max(0, start - 6) : start].casefold().endswith("nam ")
     elif key == "bàng quang":
         res = bool(
@@ -290,6 +376,14 @@ def check_calque_heading(rule: RuleDefinition, buf: _ScanBuffer, offset: int, ra
     )
 
 
+def _has_numeric_unit_slash(seg_body: str, toks: list[tuple[str, int, int]]) -> bool:
+    tail_from = toks[-3][2] if len(toks) >= 3 else toks[-2][2]
+    if "/" not in seg_body[tail_from : toks[-1][1]] and "\\" not in seg_body[tail_from : toks[-1][1]]:
+        return False
+    lead_win = seg_body[max(0, toks[-3][1] - 12) : toks[-1][1]]
+    return any(ch.isdigit() for ch in lead_win)
+
+
 def _find_tail_echo_in_para(p_start: int, para_text: str) -> tuple[int, int, str] | None:
     splits = list(_ECHO_SENT_SPLIT_RE.finditer(para_text))
     if not splits:
@@ -301,11 +395,13 @@ def _find_tail_echo_in_para(p_start: int, para_text: str) -> tuple[int, int, str
         raw_seg = para_text[pos:seg_end]
         m_bul = _BULLET_STRIP_RE.match(raw_seg)
         shift = m_bul.end() if m_bul else 0
-        toks = [(m.group(0).casefold(), m.start(), m.end()) for m in _PROSE_WORD_RE.finditer(raw_seg[shift:])]
+        seg_body = raw_seg[shift:]
+        toks = [(m.group(0).casefold(), m.start(), m.end()) for m in _PROSE_WORD_RE.finditer(seg_body)]
         if len(toks) >= 4:
             tail = f"{toks[-2][0]} {toks[-1][0]}"
             if (
-                tail == prev_tail
+                not _has_numeric_unit_slash(seg_body, toks)
+                and tail == prev_tail
                 and _VI_CHAR_RE.search(tail)
                 and tail not in _EXEMPT_TAIL_BIGRAMS
                 and not any(ch.isdigit() for ch in tail)

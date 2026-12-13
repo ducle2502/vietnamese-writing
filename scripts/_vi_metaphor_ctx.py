@@ -6,63 +6,6 @@ import re as stdlib_re
 
 from _vi_text_norm import clause_around, normalize_vi_tone_placement
 
-_GEO_BOUNDARY_PATTERN = (
-    r"(?i)\b(?:(?:ranh\s+giới|đường\s+ranh)\s+(?:hành\s+chính|địa\s+giới|quốc\s+gia|thửa\s+đất|khu\s+đất|tỉnh|huyện|xã|phường)|"
-    r"địa\s+giới(?:\s+hành\s+chính)?|địa\s+lý|thửa\s+đất|đất\s+đai|"
-    r"biên\s+giới|bản\s+đồ\s+(?:địa\s+lý|địa\s+chính|hành\s+chính|địa\s+hình|hàng\s+hải)|"
-    r"cắm\s+mốc|mốc\s+giới|khu\s+đất|địa\s+bàn\s+(?:tỉnh|huyện|xã|phường))\b"
-)
-_TRAP_PATTERN = r"(?i)\b(?:bẫy\s+chuột|săn\s+bắt|thú\s+rừng|côn\s+trùng|chim|rừng|động\s+vật)\b"
-_STORM_PATTERN = (
-    r"(?i)\b(?:bão\s+số|khí\s+tượng|thủy\s+văn|đổ\s+bộ|sức\s+gió|mưa\s+lớn|"
-    r"lũ\s+lụt|áp\s+thấp|biển\s+đông|thiên\s+tai|cấp\s+\d+)\b"
-)
-_FOUNDATION_PATTERN = (
-    r"(?i)\b(?:xây\s+dựng|đổ\s+móng|đổ\s+bê\s+tông|công\s+trình|nhà\s+máy|tòa\s+nhà|nền\s+móng\s+công\s+trình)\b"
-)
-_LIGHTHOUSE_PATTERN = (
-    r"(?i)\b(?:tàu\s+thuyền|hàng\s+hải|mực\s+nước\s+biển|trên\s+đảo|cửa\s+vịnh|ra\s+vào\s+vịnh|"
-    r"hải\s+lý|đèn\s+biển|hoa\s+tiêu|bờ\s+biển)\b"
-)
-_TAPESTRY_PATTERN = (
-    r"(?i)\b(?:nghề\s+dệt|dệt\s+thủ\s+công|dệt\s+may|tơ\s+tằm|khung\s+cửi|sợi\s+len|thảm\s+trải\s+sàn)\b"
-)
-_BLUEPRINT_PATTERN = (
-    r"(?i)\b(?:kiến\s+trúc\s+sư|kỹ\s+sư|công\s+trình|nhà\s+máy|tòa\s+nhà|chung\s+cư|"
-    r"cầu\s+(?:vượt|treo|dây\s+văng|bê\s+tông|thép)|bản\s+vẽ|thi\s+công|kết\s+cấu|"
-    r"vi\s+mạch|bán\s+dẫn|gdsii|mạch\s+in|pcb|autocad|cad|bim|khuôn\s+mẫu|chi\s+tiết\s+máy|pccc)\b"
-)
-_BOX_PATTERN = (
-    r"(?i)\b(?:thùng\s+carton|bìa\s+cứng|hộp\s+gỗ|hộp\s+nhựa|hộp\s+giấy|hộp\s+quà|đóng\s+hộp\s+sản\s+phẩm|nắp\s+hộp)\b"
-)
-_BLACKBOX_PATTERN = (
-    r"(?i)\b(?:hộp\s+đen\s+(?:máy\s+bay|tàu\s+bay|ô\s+tô|xe\s+tải|hành\s+trình)|"
-    r"kiểm\s+thử\s+hộp\s+đen|mô\s+hình\s+hộp\s+đen|chuyến\s+bay|tai\s+nạn\s+giao\s+thông|camera\s+hành\s+trình)\b"
-)
-_TRAFFIC_LIGHT_PATTERN = (
-    r"(?i)\b(?:giao\s+thông|ngã\s+tư|ngã\s+ba|giao\s+lộ|làn\s+đường|csgt|vượt\s+đèn|"
-    r"tủ\s+ups|bộ\s+lưu\s+điện|ắc\s+quy|mặt\s+tủ|bảng\s+điện|đèn\s+báo\s+lỗi)\b"
-)
-_FLAG_PATTERN = (
-    r"(?i)\b(?:bãi\s+biển|cứu\s+hộ\s+biển|sóng\s+lớn|đua\s+xe|trường\s+đua|f1|quốc\s+kỳ|treo\s+cờ|cột\s+cờ)\b"
-)
-_SAFETY_ZONE_PATTERN = (
-    r"(?i)\b(?:bức\s+xạ|phóng\s+xạ|pccc|cháy\s+nổ|sơ\s+tán|thoát\s+hiểm|khoảng\s+cách\s+ly|hóa\s+chất\s+độc)\b"
-)
-_CONST_SITE_PATTERN = (
-    r"(?i)\b(?:bến\s+cảng|công\s+trường|công\s+nhân|thi\s+công|cao\s+tầng|hàng\s+rào\s+chắn|giao\s+thông|đào\s+đường)\b"
-)
-_BIO_MED_PATTERN = (
-    r"(?i)\b(?:y\s+tế|bác\s+sĩ|bệnh\s+nhân|phẫu\s+thuật|lâm\s+sàng|"
-    r"tế\s+bào|sinh\s+học|giải\s+phẫu|huyết\s+áp|tim\s+mạch|xét\s+nghiệm|kháng\s+thể|bạch\s+cầu)\b"
-)
-_FILTER_PATTERN = (
-    r"(?i)\b(?:regex|biểu\s+thức\s+chính\s+quy|bộ\s+lọc\s+(?:âm\s+vị|ngữ\s+nghĩa|mã\s+theo\s+dõi|phân\s+biệt|neo|"
-    r"thông\s+thấp|thông\s+cao|thông\s+dải|kalman|fir|iir|gói\s+tin|tần\s+số|không\s+khí|bụi|hepa|dầu|nước)|"
-    r"màng\s+lọc\s+(?:ro|uf|thận|máu|sợi\s+rỗng|hepa|không\s+khí|nước)|tuổi\s+thọ\s+màng\s+lọc|"
-    r"máy\s+(?:lọc\s+nước|chạy\s+thận|lọc\s+không\s+khí)|nước\s+tinh\s+khiết|micron|khẩu\s+trang|n95|ống\s+kính|quang\s+học)\b"
-)
-
 _CTX_GROUPS_A: tuple[tuple[tuple[str, ...], str], ...] = (
     (("bàn đạp",), r"(?i)\b(?:xe\s+đạp|phanh|ga|côn|đàn\s+piano|máy\s+may|bàn\s+chân|tập\s+thể\s+dục|đạp\s+xe)\b"),
     (("bệ phóng",), r"(?i)\b(?:tên\s+lửa|vệ\s+tinh|tàu\s+vũ\s+trụ|quân\s+sự|pháo)\b"),
@@ -76,7 +19,10 @@ _CTX_GROUPS_A: tuple[tuple[tuple[str, ...], str], ...] = (
         ("điểm sáng",),
         r"(?i)\b(?:x-quang|màn\s+hình|ảnh\s+(?:chụp|x-quang|kính\s+hiển\s+vi)|bức\s+ảnh|pixel|quang\s+học|ánh\s+sáng|kính\s+hiển\s+vi)\b",
     ),
-    (("đặt nền móng", "đặt nền móng cho", "nền móng"), _FOUNDATION_PATTERN),
+    (
+        ("đặt nền móng", "đặt nền móng cho", "nền móng"),
+        r"(?i)\b(?:xây\s+dựng|đổ\s+móng|đổ\s+bê\s+tông|công\s+trình|nhà\s+máy|tòa\s+nhà|nền\s+móng\s+công\s+trình)\b",
+    ),
     (
         ("khoảng trống",),
         r"(?i)\b(?:mét|cm|mm|m2|tòa\s+nhà|bức\s+tường|mặt\s+bằng|sân\s+bãi|"
@@ -96,7 +42,13 @@ _CTX_GROUPS_A: tuple[tuple[tuple[str, ...], str], ...] = (
         r"cầu\s+(?:đường|vượt|bê\s+tông)|cột\s+đá|đá\s+(?:tự\s+nhiên|granite|hoa\s+cương)|gỗ)\b",
     ),
     (("ươm mầm",), r"(?i)\b(?:hạt\s+giống|cây\s+con|vườn\s+ươm|nông\s+nghiệp|gieo\s+trồng|đất)\b"),
-    (("ranh giới", "đường ranh"), _GEO_BOUNDARY_PATTERN),
+    (
+        ("ranh giới", "đường ranh"),
+        r"(?i)\b(?:(?:ranh\s+giới|đường\s+ranh)\s+(?:hành\s+chính|địa\s+giới|quốc\s+gia|thửa\s+đất|khu\s+đất|tỉnh|huyện|xã|phường)|"
+        r"địa\s+giới(?:\s+hành\s+chính)?|địa\s+lý|thửa\s+đất|đất\s+đai|"
+        r"biên\s+giới|bản\s+đồ\s+(?:địa\s+lý|địa\s+chính|hành\s+chính|địa\s+hình|hàng\s+hải)|"
+        r"cắm\s+mốc|mốc\s+giới|khu\s+đất|địa\s+bàn\s+(?:tỉnh|huyện|xã|phường))\b",
+    ),
     (
         ("đường biên",),
         r"(?i)\b(?:sân\s+bóng|bóng\s+đá|bóng\s+chuyền|quần\s+vợt|cầu\s+lông|"
@@ -123,7 +75,7 @@ _CTX_GROUPS_A: tuple[tuple[tuple[str, ...], str], ...] = (
         r"lái\s+xe|cảm\s+biến|võng\s+mạc|thị\s+lực|nhãn\s+cầu|camera)\b",
     ),
     (("vòng xoáy",), r"(?i)\b(?:dòng\s+nước|xoáy\s+nước|sông|biển|lốc\s+xoáy|gió|khí\s+động|thủy\s+lực)\b"),
-    (("cái bẫy", "chiếc bẫy"), _TRAP_PATTERN),
+    (("cái bẫy", "chiếc bẫy"), r"(?i)\b(?:bẫy\s+chuột|săn\s+bắt|thú\s+rừng|côn\s+trùng|chim|rừng|động\s+vật)\b"),
     (("mê cung",), r"(?i)\b(?:trò\s+chơi|giải\s+đố|công\s+viên|tai\s+trong|ốc\s+tai|kiến\s+trúc|vườn)\b"),
     (
         ("ngã rẽ",),
@@ -147,7 +99,11 @@ _CTX_GROUPS_A: tuple[tuple[tuple[str, ...], str], ...] = (
         r"(?i)\b(?:kim\s+la\s+bàn|từ\s+trường|hàng\s+hải|tàu\s+biển|đi\s+rừng|hướng\s+bắc|địa\s+bàn|"
         r"bản\s+đồ\s+(?:địa\s+lý|địa\s+hình|hàng\s+hải))\b",
     ),
-    (("tâm bão", "cơn bão"), _STORM_PATTERN),
+    (
+        ("tâm bão", "cơn bão"),
+        r"(?i)\b(?:bão\s+số|khí\s+tượng|thủy\s+văn|đổ\s+bộ|sức\s+gió|mưa\s+lớn|"
+        r"lũ\s+lụt|áp\s+thấp|biển\s+đông|thiên\s+tai|cấp\s+\d+)\b",
+    ),
     (("cửa ải",), r"(?i)\b(?:biên\s+ải|lịch\s+sử|chiến\s+tranh|di\s+tích|triều\s+đại|quân\s+sự)\b"),
     (("góc khuất",), r"(?i)\b(?:camera|giao\s+thông|kiến\s+trúc|ánh\s+sáng|góc\s+tường|chiếu\s+sáng|tầm\s+nhìn)\b"),
     (
@@ -166,9 +122,13 @@ _CTX_GROUPS_A: tuple[tuple[tuple[str, ...], str], ...] = (
     (("cơn khát",), r"(?i)\b(?:nước\s+uống|uống\s+nước|mất\s+nước|sinh\s+lý|y\s+tế|nắng\s+nóng|khát\s+nước)\b"),
     (
         ("ngọn hải đăng", "ngọn hải đăng dẫn đường", "ngọn hải đăng soi sáng", "ngọn hải đăng dẫn lối"),
-        _LIGHTHOUSE_PATTERN,
+        r"(?i)\b(?:tàu\s+thuyền|hàng\s+hải|mực\s+nước\s+biển|trên\s+đảo|cửa\s+vịnh|ra\s+vào\s+vịnh|"
+        r"hải\s+lý|đèn\s+biển|hoa\s+tiêu|bờ\s+biển)\b",
     ),
-    (("tấm thảm", "tấm thảm đa sắc", "tấm thảm phong phú", "tấm thảm rực rỡ"), _TAPESTRY_PATTERN),
+    (
+        ("tấm thảm", "tấm thảm đa sắc", "tấm thảm phong phú", "tấm thảm rực rỡ"),
+        r"(?i)\b(?:nghề\s+dệt|dệt\s+thủ\s+công|dệt\s+may|tơ\s+tằm|khung\s+cửi|sợi\s+len|thảm\s+trải\s+sàn)\b",
+    ),
 )
 
 _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
@@ -184,7 +144,13 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
         r"nước\s+(?:sạch|thải)|hơi\s+quá\s+nhiệt|ống\s+(?:thép|nhựa|gang|inox)|hdpe|ppr|upvc|pvc|dn\d+|d\d{2,4}|"
         r"mối\s+hàn|mặt\s+bích|ăn\s+mòn|trạm\s+bơm|pccc|nhà\s+máy\s+nước)\b",
     ),
-    (("bộ lọc", "màng lọc"), _FILTER_PATTERN),
+    (
+        ("bộ lọc", "màng lọc"),
+        r"(?i)\b(?:regex|biểu\s+thức\s+chính\s+quy|bộ\s+lọc\s+(?:âm\s+vị|ngữ\s+nghĩa|mã\s+theo\s+dõi|phân\s+biệt|neo|"
+        r"thông\s+thấp|thông\s+cao|thông\s+dải|kalman|fir|iir|gói\s+tin|tần\s+số|không\s+khí|bụi|hepa|dầu|nước)|"
+        r"màng\s+lọc\s+(?:ro|uf|thận|máu|sợi\s+rỗng|hepa|không\s+khí|nước)|tuổi\s+thọ\s+màng\s+lọc|"
+        r"máy\s+(?:lọc\s+nước|chạy\s+thận|lọc\s+không\s+khí)|nước\s+tinh\s+khiết|micron|khẩu\s+trang|n95|ống\s+kính|quang\s+học)\b",
+    ),
     (
         ("phác đồ",),
         r"(?i)\b(?:phác\s+đồ\s+(?:điều\s+trị|tiêm\s+chủng|xử\s+trí|hóa\s+trị|xạ\s+trị|kháng\s+sinh|cấp\s+cứu|phục\s+hồi)|"
@@ -215,23 +181,30 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
         r"xả\s+áp|hiệu\s+chuẩn|\d+\s*(?:bar|mpa|psi)|thủy\s+lực|bếp\s+gas|van\s+an\s+toàn\s+(?:có\s+)?(?:bị\s+)?rò\s+rỉ)\b",
     ),
     (
-        ("trái tim", "tọa lạc tại trái tim"),
+        ("trái tim",),
         r"(?i)\b(?:tim\s+mạch|tuần\s+hoàn|bơm\s+máu|cơ\s+tim|nhịp\s+tim|van\s+tim|ghép\s+tim|"
-        r"siêu\s+âm\s+tim|điện\s+tâm\s+đồ|phẫu\s+thuật|động\s+mạch|tâm\s+thất|tâm\s+nhĩ|lồng\s+ngực|co\s+bóp)\b",
+        r"siêu\s+âm\s+tim|điện\s+tâm\s+đồ|phẫu\s+thuật|động\s+mạch|tâm\s+thất|tâm\s+nhĩ|lồng\s+ngực|co\s+bóp|"
+        r"hình\s+trái\s+tim|quả\s+tim|trái\s+tim\s+valentine|mặt\s+dây\s+chuyền\s+trái\s+tim|thiệp\s+valentine)\b",
     ),
+    (("tọa lạc tại trái tim",), r"(?i)\b(?:tim\s+mạch|tuần\s+hoàn|phẫu\s+thuật|động\s+mạch|lồng\s+ngực)\b"),
     (
         ("bộ não",),
         r"(?i)\b(?:não\s+bộ|vỏ\s+não|tiểu\s+não|hộp\s+sọ|tế\s+bào\s+thần\s+kinh|nơ-ron|điện\s+não\s+đồ|eeg|"
         r"chụp\s+ct|ct\s+scanner|cắt\s+lớp\s+vi\s+tính|mri|sọ\s+não|đột\s+quỵ|lượng\s+oxy|phẫu\s+thuật)\b",
     ),
-    (("bản thiết kế", "bản thiết kế chi tiết"), _BLUEPRINT_PATTERN),
+    (
+        ("bản thiết kế", "bản thiết kế chi tiết"),
+        r"(?i)\b(?:kiến\s+trúc\s+sư|kỹ\s+sư|công\s+trình|nhà\s+máy|tòa\s+nhà|chung\s+cư|"
+        r"cầu\s+(?:vượt|treo|dây\s+văng|bê\s+tông|thép)|bản\s+vẽ|thi\s+công|kết\s+cấu|"
+        r"vi\s+mạch|bán\s+dẫn|gdsii|mạch\s+in|pcb|autocad|cad|bim|khuôn\s+mẫu|chi\s+tiết\s+máy|pccc)\b",
+    ),
     (
         ("tối ưu hóa",),
         r"(?i)\b(?:hàm\s+mục\s+tiêu|ràng\s+buộc|tuyến\s+tính|phi\s+tuyến|bài\s+toán\s+lồi|tối\s+ưu\s+hóa\s+lồi|"
-        r"gradient|truy\s+vấn\s+sql|sql|bộ\s+biên\s+dịch|thuật\s+toán\s+tối\s+ưu)\b",
+        r"gradient|truy\s+vấn\s+sql|sql|bộ\s+biên\s+dịch|thuật\s+toán\s+tối\s+ưu|bộ\s+nhớ|mã\s+máy|tham\s+số|độ\s+phức\s+tạp)\b",
     ),
     (("cốt lõi",), r"(?i)\b(?:nguyên\s+nhân\s+cốt\s+lõi|giá\s+trị\s+cốt\s+lõi)\b"),
-    (("toàn diện",), r"(?i)\b(?:kiểm\s+toán\s+toàn\s+diện|báo\s+cáo\s+thu\s+nhập\s+toàn\s+diện)\b"),
+    (("toàn diện",), r"(?i)\b(?:kiểm\s+toán|báo\s+cáo\s+thu\s+nhập|thanh\s+tra|giám\s+định)\s+toàn\s+diện\b"),
     (
         ("giải phóng",),
         r"(?i)\bgiải\s+phóng\s+(?:mặt\s+bằng|tài\s+sản\s+bảo\s+đảm|ký\s+quỹ|bộ\s+nhớ|ram|nhiệt|"
@@ -239,12 +212,21 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
     ),
     (
         ("chuẩn hóa",),
-        r"(?i)\bchuẩn\s+hóa\s+(?:dữ\s+liệu|unicode|nfc|nfd|nfkc|nfkd|z-score|3nf|bcnf|tập\s+đặc\s+trưng|dấu\s+thanh|chuỗi|ký\s+tự|đầu\s+vào)\b",
+        r"(?i)\b(?:(?:tiêu\s+)?chuẩn\s+hóa\s+(?:dữ\s+liệu|unicode|nfc|nfd|nfkc|nfkd|z-score|3nf|bcnf|"
+        r"tập\s+đặc\s+trưng|dấu\s+thanh|chuỗi|ký\s+tự|đầu\s+vào|tcvn|iso\s*\d+|đo\s+lường|vàng)|"
+        r"(?:tiêu\s+)?chuẩn\s+hóa\s+[^,.;!?]{1,25}(?:vàng|đo\s+lường|tcvn|iso\s*\d+)[^,.;!?]{0,20}"
+        r"(?:tiêu\s+chuẩn\s+(?:quốc\s+tế|quốc\s+gia|tcvn|iso\s*\d+))?|"
+        r"(?:tiêu\s+)?chuẩn\s+hóa\s+(?:vàng|sản\s+phẩm\s+vàng|đơn\s+vị\s+đo)\s+[^,.;!?]{0,20}"
+        r"tiêu\s+chuẩn\s+(?:quốc\s+tế|quốc\s+gia|tcvn|iso\s*\d+))\b",
     ),
     (
-        ("đồng bộ hóa",),
-        r"(?i)\bđồng\s+bộ\s+hóa\s+(?:tiến\s+trình|ntp|đồng\s+hồ|hòa\s+lưới|cơ\s+sở\s+dữ\s+liệu|tệp)\b",
+        ("tinh vi",),
+        r"(?i)\b(?:giấy\s+tờ\s+giả|làm\s+giả|giả\s+mạo|cạo\s+sửa|chế\s+tạo|hàng\s+(?:giả|lậu)|buôn\s+lậu|"
+        r"gian\s+lận(?:\s+thương\s+mại)?|phạm\s+tội|tội\s+phạm|lừa\s+đảo|tham\s+nhũng|ma\s+túy|chiếm\s+đoạt)"
+        r"\s+[^,.;!?]{0,35}\btinh\s+vi\b|\btinh\s+vi\b[^,.;!?]{0,35}\b(?:lừa\s+đảo|chiếm\s+đoạt|buôn\s+lậu|hàng\s+lậu|làm\s+giả)\b",
     ),
+    (("phân định",), r"(?i)\bphân\s+định\s+(?:thẩm\s+quyền|địa\s+giới\s+hành\s+chính)\b"),
+    (("đồng bộ hóa",), r"(?i)\bđồng\s+bộ\s+hóa\s+(?:tiến\s+trình|ntp|đồng\s+hồ|hòa\s+lưới|cơ\s+sở\s+dữ\s+liệu|tệp)\b"),
     (("hiệu ứng domino",), r"(?i)\b(?:quân\s+domino|xếp\s+domino|trò\s+chơi\s+domino)\b"),
     (
         ("dòng chảy",),
@@ -264,13 +246,18 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
     ),
     (
         ("khung tham chiếu",),
-        r"(?i)\b(?:khung\s+tham\s+chiếu\s+(?:theo\s+(?:chuẩn\s+)?)?"
-        r"(?:coso|cobit|iso\s*\d+|nist|itil|togaf|basel|kiểm\s+soát\s+nội\s+bộ\s+coso|"
-        r"vật\s+lý|quán\s+tính|địa\s+lý|không\s+gian|wgs84|vn-2000)|"
-        r"wgs84|vn-2000|gis|hệ\s+tọa\s+độ|vật\s+lý)\b",
+        r"(?i)\b(?:khung\s+tham\s+chiếu\s+(?:theo\s+(?:chuẩn\s+)?)?(?:coso|cobit|iso\s*\d+|nist|itil|togaf|basel|"
+        r"kiểm\s+soát\s+nội\s+bộ\s+coso|vật\s+lý|quán\s+tính|địa\s+lý|không\s+gian|wgs84|vn-2000)|wgs84|vn-2000|gis|hệ\s+tọa\s+độ|vật\s+lý)\b",
     ),
-    (("đèn xanh", "đèn vàng", "đèn đỏ"), _TRAFFIC_LIGHT_PATTERN),
-    (("cờ đỏ", "cờ xanh", "cờ vàng"), _FLAG_PATTERN),
+    (
+        ("đèn xanh", "đèn vàng", "đèn đỏ"),
+        r"(?i)\b(?:giao\s+thông|ngã\s+tư|ngã\s+ba|giao\s+lộ|làn\s+đường|csgt|vượt\s+đèn|"
+        r"tủ\s+ups|bộ\s+lưu\s+điện|ắc\s+quy|mặt\s+tủ|bảng\s+điện|đèn\s+báo\s+lỗi)\b",
+    ),
+    (
+        ("cờ đỏ", "cờ xanh", "cờ vàng"),
+        r"(?i)\b(?:bãi\s+biển|cứu\s+hộ\s+biển|sóng\s+lớn|đua\s+xe|trường\s+đua|f1|quốc\s+kỳ|treo\s+cờ|cột\s+cờ)\b",
+    ),
     (
         ("chặng",),
         r"(?i)\b(?:chặng\s+(?:bay|đua)|chuyến\s+bay|vé\s+máy\s+bay|hàng\s+không|tuyến\s+bay|xe\s+khách|vận\s+tải)\b",
@@ -283,8 +270,15 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
         ("bỏ túi",),
         r"(?i)\b(?:đồng\s+hồ\s+vạn\s+năng\s+bỏ\s+túi|máy\s+tính\s+bỏ\s+túi|đèn\s+pin\s+bỏ\s+túi|kích\s+thước\s+bỏ\s+túi)\b",
     ),
-    (("hộp đen", "hộp đen thông tin"), _BLACKBOX_PATTERN),
-    (("chiếc hộp",), _BOX_PATTERN),
+    (
+        ("hộp đen", "hộp đen thông tin"),
+        r"(?i)\b(?:hộp\s+đen\s+(?:máy\s+bay|tàu\s+bay|ô\s+tô|xe\s+tải|hành\s+trình)|"
+        r"kiểm\s+thử\s+hộp\s+đen|mô\s+hình\s+hộp\s+đen|chuyến\s+bay|tai\s+nạn\s+giao\s+thông|camera\s+hành\s+trình)\b",
+    ),
+    (
+        ("chiếc hộp",),
+        r"(?i)\b(?:thùng\s+carton|bìa\s+cứng|hộp\s+gỗ|hộp\s+nhựa|hộp\s+giấy|hộp\s+quà|đóng\s+hộp\s+sản\s+phẩm|nắp\s+hộp)\b",
+    ),
     (
         ("phễu", "chiếc phễu"),
         r"(?i)\b(?:rót\s+chất\s+lỏng|phễu\s+(?:thủy\s+tinh|nhựa|lọc|chiết)|phòng\s+thí\s+nghiệm|hóa\s+chất)\b",
@@ -293,7 +287,10 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
         ("chìa khóa", "chìa khóa vàng", "chìa khóa vạn năng"),
         r"(?i)\b(?:ổ\s+khóa|thợ\s+khóa|đánh\s+chìa|chìa\s+khóa\s+(?:xe|cửa|két|nhà|phòng|tủ|cơ)|mật\s+mã\s+học)\b",
     ),
-    (("rào chắn", "giàn giáo"), _CONST_SITE_PATTERN),
+    (
+        ("rào chắn", "giàn giáo"),
+        r"(?i)\b(?:bến\s+cảng|công\s+trường|công\s+nhân|thi\s+công|cao\s+tầng|hàng\s+rào\s+chắn|giao\s+thông|đào\s+đường)\b",
+    ),
     (
         ("lưới an toàn",),
         r"(?i)\b(?:công\s+trường|cao\s+tầng|xây\s+dựng|thi\s+công|bảo\s+hộ|lưới\s+an\s+toàn\s+tài\s+chính)\b",
@@ -306,7 +303,10 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
         ("vùng trũng",),
         r"(?i)\b(?:địa\s+hình|ngập\s+lụt|triều\s+cường|thoát\s+nước|thủy\s+lợi|đất\s+thấp|trũng\s+thấp)\b",
     ),
-    (("vùng an toàn",), _SAFETY_ZONE_PATTERN),
+    (
+        ("vùng an toàn",),
+        r"(?i)\b(?:bức\s+xạ|phóng\s+xạ|pccc|cháy\s+nổ|sơ\s+tán|thoát\s+hiểm|khoảng\s+cách\s+ly|hóa\s+chất\s+độc)\b",
+    ),
     (
         ("lát cắt",),
         r"(?i)\b(?:chụp\s+ct|ct\s+scanner|mri|cộng\s+hưởng\s+từ|mô\s+học|giải\s+phẫu|độ\s+dày\s+lát\s+cắt|địa\s+chất|mẫu\s+bệnh\s+phẩm)\b",
@@ -335,9 +335,13 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
     ),
     (
         ("cầu nối",),
-        r"(?i)\b(?:nha\s+khoa|răng\s+sứ|layer\s*2|mạng\s+lan|liên\s+kết\s+disulfide|axit\s+amin|cầu\s+bắc\s+qua\s+sông)\b",
+        r"(?i)\b(?:nha\s+khoa|răng\s+sứ|layer\s*2|mạng\s+lan|liên\s+kết\s+disulfide|axit\s+amin|cầu\s+bắc\s+qua\s+sông|cây\s+cầu\s+nối)\b",
     ),
-    (("nhịp đập", "liều thuốc", "mã gen", "hệ thần kinh", "hệ miễn dịch", "mổ xẻ"), _BIO_MED_PATTERN),
+    (
+        ("nhịp đập", "liều thuốc", "mã gen", "hệ thần kinh", "hệ miễn dịch", "mổ xẻ"),
+        r"(?i)\b(?:y\s+tế|bác\s+sĩ|bệnh\s+nhân|phẫu\s+thuật|lâm\s+sàng|"
+        r"tế\s+bào|sinh\s+học|giải\s+phẫu|huyết\s+áp|tim\s+mạch|xét\s+nghiệm|kháng\s+thể|bạch\s+cầu)\b",
+    ),
     (
         ("sóng ngầm", "làn sóng"),
         r"(?i)\b(?:hải\s+dương|biển|thủy\s+triều|sóng\s+biển|dịch\s+bệnh|ca\s+nhiễm|covid|cúm)\b",
@@ -395,7 +399,7 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
     ),
     (
         ("vắng",),
-        r"(?i)\b(?:vắng\s+(?:khách|người|chủ|vẻ|tanh|lặng|ngắt|học|có\s+phép|không\s+phép|"
+        r"(?i)\b(?:vắng\s+(?:nhà|khách|người|chủ|vẻ|tanh|lặng|ngắt|học|có\s+phép|không\s+phép|"
         r"mẹ|cha|bố|ông|bà|vợ|chồng|con|thầy|cô|bạn|(?:\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|"
         r"vài|nhiều)\s*(?:người|em|bạn|học\s+sinh|sinh\s+viên|thí\s+sinh|nhân\s+viên|đại\s+biểu|thành\s+viên))|"
         r"(?:đường|phố|ngõ|hẻm|nhà|phòng|quán|chợ|bãi|sân|vùng|khu|nơi|cảnh|trời|cửa\s+hàng|bệnh\s+viện|"
@@ -404,9 +408,7 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
     ),
 )
 
-LITERAL_METAPHOR_CTX: dict[str, stdlib_re.Pattern[str]] = {
-    k: stdlib_re.compile(pat) for groups in (_CTX_GROUPS_A, _CTX_GROUPS_B) for keys, pat in groups for k in keys
-}
+LITERAL_METAPHOR_CTX = {k: stdlib_re.compile(p) for g in (_CTX_GROUPS_A, _CTX_GROUPS_B) for ks, p in g for k in ks}
 
 _FIGURATIVE_VETO_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?i)\b(?:chiến\s+lược|tư\s+duy|quyền\s+lực|văn\s+hóa|bán\s+hàng|chuyển\s+đổi\s+số|"
@@ -416,13 +418,13 @@ _FIGURATIVE_VETO_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
 )
 
 _VANG_ABS_NOUNS = (
-    r"quy\s+định|kiểm\s+soát|bằng\s+chứng|số\s+liệu|dữ\s+liệu|quy\s+trình|chứng\s+từ|hồ\s+sơ|thủ\s+tục|cơ\s+chế|"
-    r"tiêu\s+chí|giải\s+pháp|tài\s+liệu|hợp\s+đồng|báo\s+cáo|chỉ\s+tiêu|thông\s+tin|dấu\s+hiệu|kết\s+quả|rủi\s+ro|"
-    r"căn\s+cứ|chữ\s+ký|mẫu\s+số|chế\s+tài|dẫn\s+chứng|chiến\s+lược|tầm\s+nhìn|sứ\s+mệnh|văn\s+hóa|tư\s+duy|"
-    r"niềm\s+tin|đạo\s+đức|chính\s+sách|giám\s+sát|kế\s+hoạch|ngân\s+sách|tính\s+năng|điều\s+khoản|minh\s+bạch|"
-    r"yếu\s+tố|giải\s+trình|pháp\s+lý|cam\s+kết|trách\s+nhiệm|nguyên\s+tắc|chuẩn\s+mực|phương\s+án|biện\s+pháp|"
-    r"nội\s+dung|thành\s+phần|chức\s+năng|thông\s+số|thị\s+trường|cạnh\s+tranh|tăng\s+trưởng|ý\s+tưởng|"
-    r"tinh\s+thần|phản\s+biện|công\s+tâm|đồng\s+thuận|chuyển\s+đổi\s+số|thương\s+hiệu"
+    r"quy\s+định|kiểm\s+soát|bằng\s+chứng|số\s+liệu|dữ\s+liệu|quy\s+trình|chứng\s+từ|hồ\s+sơ|thủ\s+tục|cơ\s+chế|tiêu\s+chí|"
+    r"giải\s+pháp|tài\s+liệu|hợp\s+đồng|báo\s+cáo|chỉ\s+tiêu|thông\s+tin|dấu\s+hiệu|kết\s+quả|rủi\s+ro|căn\s+cứ|chữ\s+ký|"
+    r"mẫu\s+số|chế\s+tài|dẫn\s+chứng|chiến\s+lược|tầm\s+nhìn|sứ\s+mệnh|văn\s+hóa|tư\s+duy|niềm\s+tin|đạo\s+đức|"
+    r"chính\s+sách|giám\s+sát|kế\s+hoạch|ngân\s+sách|tính\s+năng|điều\s+khoản|minh\s+bạch|yếu\s+tố|giải\s+trình|pháp\s+lý|"
+    r"cam\s+kết|trách\s+nhiệm|nguyên\s+tắc|chuẩn\s+mực|phương\s+án|biện\s+pháp|nội\s+dung|thành\s+phần|chức\s+năng|"
+    r"thông\s+số|thị\s+trường|cạnh\s+tranh|tăng\s+trưởng|ý\s+tưởng|tinh\s+thần|phản\s+biện|công\s+tâm|đồng\s+thuận|"
+    r"chuyển\s+đổi\s+số|thương\s+hiệu"
 )
 _VANG_ABSTRACT_VETO_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     rf"(?i)\b(?:sự\s+vắng\s+mặt\s+của\s+(?:{_VANG_ABS_NOUNS})|"
@@ -436,32 +438,29 @@ _VANG_ABSTRACT_VETO_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"[^,.;!?]{0,20}\bvắng(?:\s+mặt)?\s+(?:trong|ở|tại)\s+(?:bảng|hồ\s+sơ|danh\s+sách|dự\s+án))\b"
 )
 
-_HEALTH_VETO_RE = stdlib_re.compile(
-    r"(?i)\b(?:hệ\s+thống|tài\s+chính|doanh\s+nghiệp|ngân\s+hàng|quy\s+trình|máy\s+chủ|dự\s+án|thương\s+hiệu)\b"
+_OPT_V = r"quy\s+trình|chi\s+phí|vận\s+hành|trải\s+nghiệm|hiệu\s+suất|doanh\s+thu|lợi\s+nhuận|nguồn\s+lực|năng\s+suất"
+_HEALTH_V = r"hệ\s+thống|tài\s+chính|doanh\s+nghiệp|ngân\s+hàng|quy\s+trình|máy\s+chủ|dự\s+án|thương\s+hiệu"
+_VETO_SPECS = (
+    ("tối ưu hóa", _OPT_V),
+    ("tinh vi", r"tiếp\s+thị|bán\s+hàng|quảng\s+cáo|tối\s+ưu|sản\s+phẩm|thương\s+hiệu"),
+    ("bản đồ", r"quyền\s+lực|lộ\s+trình|thị\s+trường|rủi\s+ro\s+chiến\s+lược"),
+    ("dòng chảy", r"dòng\s+tiền|tiền\s+tệ|vốn|giao\s+dịch|aml|xu\s+hướng|thông\s+tin|dữ\s+liệu"),
+    ("vùng trắng", r"tín\s+dụng|bảo\s+hiểm|thị\s+trường|pháp\s+lý|dữ\s+liệu|kiểm\s+soát"),
+    ("hiệu ứng domino", r"tài\s+chính|ngân\s+hàng|thị\s+trường|kinh\s+tế|lây\s+lan|vỡ\s+nợ|thanh\s+khoản"),
+    ("bước ngoặt", r"doanh\s+nghiệp|thương\s+hiệu|sản\s+phẩm|kinh\s+doanh"),
+    ("báo cáo sức khỏe", _HEALTH_V),
+    ("kiểm tra sức khỏe", _HEALTH_V),
 )
-_VETO_PATTERNS: dict[str, str] = {
-    "tối ưu hóa": (
-        r"(?i)\b(?:quy\s+trình|chi\s+phí|vận\s+hành|trải\s+nghiệm|"
-        r"hiệu\s+suất|doanh\s+thu|lợi\s+nhuận|nguồn\s+lực|năng\s+suất)\b"
-    ),
-    "bản đồ": r"(?i)\b(?:quyền\s+lực|lộ\s+trình|thị\s+trường|rủi\s+ro\s+chiến\s+lược)\b",
-    "dòng chảy": r"(?i)\b(?:dòng\s+tiền|tiền\s+tệ|vốn|giao\s+dịch|aml|xu\s+hướng|thông\s+tin|dữ\s+liệu)\b",
-    "vùng trắng": r"(?i)\b(?:tín\s+dụng|bảo\s+hiểm|thị\s+trường|pháp\s+lý|dữ\s+liệu|kiểm\s+soát)\b",
-    "hiệu ứng domino": r"(?i)\b(?:tài\s+chính|ngân\s+hàng|thị\s+trường|kinh\s+tế|lây\s+lan|vỡ\s+nợ|thanh\s+khoản)\b",
-    "bước ngoặt": r"(?i)\b(?:doanh\s+nghiệp|thương\s+hiệu|sản\s+phẩm|kinh\s+doanh)\b",
-}
 _TERM_EXTRA_VETO: dict[str, stdlib_re.Pattern[str]] = {
-    **{k: stdlib_re.compile(pat) for k, pat in _VETO_PATTERNS.items()},
-    "báo cáo sức khỏe": _HEALTH_VETO_RE,
-    "kiểm tra sức khỏe": _HEALTH_VETO_RE,
+    **{k: stdlib_re.compile(rf"(?i)\b(?:{pat})\b") for k, pat in _VETO_SPECS},
     "vắng": _VANG_ABSTRACT_VETO_RE,
     "vắng mặt": _VANG_ABSTRACT_VETO_RE,
 }
-
-_STRICT_KEYS_RAW = "cốt lõi,toàn diện,giải phóng,chuẩn hóa,đồng bộ hóa,khung tham chiếu,cẩm nang"
-_STRICT_CLAUSE_ONLY_KEYS: frozenset[str] = (frozenset(_TERM_EXTRA_VETO) - {"vắng", "vắng mặt"}) | frozenset(
-    _STRICT_KEYS_RAW.split(",")
+_STRICT_KEYS = (
+    "cốt lõi,toàn diện,giải phóng,chuẩn hóa,đồng bộ hóa,khung tham chiếu,cẩm nang,phân định,"
+    "trái tim,tọa lạc tại trái tim"
 )
+_STRICT_CLAUSE_ONLY_KEYS = (frozenset(_TERM_EXTRA_VETO) - {"vắng", "vắng mặt"}) | frozenset(_STRICT_KEYS.split(","))
 
 
 def _has_veto(key: str, text: str, extra_veto: stdlib_re.Pattern[str] | None) -> bool:

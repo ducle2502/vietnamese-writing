@@ -12,6 +12,7 @@ from _vi_context_and_echo import (
     is_trans012_context_exempt,
     is_trans015_context_exempt,
 )
+from _vi_fp_exemptions import is_trans007_context_exempt
 from _vi_masker import SemanticMasker, make_finding, sentence_around
 from _vi_norm_checks import (
     check_inline_two_word_openers,
@@ -50,7 +51,6 @@ _EXEMPT_GROUP_B = (
     "VIS-CLICHE-004",
     "VIS-TRANS-004",
     "VIS-TRANS-005",
-    "VIS-TRANS-007",
     "VIS-TRANS-008",
     "VIS-TRANS-015",
 )
@@ -129,15 +129,15 @@ def _is_direct_slice_exempt(rule_id: str, target_text: str, start: int, end: int
         return bool(_EX_RHET005_TAIL_RE.match(target_text[end : end + 45]))
     if rule_id in ("VIS-CLICHE-001", "VIS-CLICHE-004") and _EX_ATTRIB_HEAD_RE.match(matched):
         return bool(_EX_RHET005_TAIL_RE.match(target_text[end : end + 45]))
-    if rule_id == "VIS-TRANS-005":
-        return (low == "hỗ trợ thêm" and is_trans005_them_exempt(target_text, start, end)) or (
-            low.startswith("hỗ trợ ") and target_text[end : end + 2] == ", "
-        )
-    return rule_id == "VIS-TRANS-007" and low.startswith("tuy nhiên")
+    return rule_id == "VIS-TRANS-005" and (
+        (low == "hỗ trợ thêm" and is_trans005_them_exempt(target_text, start, end))
+        or (low.startswith("hỗ trợ ") and target_text[end : end + 2] == ", ")
+    )
 
 
 _CTX_EXEMPT_HOOKS = {
     "VIS-LEX-001": is_lex001_context_exempt,
+    "VIS-TRANS-007": is_trans007_context_exempt,
     "VIS-TRANS-012": is_trans012_context_exempt,
     "VIS-TRANS-015": is_trans015_context_exempt,
 }

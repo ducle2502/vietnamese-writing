@@ -29,7 +29,6 @@ _CONVERT_UNAMBIGUOUS: frozenset[str] = frozenset(
         "hạ khứ",
         "hảo cảm",
         "một cái nha hoàn",
-        "nhân gia",
         "sở hữu nhân",
         "tiểu tâm dực dực",
         "tử tâm",
@@ -41,7 +40,7 @@ _CONVERT_UNAMBIGUOUS: frozenset[str] = frozenset(
     }
 )
 _CONVERT_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
-    r"(?i)\b(?:bất\s+quá|cư\s+nhiên|nhân\s+gia|hạ\s+khứ|sở\s+hữu\s+nhân|thập\s+phần|"
+    r"(?i)\b(?:bất\s+quá|cư\s+nhiên|hạ\s+khứ|sở\s+hữu\s+nhân|thập\s+phần|"
     r"tiểu\s+tâm\s+dực\s+dực|một\s+cái\s+(?:nha\s+hoàn|nhân|kế\s+toán|giáo\s+sư|bác\s+sĩ)|"
     r"tỷ\s+như|mỗ\s+(?:nam|nữ)|(?:nàng|hắn|ta|ngươi)\s+đích)\b"
 )
@@ -67,6 +66,7 @@ _POLYSEMOUS_CONVERT_TERMS: frozenset[str] = frozenset(
         "nguyên bản",
         "người gia",
         "nhãn lực",
+        "phun",
         "phúc tướng",
         "quân cơ",
         "rượu đỏ",
@@ -186,7 +186,8 @@ def _needs_convert_context(term_key: str, word_count: int, note: str, *, rule_id
         return True
     if "đồng hình dị nghĩa" in note and term_key not in _DIRECT_HOMOGRAPH_TERMS:
         return True
-    if "Từ lậm convert" in note and term_key not in _CONVERT_UNAMBIGUOUS:
+    is_conv = "Từ lậm convert" in note or (rule_id == "VIS-LEX-001" and note == "Convert Trung–Việt")
+    if is_conv and term_key not in _CONVERT_UNAMBIGUOUS:
         return True
     return (
         rule_id in ("VIS-LEX-001", "VIS-LEX-002")

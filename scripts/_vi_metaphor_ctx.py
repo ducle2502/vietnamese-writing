@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re as stdlib_re
 
+from _vi_fp_exemptions import METAPHOR_VETO_SPECS
 from _vi_text_norm import clause_around, normalize_vi_tone_placement
 
 _CTX_GROUPS_A: tuple[tuple[tuple[str, ...], str], ...] = (
@@ -102,7 +103,7 @@ _CTX_GROUPS_A: tuple[tuple[tuple[str, ...], str], ...] = (
     (
         ("tâm bão", "cơn bão"),
         r"(?i)\b(?:bão\s+số|khí\s+tượng|thủy\s+văn|đổ\s+bộ|sức\s+gió|mưa\s+lớn|"
-        r"lũ\s+lụt|áp\s+thấp|biển\s+đông|thiên\s+tai|cấp\s+\d+)\b",
+        r"lũ\s+lụt|áp\s+thấp|biển\s+đông|thiên\s+tai|nhiệt\s+đới|gió\s+giật|cấp\s+\d+)\b",
     ),
     (("cửa ải",), r"(?i)\b(?:biên\s+ải|lịch\s+sử|chiến\s+tranh|di\s+tích|triều\s+đại|quân\s+sự)\b"),
     (("góc khuất",), r"(?i)\b(?:camera|giao\s+thông|kiến\s+trúc|ánh\s+sáng|góc\s+tường|chiếu\s+sáng|tầm\s+nhìn)\b"),
@@ -129,6 +130,7 @@ _CTX_GROUPS_A: tuple[tuple[tuple[str, ...], str], ...] = (
         ("tấm thảm", "tấm thảm đa sắc", "tấm thảm phong phú", "tấm thảm rực rỡ"),
         r"(?i)\b(?:nghề\s+dệt|dệt\s+thủ\s+công|dệt\s+may|tơ\s+tằm|khung\s+cửi|sợi\s+len|thảm\s+trải\s+sàn)\b",
     ),
+    (("đường ray",), r"(?i)\b(?:tàu\s+hỏa|metro|toa\s+tàu|ga\s+tàu|đường\s+sắt)\b"),
 )
 
 _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
@@ -159,9 +161,9 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
     (
         ("công thức",),
         r"(?i)(?:\b(?:công\s+thức\s+(?:toán\s+học|hóa\s+học|vật\s+lý|phân\s+tử|cấu\s+tạo|hóa\s+trị|tính|bảng\s+tính|"
-        r"excel|kỹ\s+thuật|phối\s+trộn|bê\s+tông)|sữa\s+công\s+thức|phương\s+trình|"
-        r"biến\s+phụ\s+thuộc|hệ\s+số\s+góc|tử\s+số|mẫu\s+số|diện\s+tích|thể\s+tích|chu\s+vi|c6h12o6)\b|"
-        r"(?:^|[\s(])[a-z]\s*=\s*[\d(a-z+\-*/^.,\s]*[\d+\-*/^])",
+        r"excel|kỹ\s+thuật|phối\s+trộn|bê\s+tông|phân\s+bổ|xác\s+định|định\s+giá|chiết\s+khấu|tính\s+toán)|"
+        r"sữa\s+công\s+thức|phương\s+trình|biến\s+phụ\s+thuộc|hệ\s+số\s+góc|tử\s+số|mẫu\s+số|"
+        r"diện\s+tích|thể\s+tích|chu\s+vi|c6h12o6)\b|(?:^|[\s(])[a-z]\s*=\s*[\d(a-z+\-*/^.,\s]*[\d+\-*/^])",
     ),
     (
         ("tọa độ",),
@@ -207,8 +209,9 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
     (("toàn diện",), r"(?i)\b(?:kiểm\s+toán|báo\s+cáo\s+thu\s+nhập|thanh\s+tra|giám\s+định)\s+toàn\s+diện\b"),
     (
         ("giải phóng",),
-        r"(?i)\bgiải\s+phóng\s+(?:mặt\s+bằng|tài\s+sản\s+bảo\s+đảm|ký\s+quỹ|bộ\s+nhớ|ram|nhiệt|"
-        r"năng\s+lượng\s+(?:tự\s+do|nhiệt|hạt\s+nhân|nguyên\s+tử|ion)|miền\s+nam|thủ\s+đô)\b",
+        r"(?i)\bgiải\s+phóng\s+(?:mặt\s+bằng|tài\s+sản\s+bảo\s+đảm|ký\s+quỹ|bộ\s+nhớ|ram|công\s+suất|"
+        r"hàng\s+(?:hóa|tồn\s+kho)|nhiệt|năng\s+lượng\s+(?:tự\s+do|nhiệt|hạt\s+nhân|nguyên\s+tử|ion)|"
+        r"miền\s+nam|thủ\s+đô)\b",
     ),
     (
         ("chuẩn hóa",),
@@ -222,8 +225,9 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
     (
         ("tinh vi",),
         r"(?i)\b(?:giấy\s+tờ\s+giả|làm\s+giả|giả\s+mạo|cạo\s+sửa|chế\s+tạo|hàng\s+(?:giả|lậu)|buôn\s+lậu|"
-        r"gian\s+lận(?:\s+thương\s+mại)?|phạm\s+tội|tội\s+phạm|lừa\s+đảo|tham\s+nhũng|ma\s+túy|chiếm\s+đoạt)"
-        r"\s+[^,.;!?]{0,35}\btinh\s+vi\b|\btinh\s+vi\b[^,.;!?]{0,35}\b(?:lừa\s+đảo|chiếm\s+đoạt|buôn\s+lậu|hàng\s+lậu|làm\s+giả)\b",
+        r"gian\s+lận(?:\s+thương\s+mại)?|rửa\s+tiền|trá\s+hình|phạm\s+tội|tội\s+phạm|lừa\s+đảo|tham\s+nhũng|ma\s+túy|"
+        r"chiếm\s+đoạt)\s+[^,.;!?]{0,35}\btinh\s+vi\b|"
+        r"\btinh\s+vi\b[^,.;!?]{0,35}\b(?:lừa\s+đảo|chiếm\s+đoạt|buôn\s+lậu|hàng\s+lậu|làm\s+giả)\b",
     ),
     (("phân định",), r"(?i)\bphân\s+định\s+(?:thẩm\s+quyền|địa\s+giới\s+hành\s+chính)\b"),
     (("đồng bộ hóa",), r"(?i)\bđồng\s+bộ\s+hóa\s+(?:tiến\s+trình|ntp|đồng\s+hồ|hòa\s+lưới|cơ\s+sở\s+dữ\s+liệu|tệp)\b"),
@@ -347,8 +351,8 @@ _CTX_GROUPS_B: tuple[tuple[tuple[str, ...], str], ...] = (
         r"(?i)\b(?:hải\s+dương|biển|thủy\s+triều|sóng\s+biển|dịch\s+bệnh|ca\s+nhiễm|covid|cúm)\b",
     ),
     (
-        ("đích đến", "bến đỗ", "quỹ đạo", "đường ray", "đường băng"),
-        r"(?i)\b(?:địa\s+chỉ\s+ip|gói\s+tin|định\s+tuyến|cảng\s+biển|bến\s+xe|vệ\s+tinh|tay\s+máy\s+robot|parabol|đường\s+sắt|sân\s+bay|máy\s+bay)\b",
+        ("đích đến", "bến đỗ", "quỹ đạo", "đường băng"),
+        r"(?i)\b(?:địa\s+chỉ\s+ip|gói\s+tin|định\s+tuyến|cảng\s+biển|bến\s+xe|vệ\s+tinh|tay\s+máy\s+robot|parabol|sân\s+bay|máy\s+bay)\b",
     ),
     (
         ("cổng kiểm tra", "cổng kiểm tra bắt buộc"),
@@ -418,13 +422,13 @@ _FIGURATIVE_VETO_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
 )
 
 _VANG_ABS_NOUNS = (
-    r"quy\s+định|kiểm\s+soát|bằng\s+chứng|số\s+liệu|dữ\s+liệu|quy\s+trình|chứng\s+từ|hồ\s+sơ|thủ\s+tục|cơ\s+chế|tiêu\s+chí|"
-    r"giải\s+pháp|tài\s+liệu|hợp\s+đồng|báo\s+cáo|chỉ\s+tiêu|thông\s+tin|dấu\s+hiệu|kết\s+quả|rủi\s+ro|căn\s+cứ|chữ\s+ký|"
-    r"mẫu\s+số|chế\s+tài|dẫn\s+chứng|chiến\s+lược|tầm\s+nhìn|sứ\s+mệnh|văn\s+hóa|tư\s+duy|niềm\s+tin|đạo\s+đức|"
-    r"chính\s+sách|giám\s+sát|kế\s+hoạch|ngân\s+sách|tính\s+năng|điều\s+khoản|minh\s+bạch|yếu\s+tố|giải\s+trình|pháp\s+lý|"
-    r"cam\s+kết|trách\s+nhiệm|nguyên\s+tắc|chuẩn\s+mực|phương\s+án|biện\s+pháp|nội\s+dung|thành\s+phần|chức\s+năng|"
-    r"thông\s+số|thị\s+trường|cạnh\s+tranh|tăng\s+trưởng|ý\s+tưởng|tinh\s+thần|phản\s+biện|công\s+tâm|đồng\s+thuận|"
-    r"chuyển\s+đổi\s+số|thương\s+hiệu"
+    r"quy\s+định|kiểm\s+soát|bằng\s+chứng|số\s+liệu|dữ\s+liệu|quy\s+trình|chứng\s+từ|hồ\s+sơ|thủ\s+tục|cơ\s+chế|"
+    r"tiêu\s+chí|giải\s+pháp|tài\s+liệu|hợp\s+đồng|báo\s+cáo|chỉ\s+tiêu|thông\s+tin|dấu\s+hiệu|kết\s+quả|rủi\s+ro|"
+    r"căn\s+cứ|chữ\s+ký|mẫu\s+số|chế\s+tài|dẫn\s+chứng|chiến\s+lược|tầm\s+nhìn|sứ\s+mệnh|văn\s+hóa|tư\s+duy|niềm\s+tin|"
+    r"đạo\s+đức|chính\s+sách|giám\s+sát|kế\s+hoạch|ngân\s+sách|tính\s+năng|điều\s+khoản|minh\s+bạch|yếu\s+tố|"
+    r"giải\s+trình|pháp\s+lý|cam\s+kết|trách\s+nhiệm|nguyên\s+tắc|chuẩn\s+mực|phương\s+án|biện\s+pháp|nội\s+dung|"
+    r"thành\s+phần|chức\s+năng|thông\s+số|thị\s+trường|cạnh\s+tranh|tăng\s+trưởng|ý\s+tưởng|tinh\s+thần|phản\s+biện|"
+    r"công\s+tâm|đồng\s+thuận|chuyển\s+đổi\s+số|thương\s+hiệu"
 )
 _VANG_ABSTRACT_VETO_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     rf"(?i)\b(?:sự\s+vắng\s+mặt\s+của\s+(?:{_VANG_ABS_NOUNS})|"
@@ -438,21 +442,8 @@ _VANG_ABSTRACT_VETO_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"[^,.;!?]{0,20}\bvắng(?:\s+mặt)?\s+(?:trong|ở|tại)\s+(?:bảng|hồ\s+sơ|danh\s+sách|dự\s+án))\b"
 )
 
-_OPT_V = r"quy\s+trình|chi\s+phí|vận\s+hành|trải\s+nghiệm|hiệu\s+suất|doanh\s+thu|lợi\s+nhuận|nguồn\s+lực|năng\s+suất"
-_HEALTH_V = r"hệ\s+thống|tài\s+chính|doanh\s+nghiệp|ngân\s+hàng|quy\s+trình|máy\s+chủ|dự\s+án|thương\s+hiệu"
-_VETO_SPECS = (
-    ("tối ưu hóa", _OPT_V),
-    ("tinh vi", r"tiếp\s+thị|bán\s+hàng|quảng\s+cáo|tối\s+ưu|sản\s+phẩm|thương\s+hiệu"),
-    ("bản đồ", r"quyền\s+lực|lộ\s+trình|thị\s+trường|rủi\s+ro\s+chiến\s+lược"),
-    ("dòng chảy", r"dòng\s+tiền|tiền\s+tệ|vốn|giao\s+dịch|aml|xu\s+hướng|thông\s+tin|dữ\s+liệu"),
-    ("vùng trắng", r"tín\s+dụng|bảo\s+hiểm|thị\s+trường|pháp\s+lý|dữ\s+liệu|kiểm\s+soát"),
-    ("hiệu ứng domino", r"tài\s+chính|ngân\s+hàng|thị\s+trường|kinh\s+tế|lây\s+lan|vỡ\s+nợ|thanh\s+khoản"),
-    ("bước ngoặt", r"doanh\s+nghiệp|thương\s+hiệu|sản\s+phẩm|kinh\s+doanh"),
-    ("báo cáo sức khỏe", _HEALTH_V),
-    ("kiểm tra sức khỏe", _HEALTH_V),
-)
 _TERM_EXTRA_VETO: dict[str, stdlib_re.Pattern[str]] = {
-    **{k: stdlib_re.compile(rf"(?i)\b(?:{pat})\b") for k, pat in _VETO_SPECS},
+    **{k: stdlib_re.compile(rf"(?i)\b(?:{pat})\b") for k, pat in METAPHOR_VETO_SPECS},
     "vắng": _VANG_ABSTRACT_VETO_RE,
     "vắng mặt": _VANG_ABSTRACT_VETO_RE,
 }
@@ -477,15 +468,18 @@ def _check_clause_or_fallback(
     span: tuple[int, int],
 ) -> bool:
     start, end = span
-    clause = normalize_vi_tone_placement(clause_around(prose_text, start, end))
+    lo = max(0, start - 220)
+    win = prose_text[lo : min(len(prose_text), end + 220)]
+    rs, re_off = start - lo, end - lo
+    clause = normalize_vi_tone_placement(clause_around(win, rs, re_off))
     if _has_veto(key, clause, extra_veto):
         return False
     if pat.search(clause):
         return True
     if key in _STRICT_CLAUSE_ONLY_KEYS:
         return False
-    prep_clause = normalize_vi_tone_placement(clause_around(prose_text, start, end, allow_prep_head=True))
-    return not _has_veto(key, prep_clause, extra_veto) and bool(pat.search(prep_clause))
+    prep_clause = normalize_vi_tone_placement(clause_around(win, rs, re_off, allow_prep_head=True))
+    return prep_clause != clause and not _has_veto(key, prep_clause, extra_veto) and bool(pat.search(prep_clause))
 
 
 def is_metaphor_literally_exempt(key: str, prose_text: str, start: int, end: int) -> bool:

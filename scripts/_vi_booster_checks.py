@@ -5,6 +5,7 @@ from __future__ import annotations
 import re as stdlib_re
 from typing import TYPE_CHECKING
 
+from _vi_fp_exemptions import is_cho_biet_ngay_tu_exempt
 from _vi_masker import line_end_offset
 from _vi_shorthand_checks import scan_verb_gon
 from _vi_types import Profile, Severity, compile_rule_regex
@@ -53,9 +54,8 @@ _LEGAL_STATUTORY_RE = stdlib_re.compile(
     r"biện[ \t]+pháp[ \t]+khẩn[ \t]+cấp[ \t]+tạm[ \t]+thời)"
 )
 _NGAY_EXEMPT_AFTER_RE = stdlib_re.compile(
-    r"(?i)^[ \t]+(?:sau[ \t]+khi|từ[ \t]+khi|từ[ \t]+đầu|cả|khi|lúc|dưới|trên|cạnh|bên|sau|"
-    r"tại[ \t]+(?:quầy|hiện[ \t]+trường|chi[ \t]+nhánh|cửa[ \t]+khẩu|điểm[ \t]+giao[ \t]+dịch)|"
-    r"thẳng|ngắn|tình)"
+    r"(?i)^[ \t]+(?:sau[ \t]+khi|từ[ \t]+khi|từ[ \t]+đầu|cả|khi|lúc|dưới|trên|cạnh|bên|sau|thẳng|ngắn|tình|"
+    r"tại[ \t]+(?:quầy|hiện[ \t]+trường|chi[ \t]+nhánh|cửa[ \t]+khẩu|điểm[ \t]+giao[ \t]+dịch))"
 )
 
 
@@ -162,9 +162,7 @@ def _emit_warning(
 
 
 def _collect_line_capped(
-    rx: _CompiledRegex,
-    buf: _ScanBuffer,
-    is_exempt: Callable[[str, int, int], bool],
+    rx: _CompiledRegex, buf: _ScanBuffer, is_exempt: Callable[[str, int, int], bool]
 ) -> list[tuple[int, int]]:
     text = buf.masked_full
     text_len, spans, cur_end, cur_hits = len(text), [], -1, 0
@@ -186,7 +184,9 @@ def _collect_line_capped(
 
 def _is_urgency_exempt(text: str, s: int, e: int, prof: Profile | None) -> bool:
     matched_low = " ".join(text[s:e].split()).casefold()
-    if matched_low.startswith("tắt ") and _prev_word(text, s)[0] in _TAT_NOUN_PREVS:
+    if (matched_low.startswith("tắt ") and _prev_word(text, s)[0] in _TAT_NOUN_PREVS) or is_cho_biet_ngay_tu_exempt(
+        text, s, e, matched_low
+    ):
         return True
     if not any(matched_low.endswith(t) for t in _URGENCY_TAILS):
         return False

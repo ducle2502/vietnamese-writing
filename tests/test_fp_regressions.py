@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import csv
 import sys
+import time
 import unittest
 from pathlib import Path
 from typing import ClassVar
@@ -15,6 +17,7 @@ for _dir in (str(SCRIPTS_DIR), str(TESTS_DIR)):
     if _dir not in sys.path:
         sys.path.insert(0, _dir)
 
+from _vi_types import Severity  # noqa: E402
 from vi_scanner import ViScanner  # noqa: E402
 
 
@@ -167,6 +170,162 @@ class TestFalsePositiveRegressions(unittest.TestCase):
         )
         self.assertTrue(self._rule_hits("Đơn vị hoàn thành đúng hạn. Kết quả đạt đúng hạn.", "VIS-STRUCT-002"))
         self.assertTrue(self._rule_hits("Chi nhánh đặt tại Quận/Huyện. Báo cáo gửi về Quận/Huyện.", "VIS-STRUCT-002"))
+
+
+class TestBatch2FalsePositiveRegressions(unittest.TestCase):
+    """Kiểm thử hai chiều cho toàn bộ bản sửa Đợt 2 (PHẢI QUA vs PHẢI BẮT)."""
+
+    scanner: ClassVar[ViScanner]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.scanner = ViScanner()
+
+    def _hits(self, text: str, rule_id: str, profile: str = "all") -> list[tuple[str, str]]:
+        rep = self.scanner.scan_text(text, profile=profile, active_rule_ids={rule_id})
+        return [(f.severity, f.matched_text) for f in rep.findings]
+
+    def test_ti_mi_hint_consistency_and_khuyen_mai_profile(self) -> None:
+        """Gợi ý `một cách tỉ mỉ` không còn trỏ về `tỉ mỉ`, và `khuyến mãi` chỉ bắn ở `--profile legal`."""
+        with (ROOT / "data" / "vocab.csv").open(encoding="utf-8-sig", newline="") as f:
+            rows = {r["term"]: r for r in csv.DictReader(f)}
+        self.assertEqual(len(rows), 2600)
+        self.assertNotIn("tỉ mỉ", rows["một cách tỉ mỉ"]["replacement_hint"])
+        self.assertNotIn("kỹ lưỡng", rows["một cách tỉ mỉ"]["replacement_hint"])
+        self.assertNotIn("cẩn thận", rows["một cách tỉ mỉ"]["replacement_hint"])
+        self.assertTrue(self._hits("Báo cáo phân tích tỉ mỉ tình hình.", "VIS-RHET-003"))
+
+        for sample in (
+            "Cửa hàng áp dụng chương trình khuyến mãi cuối tuần.",
+            "Cửa hàng áp dụng khuyến mãi cho người mua lẻ.",
+        ):
+            self.assertEqual(self.scanner.scan_text(sample, active_rule_ids={"VIS-LEX-001"}).findings, [], sample)
+            self.assertEqual(self._hits(sample, "VIS-LEX-001", profile="audit_report"), [], sample)
+            self.assertTrue(self._hits(sample, "VIS-LEX-001", profile="legal"), sample)
+
+    def test_lex001_convert_tone_placement_and_chuan_muc(self) -> None:
+        """Xác nhận bộ lọc convert (`phun`, `đầu năm nay`, `nhân gia`), chuẩn hóa dấu thanh và `chuẩn mực`."""
+        for ok_sent in (
+            "Luật Hôn nhân và gia đình bảo vệ quyền lợi hôn nhân gia đình.",
+            "Cá nhân gia hạn thẻ và pháp nhân gia nhập hiệp hội đúng quy trình.",
+            "Vòi phun nước chữa cháy hoạt động bình thường.",
+            "Doanh thu đầu năm nay tăng 8% so với cùng kỳ.",
+            "Đạt chuẩn mực kĩ thuật, chuẩn mực pháp lí, chuẩn mực quản trị công ty và chuẩn mực ứng xử.",
+            "Ổ khoá cửa kho bị hỏng nên bảo vệ phải khóa chặt ổ khoá bằng dây xích.",
+        ):
+            self.assertEqual(self._hits(ok_sent, "VIS-LEX-001"), [], ok_sent)
+        for bad_sent, expected in (
+            ("Bất quá nhân gia không chấp nhận cách tính này.", "nhân gia"),
+            ("Cư nhiên phun một ngụm máu xuống sàn.", "phun"),
+            ("Bất quá đầu năm nay chẳng ai làm vậy.", "đầu năm nay"),
+            ("Doanh nghiệp đặt ra chuẩn mực mới cho toàn ngành.", "chuẩn mực"),
+            ("Nghe xong thấy buồn cười xswl.", "xswl"),
+            ("Gửi bản này cho nhóm xem nha.", "nha"),
+        ):
+            hits = self._hits(bad_sent, "VIS-LEX-001")
+            self.assertTrue(any(expected in m.casefold() for _, m in hits), (bad_sent, hits))
+
+    def test_trans012_proper_names_and_valid_verbs(self) -> None:
+        """Miễn tên riêng viết hoa tiếng Việt, từ chỉ số/liên từ và động từ trao gửi; chặn `chỉ/để/xin/ra/vào`."""
+        for ok_sent in (
+            "Hồ sơ giao cho anh Đức xử lý xong trước hạn.",
+            "Nhóm nhờ ông Đạt kiểm tra chứng từ cho ông Đạt đối chiếu.",
+            "Văn thư gửi cho chị Ấn xem lại số liệu.",
+            "Cán bộ đưa cho tôi một bản sao có công chứng.",
+            "Thông báo gửi cho anh và chị cùng em vợ nắm lịch.",
+            "Chuyên viên tư vấn cho anh mua bảo hiểm và bố trí cho em ngồi bàn đầu.",
+            "Giáo viên dạy cho con đọc sách và cha mẹ để lại cho con thừa kế.",
+            "Người uỷ quyền cho cô kiểm tra chứng từ đối chiếu.",
+        ):
+            self.assertEqual(self._hits(ok_sent, "VIS-TRANS-012"), [], ok_sent)
+        for bad_sent in (
+            "Tôi cho bạn nộp học phí.",
+            "Tôi chỉ cho bạn nộp học phí.",
+            "Nhóm để cho anh ký thay.",
+            "Tôi xin cho bạn nghe bản ghi âm.",
+            "Tôi cho anh ra ngoài ngay.",
+            "Tôi cho bạn vào kho kiểm hàng.",
+            "Tôi cho chị sự tự do lựa chọn.",
+        ):
+            self.assertTrue(self._hits(bad_sent, "VIS-TRANS-012"), bad_sent)
+
+    def test_trans007_non_greedy_and_single_connectors(self) -> None:
+        """Miễn `vì vậy`/`vì thế` đơn và `không/tạo/làm/gây + nên` đơn; bắt đủ cặp lặp hoặc lồng nhau."""
+        for ok_sent in (
+            "Vì vậy, doanh nghiệp cần rà soát kỹ để tạo nên kết quả đúng.",
+            "Vì thế, nhóm không nên gửi bản nháp ra ngoài.",
+            "Vì lẽ đó, báo cáo đã rút gọn nên rõ ý hơn.",
+            "Nhóm dừng kế hoạch vì phương án này không nên áp dụng.",
+            "Đơn vị phân tích vì yếu tố nào tạo nên chênh lệch.",
+            "Tuy nhiên nhóm vẫn đối chiếu nhưng chưa khớp.",
+        ):
+            self.assertEqual(self._hits(ok_sent, "VIS-TRANS-007"), [], ok_sent)
+        for bad_sent in (
+            "Bởi vì dữ liệu bị lỗi nên đơn vị không nên nộp báo cáo.",
+            "Bởi vì phương án này không nên áp dụng trong quý II nên nhóm đề xuất hủy bỏ.",
+            "Vì thiếu kiểm soát nội bộ tạo nên sai lệch lớn nên đơn vị phải rà soát toàn bộ.",
+            "Vì quy trình cũ gây nên nhiều chậm trễ do đó ban giám đốc yêu cầu thay đổi.",
+            "Vì thế, công tác kiểm kê kéo dài 3 ngày do đó báo cáo nộp trễ.",
+            "Vì áp lực tiến độ nên tổ công tác tạo nên sai lệch.",
+            "Vì vậy, vì tiến độ chậm nên nhóm phải làm thêm giờ.",
+            "Vì thiếu nhân sự nên nhóm không nên gửi bản nháp.",
+            "Tuy nhiên, mặc dù tiến độ chậm nhưng nhóm vẫn hoàn thành.",
+        ):
+            self.assertTrue(self._hits(bad_sent, "VIS-TRANS-007"), bad_sent)
+
+    def test_rhet003_modern_literals_and_hard_errors(self) -> None:
+        """Mở ngữ cảnh hiện đại cho `cơn bão/đường ray/công thức/giải phóng/tinh vi`; giữ `error` cho các ẩn dụ."""
+        for ok_sent in (
+            "Cơn bão nhiệt đới kèm gió giật cấp 11 đổ bộ vào đất liền.",
+            "Đoàn tàu hỏa chạy qua đường ray đôi của tuyến metro.",
+            "Áp dụng công thức phân bổ chi phí và công thức định giá tài sản.",
+            "Giải phóng công suất nhà máy điện và giải phóng hàng tồn kho tại cảng.",
+            "Đường dây rửa tiền ngày càng tinh vi.",
+            "Hành vi gian lận thuế tinh vi và hoạt động trá hình tinh vi.",
+        ):
+            self.assertEqual(self._hits(ok_sent, "VIS-RHET-003"), [], ok_sent)
+        for bad_sent in (
+            "Cơn bão chuyển đổi số cuốn phăng đối thủ.",
+            "Đưa dự án trở lại đường ray tăng trưởng.",
+            "Đây là công thức thành công của doanh nghiệp.",
+            "Chiến dịch giải phóng năng lượng sáng tạo.",
+            "Giải pháp phần mềm tinh vi giúp phòng chống rửa tiền.",
+            "Hệ thống và thuật toán phát hiện gian lận tinh vi.",
+            "Mô hình AI tinh vi phát hiện trá hình.",
+        ):
+            self.assertTrue(self._hits(bad_sent, "VIS-RHET-003"), bad_sent)
+        for hard_err in ("sân chơi bình đẳng", "cuộc chơi công bằng", "mắt xích quan trọng", "bức tranh toàn diện"):
+            hits = self._hits(f"Đây là {hard_err} cho mọi người.", "VIS-RHET-003")
+            self.assertEqual([sev for sev, _ in hits], [Severity.ERROR.value], hard_err)
+
+    def test_cliche003_cho_biet_ngay_tu_time_anchor(self) -> None:
+        """Chỉ miễn riêng `cho biết ngay từ <mốc thời gian>`, giữ nguyên các mẫu `biết ngay` khác."""
+        for ok_sent in (
+            "Ông Nam cho biết ngay từ tháng 3 giá thép đã tăng.",
+            "Đơn vị cho biết ngay từ năm 2024 đã rà soát toàn bộ.",
+            "Cơ quan chức năng cho biết ngay từ quí 2 sẽ thanh tra.",
+            "Báo cáo cho biết ngay từ 15/05/2026 quy định có hiệu lực.",
+            "Ông Nam cho      biết ngay từ tháng 3 giá thép đã tăng.",
+            "Cơ quan chức năng cho biết ngay\ntừ năm 2024 đã rà soát toàn bộ.",
+        ):
+            self.assertEqual(self._hits(ok_sent, "VIS-CLICHE-003"), [], ok_sent)
+        for bad_sent in (
+            "Nhìn bảng số liệu biết ngay từ tháng 3 doanh thu giảm.",
+            "Đơn vị cho biết ngay kết quả trong hôm nay.",
+            "Ông Nam cho biết ngay lập tức từ tháng 3 giá đã tăng.",
+            "Báo cáo cho biết ngay từ kế hoạch đã có lỗi.",
+            "Báo cáo cho biết ngay từ 2 nguồn tin độc lập là hệ thống có lỗi.",
+            "Ông Nam cho biết ngay từ năm dòng đầu tiên đã thấy sai sót.",
+        ):
+            self.assertTrue(self._hits(bad_sent, "VIS-CLICHE-003"), bad_sent)
+
+    def test_metaphor_ctx_linear_time_on_unpunctuated_flood(self) -> None:
+        """Khóa cửa sổ mệnh đề giúp `VIS-RHET-003` giữ thời gian tuyến tính trên chuỗi không ngắt câu."""
+        for flood in ("vắng " * 600, "tinh vi " * 600):
+            t0 = time.perf_counter()
+            self._hits(flood.strip(), "VIS-RHET-003")
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            self.assertLess(elapsed_ms, 500.0, f"Quá chậm: {elapsed_ms:.1f} ms")
 
 
 if __name__ == "__main__":

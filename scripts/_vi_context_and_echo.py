@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from _vi_masker import make_finding, sentence_around
 from _vi_metaphor_ctx import LITERAL_METAPHOR_CTX, is_metaphor_literally_exempt
 from _vi_regex_anchors import safe_lower_preserve_len
-from _vi_text_norm import clause_around
+from _vi_text_norm import clause_around, normalize_vi_tone_placement
 
 if TYPE_CHECKING:
     from _vi_phrase_matcher import PhraseEntry
@@ -49,7 +49,7 @@ _MIEN_TRU_VALID_TAIL_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
 )
 _CHUAN_MUC_VALID_TAIL_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?i)^\s*(?:kiểm\s+toán|kế\s+toán|báo\s+cáo\s+tài\s+chính|đạo\s+đức|hành\s+nghề|nghề\s+nghiệp|"
-    r"quốc\s+tế|quốc\s+gia|pháp\s+lý|kỹ\s+thuật|chuyên\s+môn|ngành|vas|ifrs|ias|isa|iso|coso|basel)\b"
+    r"quốc\s+tế|quốc\s+gia|pháp\s+lý|kỹ\s+thuật|chuyên\s+môn|quản\s+trị\s+công\s+ty|ứng\s+xử|ngành|vas|ifrs|ias|isa|iso|coso|basel)\b"
 )
 _DON_BAY_VALID_LEAD_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?i)(?:tỷ\s+lệ|hệ\s+số|cánh\s+tay|nguyên\s+lý|điểm\s+tựa|cơ\s+học)\s+$"
@@ -89,12 +89,12 @@ def _wset(raw: str) -> frozenset[str]:
 
 _TRANS012_NON_CALQUE_AFTER = _wset(
     "ta ấy này đó kia nọ mình họ em anh chị bà mẹ bố cha con cháu bé trai gái bạn của "
-    "bán mua giấy tiền hàng nhà xe được bị"
+    "bán mua giấy tiền hàng nhà xe được bị một hai ba vài các những nhiều mọi cả và hay hoặc nhưng vợ chồng"
 )
 _TRANS012_VN_LEAD_VERBS = _wset(
     "đưa giao trao gửi làm viết nhắn gọi bán trả mua tặng biếu cấp phát chia chuyển "
     "nhường dành giúp giữ nộp đóng chi ứng bồi đền tính kê ghi chép in sao phân sắp xếp "
-    "chấp_nhận ủy_quyền mai_mối"
+    "chấp_nhận ủy_quyền mai_mối tư_vấn bố_trí dạy thuê chọn mang_đến để_lại"
 )
 _PHYSICAL_LOCK_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?i)\b(?:cửa|tủ|két|xe|phòng|cổng(?:\s+nhà)?|nắp|ổ\s+khóa|van|ốc|bu\s+lông)\b"
@@ -213,8 +213,8 @@ _MARKDOWN_DECOR_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"[`*_~]+")
 
 def is_lex001_context_exempt(target_text: str, start: int, end: int) -> bool:
     """Kiểm tra ngữ cảnh hợp lệ cho các nhánh biểu thức chính quy của `VIS-LEX-001`."""
-    sent = sentence_around(target_text, start, end)
-    low_hit = " ".join(target_text[start:end].split()).casefold()
+    sent = normalize_vi_tone_placement(sentence_around(target_text, start, end))
+    low_hit = normalize_vi_tone_placement(" ".join(target_text[start:end].split()).casefold())
     pattern: stdlib_re.Pattern[str] | None = None
     target_win = sent
     if "thực chứng" in low_hit:
@@ -227,7 +227,7 @@ def is_lex001_context_exempt(target_text: str, start: int, end: int) -> bool:
         return bool(_VAO_THANG_PHYS_RE.match(target_text[end : end + 32]))
     elif low_hit.endswith(" thẳng"):
         pattern = _PHYSICAL_STRAIGHT_CTX_RE
-        target_win = clause_around(target_text, start, end)
+        target_win = normalize_vi_tone_placement(clause_around(target_text, start, end))
     elif low_hit in ("khóa chặt", "khoá chặt", "khóa cổng", "khoá cổng"):
         pattern = _PHYSICAL_LOCK_CTX_RE
     elif "bảo toàn" in low_hit:
@@ -245,7 +245,8 @@ def is_trans012_context_exempt(target_text: str, start: int, end: int) -> bool:
     m_prev = _TRANS012_PREV_WORDS_RE.search(target_text[max(0, start - 32) : start])
     if m_prev is None:
         return False
-    w1, w2 = (m_prev.group(1) or "").casefold(), m_prev.group(2).casefold()
+    w1 = normalize_vi_tone_placement((m_prev.group(1) or "").casefold())
+    w2 = normalize_vi_tone_placement(m_prev.group(2).casefold())
     return w2 in _TRANS012_VN_LEAD_VERBS or (bool(w1) and f"{w1}_{w2}" in _TRANS012_VN_LEAD_VERBS)
 
 
@@ -296,8 +297,8 @@ def _check_simple_homograph(key: str, prose_text: str, start: int, end: int, pro
         res = not bool(_BAN_CHI_EXEMPT_TAIL_RE.match(prose_text[end : end + 12]))
     elif key == "kho mã nguồn":
         res = "thư mục" not in safe_lower_preserve_len(sentence_around(prose_text, start, end))
-    elif key == "khuyến mãi":
-        res = prof is None or prof.value in ("audit_report", "legal")
+    elif key in ("khuyến mãi", "khuyến mãi cho người mua lẻ"):
+        res = prof is not None and prof.value == "legal"
     return res
 
 
@@ -351,8 +352,10 @@ def check_contextual_vocab_hit(
         return legacy
     if key in LITERAL_METAPHOR_CTX:
         return not is_metaphor_literally_exempt(key, prose_text, start, end)
-    sent = sentence_around(prose_text, start, end)
-    return _check_polysemy_term(key, sent, prose_text[max(0, start - 28) : start], prose_text[end : end + 38], prof)
+    sent = normalize_vi_tone_placement(sentence_around(prose_text, start, end))
+    lead = normalize_vi_tone_placement(prose_text[max(0, start - 28) : start])
+    tail = normalize_vi_tone_placement(prose_text[end : end + 38])
+    return _check_polysemy_term(key, sent, lead, tail, prof)
 
 
 def check_calque_heading(rule: RuleDefinition, buf: _ScanBuffer, offset: int, raw_line: str) -> Finding | None:

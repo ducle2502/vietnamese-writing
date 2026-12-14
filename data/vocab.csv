@@ -724,7 +724,7 @@ một cách liền mạch,banned_phrase,VIS-TRANS-004,Thay bằng 'không bị n
 một cách nhạy bén,banned_phrase,VIS-TRANS-004,Bỏ 'một cách' dịch từ đuôi '-ly'. Dùng trực tiếp 'nhạy bén' hoặc chỉ số cụ thể.,active,Cụm văn mẫu AI
 một cách suôn sẻ,banned_phrase,VIS-TRANS-004,Bỏ 'một cách' dịch từ đuôi '-ly'. Dùng trực tiếp 'suôn sẻ' hoặc chỉ số cụ thể.,active,Cụm văn mẫu AI
 một cách toàn diện,banned_phrase,VIS-TRANS-004,Bỏ 'một cách' dịch từ đuôi '-ly'. Dùng trực tiếp 'đầy đủ mọi mặt' hoặc chỉ số cụ thể.,active,Cụm văn mẫu AI
-một cách tỉ mỉ,banned_phrase,VIS-TRANS-004,Bỏ 'một cách' dịch từ đuôi '-ly'. Dùng trực tiếp 'tỉ mỉ' hoặc chỉ số cụ thể.,active,Cụm văn mẫu AI
+một cách tỉ mỉ,banned_phrase,VIS-TRANS-004,"Bỏ 'một cách' dịch từ đuôi '-ly'. Thay bằng 'chi tiết', 'tường tận' hoặc nêu số liệu kiểm chứng.",active,Cụm văn mẫu AI
 một cách tối ưu,banned_phrase,VIS-TRANS-004,Bỏ 'một cách' dịch từ đuôi '-ly'. Dùng trực tiếp 'tối ưu' hoặc chỉ số cụ thể.,active,Cụm văn mẫu AI
 "một khi đã nhận ra, bạn không thể làm ngơ",banned_phrase,VIS-CLICHE-004,Bỏ câu hỏi tu từ / câu chốt một dòng tạo kịch tính. Viết câu trần thuật trực tiếp.,active,Khuôn câu AI cố định
 một số nhà phê bình lập luận,banned_phrase,VIS-RHET-005,"Nêu rõ nguồn trích dẫn cụ thể (tác giả, báo cáo, năm) thay vì dẫn nguồn ẩn danh.",active,Cụm văn mẫu AI

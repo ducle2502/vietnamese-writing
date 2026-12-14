@@ -46,6 +46,7 @@ _LEN_COUNT_RE = stdlib_re.compile(r"^\[(\d+)\s+từ\]")
 _DOC_TOK_RE = stdlib_re.compile(r"[0-9A-Za-zÀ-ỹĐđ]{3,}")
 _ROUNDABOUT_HINTS = ("dẫn dắt vòng vo", "mở câu", "rào đón", "dấu phẩy")
 
+_NON_C7_PREFIXES: tuple[str, ...] = ("VIS-LEN-", "VIS-HEAD-")
 _C6_RULES: frozenset[str] = frozenset(
     {
         *(f"VIS-AI-00{i}" for i in range(1, 8)),
@@ -75,20 +76,15 @@ class _AudienceSpec:
     c5_bounds: tuple[float, float, float, int]
 
 
+_A, _P = Audience, Profile
 _AUDIENCE_SPECS: dict[Audience, _AudienceSpec] = {
     c[0]: _AudienceSpec(c[0], c[1], dict(zip(_CRITERIA_IDS, c[2], strict=True)), c[3], c[4])
     for c in (
-        (Audience.GENERAL, Profile.GENERAL, (15, 20, 12, 4, 4, 10, 8, 7, 10, 10), (6, 11, 3, 18), (18, 26, 36, 35)),
-        (
-            Audience.EXECUTIVE,
-            Profile.AUDIT_REPORT,
-            (15, 20, 12, 4, 4, 6, 5, 4, 15, 15),
-            (8, 13, 3.5, 20),
-            (16, 24, 32, 32),
-        ),
-        (Audience.TECHNICAL, Profile.ACADEMIC, (20, 25, 9, 3, 3, 8, 6, 6, 10, 10), (9, 15, 4, 22), (20, 28, 38, 38)),
-        (Audience.OPERATIONAL, Profile.GENERAL, (11, 14, 12, 4, 4, 10, 8, 7, 12, 18), (6, 10, 3, 18), (15, 22, 32, 32)),
-        (Audience.PUBLIC, Profile.GENERAL, (9, 11, 12, 4, 4, 16, 12, 12, 10, 10), (3, 6, 1, 12), (12, 18, 28, 28)),
+        (_A.GENERAL, _P.GENERAL, (15, 20, 12, 4, 4, 10, 8, 7, 10, 10), (6, 11, 3, 18), (18, 26, 36, 35)),
+        (_A.EXECUTIVE, _P.AUDIT_REPORT, (15, 20, 12, 4, 4, 6, 5, 4, 15, 15), (8, 13, 3.5, 20), (16, 24, 32, 32)),
+        (_A.TECHNICAL, _P.ACADEMIC, (20, 25, 9, 3, 3, 8, 6, 6, 10, 10), (9, 15, 4, 22), (20, 28, 38, 38)),
+        (_A.OPERATIONAL, _P.GENERAL, (11, 14, 12, 4, 4, 10, 8, 7, 12, 18), (6, 10, 3, 18), (15, 22, 32, 32)),
+        (_A.PUBLIC, _P.GENERAL, (9, 11, 12, 4, 4, 16, 12, 12, 10, 10), (3, 6, 1, 12), (12, 18, 28, 28)),
     )
 }
 
@@ -195,7 +191,7 @@ def _score_c1(
     )
 
 
-def _score_c4a(spec: _AudienceSpec, prose_text: str) -> tuple[CriterionScoreItem, int]:
+def _score_c4a(spec: _AudienceSpec, prose_text: str, *, head_hits: int = 0) -> tuple[CriterionScoreItem, int]:
     prose_no_h = "\n".join(ln for ln in prose_text.splitlines() if not ln.lstrip().startswith("#"))
     paras = [p.strip() for p in _PARA_BREAK_RE.split(prose_no_h) if p.strip()]
     para_syls = [len(_SYLLABLE_TOKEN_RE.findall(p)) for p in paras]
@@ -206,11 +202,15 @@ def _score_c4a(spec: _AudienceSpec, prose_text: str) -> tuple[CriterionScoreItem
         over_ratio = sum(1 for x in para_syls if x > 120) / len(para_syls)
         ratio = 0.5 * _linear_band(float(max_para), 0.0, 120.0, None, 220.0) + 0.5 * max(0.0, 1.0 - over_ratio * 2.0)
         notes = [f"Đoạn dài nhất {max_para} âm tiết (mục tiêu <=120 âm tiết)."] if max_para > 120 else []
+    if head_hits > 0:
+        ratio = max(0.0, ratio - min(0.75, 0.15 * head_hits))
+        notes.append(f"Có {head_hits} lỗi cấu trúc hoặc độ dài tiêu đề Markdown (VIS-HEAD-*).")
+    extra = f" ({head_hits} lỗi tiêu đề)" if head_hits else ""
     item = _criterion_item(
         ("C4a", "2. Cô đọng & Không lặp", "Kiểm soát độ dài đoạn văn", spec.weights["C4a"]),
         "auto",
         ratio,
-        (f"tối đa {max_para} âm tiết/đoạn", "<=120 âm tiết/đoạn"),
+        (f"tối đa {max_para} âm tiết/đoạn{extra}", "<=120 âm tiết/đoạn"),
         notes,
     )
     return item, max_para
@@ -234,25 +234,27 @@ def _score_c5(
         if advisory_len > 0:
             ratio = max(0.0, ratio - 0.15)
             notes.insert(0, "Có 1 câu dài 36–45 từ dù đã có số liệu đi kèm; nên tách ngắn thêm.")
-    labels = (
-        f"TB {avg_syl:.1f} âm tiết/câu ({unbacked_pct:.1f}% câu dài thiếu số liệu)",
-        f"TB {c5_low:.0f}–{c5_hi:.0f}; <10% câu dài thiếu số liệu",
+    return (
+        _criterion_item(
+            ("C5", "3. Bình dị & Dễ hiểu", "Độ dài câu & cách đặt câu mạch lạc", spec.weights["C5"]),
+            "auto",
+            ratio,
+            (
+                f"TB {avg_syl:.1f} âm tiết/câu ({unbacked_pct:.1f}% câu dài thiếu số liệu)",
+                f"TB {c5_low:.0f}–{c5_hi:.0f}; <10% câu dài thiếu số liệu",
+            ),
+            notes,
+        ),
+        avg_syl,
+        unbacked_pct,
     )
-    item = _criterion_item(
-        ("C5", "3. Bình dị & Dễ hiểu", "Độ dài câu & cách đặt câu mạch lạc", spec.weights["C5"]),
-        "auto",
-        ratio,
-        labels,
-        notes,
-    )
-    return item, avg_syl, unbacked_pct
 
 
 def _score_c6_c7(
     spec: _AudienceSpec, findings: list[Finding], syl_total: int, ev: DhdnaVoiceMetrics
 ) -> tuple[CriterionScoreItem, CriterionScoreItem, float, float]:
     c6_hits = sum(1 for f in findings if f.rule_id in _C6_RULES)
-    c7_hits = sum(1 for f in findings if f.rule_id != "VIS-LEN-001" and f.rule_id not in _C6_RULES)
+    c7_hits = sum(1 for f in findings if f.rule_id not in _C6_RULES and not f.rule_id.startswith(_NON_C7_PREFIXES))
     per_100 = 100.0 / max(syl_total, 1)
     c6_rate, c7_rate = c6_hits * per_100, c7_hits * per_100
     c6_ratio, c7_ratio = _linear_band(c6_rate, 0.0, 0.99, None, 3.5), _linear_band(c7_rate, 0.0, 0.99, None, 3.5)
@@ -386,7 +388,9 @@ def _evaluate_auto_criteria(
     scan_gate = _evaluate_scan_gate(findings, is_empty=bool(prep["is_empty"]), raw_norm=str(prep["raw_norm"]))
     facts_per_100 = (prep["facts_count"] * 100.0) / prep["syl_div"]
     thin_count = len(prep["thin_paragraphs"])
-    c4a, max_para = _score_c4a(spec, prep["prose_only"])
+    c4a, max_para = _score_c4a(
+        spec, prep["prose_only"], head_hits=sum(1 for f in findings if f.rule_id.startswith("VIS-HEAD-"))
+    )
     c5, avg_syl, long_pct = _score_c5(spec, prep["sents"], prep["sent_syls"], scan_gate["advisory_length_count"])
     c6, c7, c6_rate, c7_rate = _score_c6_c7(spec, findings, prep["syl_div"], prep["evidence"])
     auto_items = [
@@ -396,14 +400,12 @@ def _evaluate_auto_criteria(
         c6,
         c7,
     ]
-    earned = round(sum(float(x["score"] or 0.0) for x in auto_items), 2)
-    max_possible = round(sum(x["weight"] for x in auto_items), 2)
     return (
         auto_items,
         scan_gate,
         {
-            "earned": earned,
-            "max_possible": max_possible,
+            "earned": round(sum(float(x["score"] or 0.0) for x in auto_items), 2),
+            "max_possible": round(sum(x["weight"] for x in auto_items), 2),
             "thin_paragraph_count": thin_count,
             "syllable_count": prep["syl_total"],
             "word_count": prep["total_wc"],

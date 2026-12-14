@@ -67,8 +67,8 @@ class TestScannerSafetyAndRepoQuality(unittest.TestCase):
         cls.scanner = ViScanner()
 
     def test_semantic_invariants_and_verify_safety(self) -> None:
-        """Mọi ví dụ sửa mẫu trong 56 quy tắc phải giữ nguyên dữ kiện gốc và bắt đúng lỗi mục tiêu."""
-        self.assertEqual(len(self.scanner.rules), 56)
+        """Mọi ví dụ sửa mẫu trong 59 quy tắc phải giữ nguyên dữ kiện gốc và bắt đúng lỗi mục tiêu."""
+        self.assertEqual(len(self.scanner.rules), 59)
         for rule in self.scanner.rules.values():
             if rule.rule_id == "VIS-FMT-005":
                 continue
@@ -250,6 +250,7 @@ class TestScannerSafetyAndRepoQuality(unittest.TestCase):
             "pyproject.toml",
             "data/vocab.csv",
             "data/grammar.csv",
+            "data/heading_rules.json",
             "scripts/vi_scanner.py",
             "tests/test_code_limits.py",
             "references/rule-catalog.md",
@@ -273,15 +274,15 @@ class TestScannerSafetyAndRepoQuality(unittest.TestCase):
             self.assertEqual(
                 json.loads((ROOT / manifest_rel).read_text(encoding="utf-8"))["name"], "vietnamese-writing"
             )
-
         link_re = re.compile(r"\[[^\]]+\]\(([^)#\s]+)")
+        doc_rule_ids = set(self.scanner.rules) - {"VIS-HEAD-001", "VIS-HEAD-002", "VIS-HEAD-003"}
         for doc_path in _MD_DOCS:
             txt = doc_path.read_text(encoding="utf-8")
             for m in link_re.finditer(txt):
                 target = m.group(1)
                 if "://" not in target and not target.startswith("mailto:"):
                     self.assertTrue((doc_path.parent / target).resolve().exists(), f"Hỏng link {target}")
-            rep = self.scanner.scan_text(txt, profile="all")
+            rep = self.scanner.scan_text(txt, profile="all", active_rule_ids=doc_rule_ids)
             self.assertEqual(rep.findings_count, 0, f"{doc_path.name}: {rep.findings}")
             self.assertEqual(rep.stylometry.get("canh_bao", []), [], f"{doc_path.name}: {rep.stylometry}")
 
@@ -309,7 +310,7 @@ class TestScannerSafetyAndRepoQuality(unittest.TestCase):
         tracked = [
             *_MD_DOCS,
             ROOT / "pyproject.toml",
-            *(ROOT / "data").glob("*.csv"),
+            *[p for p in (ROOT / "data").iterdir() if p.is_file()],
             *SCRIPTS_DIR.glob("*.py"),
             *TESTS_DIR.glob("*.py"),
         ]
@@ -369,7 +370,7 @@ class TestCsvCrudAndRowInvariants(unittest.TestCase):
                 ViScanner(vocab_path=bad_vocab, grammar_path=grammar_csv)
 
     def test_vocab_and_grammar_csv_row_count_and_hint_coherence(self) -> None:
-        """Giữ nguyên vẹn 2.600 dòng `vocab.csv`, 56 quy tắc `grammar.csv`, chuẩn NFC và chất lượng gợi ý."""
+        """Giữ nguyên vẹn 2.600 dòng `vocab.csv`, 59 quy tắc `grammar.csv`, chuẩn NFC và chất lượng gợi ý."""
         vocab_raw = DEFAULT_VOCAB_CSV.read_text(encoding="utf-8-sig")
         self.assertEqual(len(vocab_raw.splitlines()), 2601)
         vocab_rows = list(csv.DictReader(io.StringIO(vocab_raw)))
@@ -379,11 +380,11 @@ class TestCsvCrudAndRowInvariants(unittest.TestCase):
         grammar_raw = DEFAULT_GRAMMAR_CSV.read_text(encoding="utf-8-sig")
         self.assertEqual(grammar_raw, unicodedata.normalize("NFC", grammar_raw))
         grammar_rows = list(csv.DictReader(io.StringIO(grammar_raw)))
-        self.assertEqual(len(grammar_rows), 56)
+        self.assertEqual(len(grammar_rows), 59)
         self.assertTrue(all(r["status"] == "active" for r in grammar_rows))
         self.assertTrue(all(r["source_status"] in {"verified", "missing", "internal"} for r in grammar_rows))
         sev = [r["severity"] for r in grammar_rows]
-        self.assertEqual((sev.count("error"), sev.count("warning"), sev.count("info")), (17, 39, 0))
+        self.assertEqual((sev.count("error"), sev.count("warning"), sev.count("info")), (18, 41, 0))
 
         seen_terms: set[str] = set()
         bad_meta_re = re.compile(r":\s|[()+]|[\u4e00-\u9fff]|[\u0400-\u04ff]")
@@ -401,6 +402,25 @@ class TestCsvCrudAndRowInvariants(unittest.TestCase):
                 self.assertTrue(hint, f"Thiếu replacement_hint cho: {row['term']}")
                 self.assertNotEqual(t_key, hint.casefold(), f"Hint trùng term: {row['term']}")
                 self.assertIsNone(trailing_fn_re.search(hint), f"Dính số chân trang PDF: {hint}")
+
+    def test_heading_rules_json_schema_and_nfc(self) -> None:
+        """Kiểm tra tệp `data/heading_rules.json` chuẩn UTF-8 NFC và đủ khóa cấu hình."""
+        hdr_path = ROOT / "data" / "heading_rules.json"
+        raw = hdr_path.read_text(encoding="utf-8")
+        self.assertEqual(raw, unicodedata.normalize("NFC", raw))
+        data = json.loads(raw)
+        req_keys = {
+            "warn_max_tokens",
+            "error_max_tokens",
+            "forbidden_actions",
+            "shell_nouns",
+            "nominalizer_allowlist",
+            "allowlist",
+            "connector_allowlist",
+            "compound_connectors",
+            "proper_noun_and_allowlist",
+        }
+        self.assertTrue(req_keys.issubset(data), f"Thiếu khóa: {req_keys - set(data)}")
 
 
 class TestReleaseParity(unittest.TestCase):

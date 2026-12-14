@@ -10,7 +10,7 @@
 
 <br>
 
-[![CI](https://github.com/ducle2502/vietnamese-writing/actions/workflows/ci.yml/badge.svg)](https://github.com/ducle2502/vietnamese-writing/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.11%2B-0969da?style=flat-square&labelColor=161b22) ![Rules](https://img.shields.io/badge/rules-56%20%286%20groups%29-3fb950?style=flat-square&labelColor=161b22) ![Vocab](https://img.shields.io/badge/vocab-2.600%20terms-2ea043?style=flat-square&labelColor=161b22) [![License](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-58a6ff?style=flat-square&labelColor=161b22)](./LICENSE)
+[![CI](https://github.com/ducle2502/vietnamese-writing/actions/workflows/ci.yml/badge.svg)](https://github.com/ducle2502/vietnamese-writing/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.11%2B-0969da?style=flat-square&labelColor=161b22) ![Rules](https://img.shields.io/badge/rules-59%20%286%20groups%29-3fb950?style=flat-square&labelColor=161b22) ![Vocab](https://img.shields.io/badge/vocab-2.600%20terms-2ea043?style=flat-square&labelColor=161b22) [![License](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-58a6ff?style=flat-square&labelColor=161b22)](./LICENSE)
 
 [Ví dụ](#ví-dụ-trước-và-sau) · [Tổng quan](#tổng-quan) · [Cài đặt nhanh](#cài-đặt-nhanh) · [6 nhóm quy tắc](#6-nhóm-quy-tắc-và-7-ngữ-cảnh-văn-bản) · [Dòng lệnh](#chạy-từ-dòng-lệnh) · [Cấu trúc thư mục](#cấu-trúc-thư-mục) · [Giới hạn phạm vi](#giới-hạn-phạm-vi)
 
@@ -44,7 +44,7 @@ Bản viết lại dưới đây đạt `0` lỗi trên máy quét và giữ ngu
 
 ## Tổng quan
 
-Công cụ không cấm từ Hán - Việt một cách máy móc. Thay vào đó, `56` quy tắc (`17` mức `error`, `39` mức `warning`, không còn `info`) rà soát câu rào đón, bị động dịch từng chữ, danh từ hóa và dấu gạch ngang dài (`—`). Mọi câu quá `35` từ (`45` từ với văn bản pháp lý, tính cả ô bảng) cùng `16` lỗi hình thức và ẩn dụ dịch sát rõ ràng đều báo `error`.
+Công cụ không cấm từ Hán - Việt một cách máy móc. Thay vào đó, `59` quy tắc (`18` mức `error`, `41` mức `warning`, không còn `info`) rà soát câu rào đón, bị động dịch từng chữ, danh từ hóa và dấu gạch ngang dài (`—`). Mọi câu quá `35` từ (`45` từ với văn bản pháp lý, tính cả ô bảng) cùng `17` lỗi hình thức, tiêu đề vượt ngưỡng và ẩn dụ dịch sát rõ ràng đều báo `error`.
 
 Mặc định lệnh `scan` chạy ở chế độ `all` để giữ chuẩn nền tối thiểu trên mọi loại văn bản. Khi người dùng chỉ định `--profile`, công cụ lọc bớt các ngoại lệ hợp lệ theo thể loại như câu bị động theo quy ước trong hợp đồng hay bài báo khoa học. Khi quét, vùng mã nguồn, đường dẫn URL và trích dẫn trong ngoặc kép tự động được bỏ qua mà không lệch số dòng, số cột.
 
@@ -52,15 +52,15 @@ Mặc định lệnh `scan` chạy ở chế độ `all` để giữ chuẩn n�
 
 | Lệnh chính | Công dụng thực tế | Đầu vào hỗ trợ |
 |---|---|---|
-| `scan` | Rà soát `56` quy tắc và `2.600` mục từ vựng, giữ chuẩn nền chung | Markdown thô, tệp UTF-8 và `.docx` |
-| `score` | Chấm báo cáo `100` điểm, bắt `thin_paragraphs`, chỉ định tài liệu cần đọc (`exit 3` nếu thiếu `--step2-review`) | Markdown thô, tệp UTF-8 và `.docx` |
+| `scan` | Rà soát `59` quy tắc và `2.600` mục từ vựng, giữ chuẩn nền chung | Markdown thô, tệp UTF-8, `.docx`, `.pptx`, `.xlsx`, `.html`, `.pdf` |
+| `score` | Chấm báo cáo `100` điểm, bắt `thin_paragraphs`, chỉ định tài liệu cần đọc (`exit 3` nếu thiếu `--step2-review`) | Markdown thô, tệp UTF-8, `.docx`, `.pptx`, `.xlsx`, `.html`, `.pdf` |
 | `verify` | Đối chiếu `6` nhóm dữ kiện gốc trước và sau khi sửa (số liệu, phủ định, điều kiện...) | Cặp tệp gốc và tệp đã sửa |
-| `list-rules` | Liệt kê danh mục `56` quy tắc hiện hành theo nhóm văn bản | Tùy chọn `--profile` và `--json` |
+| `list-rules` | Liệt kê danh mục `59` quy tắc hiện hành theo nhóm văn bản | Tùy chọn `--profile` và `--json` |
 | `check-maintenance` | Nhắc lịch rà soát định kỳ danh sách từ tiếng Anh quen dùng (`63` phổ thông, `115` công sở) | Tự đọc từ [data/vocab.csv](data/vocab.csv) |
 
 Từ bản `v3.0.0` trở đi, lệnh `profile` cũ cùng các chỉ số `MATTR-50`, `do_nen_zlib`, `TTR` và `normalized_auto_100` đã được thay bằng `score --audience <general|executive|technical|operational|public> --auto-only`. Trong đó, `executive` ánh xạ sang `audit_report`, `technical` sang `academic`, và các nhóm còn lại sang `general`. Riêng văn bản `legal` cần chạy `scan --profile legal` để giữ ngưỡng `45` từ/câu vì `score` chấm `general` ở mức `35` từ/câu. Lệnh `score` trả bốn mã trạng thái: `0` (đạt hoặc qua `scan_gate` với `final_score: null`), `1` (không đạt bước kiểm tra chặn), `2` (lỗi định dạng) và `3` (chờ Bước 2). Bản `v3.1.0` bổ sung `VIS-STRUCT-005` theo Nghị định `30/2020/NĐ-CP`, chống ghép tính từ vật lý dịch sát và kiểm tra cấu trúc tiêu đề, bảng biểu, biểu đồ, dẫn chiếu chéo và danh sách. Bản `v3.1.1` thêm [NOTICE](NOTICE). Công cụ thống nhất ký tự định dạng Word/PDF, bắt vết gạch bỏ nháp `~~...~~` và mặc định chặn mã theo dõi nội bộ trừ khi người dùng cho phép qua `--allow-codes`, `--allow-code-prefixes` hoặc `--ignore-table-cols`. Bản `v3.2.0` kiểm tra đuôi tăng cường rỗng sau động từ (`ngay`, `gắt` và `chặt` đứng lẻ) mức `warning` cùng quy tắc phép thử xóa trong [SKILL.md](SKILL.md). Xem mẫu JSON `--step2-review` tại [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md).
 
-Với tài liệu không phải Markdown, Agent chuyển trước sang `TEN_GOC.raw.md` bằng `markitdown`, `liteparse`, `docling` hoặc `pandoc`. Phương án đọc ảnh `vision` chỉ dùng khi công cụ trực tiếp thất bại và phải gắn cờ `needs_review=true` vào tệp metadata. Riêng tệp Word `.docx`, `scan` và `score` đọc trực tiếp văn bản, kiểu `Heading 1–6` và bảng (hỗ trợ `--ignore-table-cols` cùng chuyển bảng bố cục không viền Nghị định 30 thành dòng thường). Công cụ cũng phát hiện lệch tiêu đề kỳ trước (`template_title_mismatch`) và cảnh báo lệch mẫu số trong cùng tài liệu. Các thẻ vẽ (`<w:drawing>`, `<c:chart>`) và danh sách gốc của Word (`<w:numPr>`, `<w:b/>`) hiện được bỏ qua, nên kiểm tra chú thích biểu đồ và danh sách chỉ chạy trên đầu vào Markdown.
+Với tài liệu không phải `.txt` hay `.md`, Agent chuyển trước sang văn bản thô rồi mới chạy `vi_scanner.py`. Công cụ đọc tích hợp sẵn `.docx`, `.pptx`, `.xlsx`, `.html` và `.pdf` (dùng thư viện sẵn có trên máy, giữ cấu trúc `#` từ Word, trang trình chiếu và HTML). Phương án đọc ảnh `vision` chỉ dùng khi công cụ trực tiếp thất bại và phải gắn cờ `needs_review=true` vào tệp metadata. Riêng tệp Word `.docx`, `scan` và `score` đọc trực tiếp văn bản, kiểu `Heading 1–6` hay `Title` và bảng (hỗ trợ `--ignore-table-cols` cùng chuyển bảng bố cục không viền Nghị định 30 thành dòng thường). Công cụ cũng phát hiện lệch tiêu đề kỳ trước (`template_title_mismatch`) và cảnh báo lệch mẫu số trong cùng tài liệu. Các thẻ vẽ (`<w:drawing>`, `<c:chart>`) và danh sách gốc của Word (`<w:numPr>`, `<w:b/>`) hiện được bỏ qua, nên kiểm tra chú thích biểu đồ và danh sách chỉ chạy trên đầu vào Markdown.
 
 ## Cài đặt nhanh
 
@@ -83,7 +83,7 @@ Tải mã nguồn và chạy kiểm tra trên `Python 3.11+`:
 git clone https://github.com/ducle2502/vietnamese-writing.git
 cd vietnamese-writing
 python -B scripts/vi_scanner.py selftest
-python -B scripts/vi_scanner.py scan SKILL.md
+python -B scripts/vi_scanner.py scan nhap.md --json
 ```
 
 ## 6 nhóm quy tắc và 7 ngữ cảnh văn bản
@@ -97,11 +97,11 @@ Bảng tra cứu đầy đủ từng quy tắc kèm ví dụ câu lỗi và các
 | `VIS-FMT-001..008` | Trình bày và nhịp đoạn máy móc | `8` | Danh sách `**Nhãn:**` đóng khuôn, từ nối đầu câu dày đặc, lạm dụng gạch ngang dài (`—`), xếp ba tính từ khen ngợi, chia đoạn đều tăm tắp hoặc chuỗi câu cụt. |
 | `VIS-TRANS-001..015` | Dịch sát từng chữ | `15` | Bị động *"được... bởi..."*, danh từ hóa nặng nề, chuỗi sở hữu *"của... của... của"*, danh từ ghép kiểu *"kỷ luật/hàng rào/cổng/cảnh báo + lĩnh vực"* và lặp *"mang tính"*. |
 | `VIS-CLICHE-001..005` | Sáo ngữ hành chính và quảng cáo | `5` | Động từ rỗng (*"tiến hành việc kiểm tra"*), khẩu hiệu thiếu đầu ra, ghép thừa từ trùng nghĩa, mời gọi SEO và chồng nhiều lớp từ rào đón. |
-| `VIS-LEX` · `VIS-TONE` · `VIS-STRUCT` · `VIS-LEN` | Từ vựng, giọng văn, độ dài câu và bằng chứng | `11` | Chặn câu quá `35` từ (`45` từ với văn bản pháp lý, cả trong ô bảng), sai nghĩa Hán - Việt (`thực chứng`) và sai chính tả công sở (`sồn sã`, `chỉnh chu`, `cập nhập`). Đồng thời bắt dịch ngược (`thư điện tử`), giọng giật gân (`phát lộ`, `sập API`, `vỏn vẹn`), khẳng định quá bằng chứng, lộ mã nội bộ, viện dẫn pháp lý sai hoa thường và lỗi số liệu. |
+| `VIS-LEX` · `VIS-TONE` · `VIS-STRUCT` · `VIS-HEAD` · `VIS-LEN` | Từ vựng, giọng văn, tiêu đề, độ dài câu và bằng chứng | `14` | Chặn câu quá `35` từ (`45` từ với văn bản pháp lý, cả trong ô bảng), tiêu đề dài trên `6` từ hay chứa động từ hành động (`VIS-HEAD-001..003`), sai nghĩa Hán - Việt (`thực chứng`) và sai chính tả công sở (`sồn sã`, `chỉnh chu`, `cập nhập`). Đồng thời bắt dịch ngược (`thư điện tử`), giọng giật gân (`phát lộ`, `sập API`, `vỏn vẹn`), khẳng định quá bằng chứng, lộ mã nội bộ, viện dẫn pháp lý sai hoa thường và lỗi số liệu. |
 
 ## Chạy từ dòng lệnh
 
-Chuyển tệp nguồn sang `TEN_GOC.raw.md` trước khi quét, riêng `.docx` truyền trực tiếp vào lệnh `scan` hoặc `score`:
+Chuyển tệp nguồn sang văn bản thô trước khi quét. Các tệp `.docx`, `.pptx`, `.xlsx`, `.html` và `.pdf` truyền trực tiếp vào `scan`, `score` hoặc `verify`:
 
 ```bash
 # 1. Quét chuẩn nền chung trên toàn bộ 7 nhóm văn bản (mặc định)
@@ -132,9 +132,9 @@ python -B -m pytest -v
 |---|---|
 | [SKILL.md](SKILL.md) | Hướng dẫn thao tác chính cho AI Agent. |
 | [AGENTS.md](AGENTS.md) | Quy tắc rút gọn khi làm việc trực tiếp trong repo. |
-| [data/vocab.csv](data/vocab.csv) · [data/grammar.csv](data/grammar.csv) | Bảng `2.600` mục từ vựng và `56` quy tắc ngữ pháp chuẩn `UTF-8 BOM`, mở trực tiếp bằng Excel. |
-| [scripts/vi_scanner.py](scripts/vi_scanner.py) | Công cụ quét văn bản, đọc trực tiếp `.docx`, chấm báo cáo `100` điểm và đối soát dữ kiện gốc. |
-| [references/rule-catalog.md](references/rule-catalog.md) | Bảng tra cứu `56` quy tắc, ngoại lệ hợp lệ và ma trận `7` ngữ cảnh văn bản. |
+| [data/vocab.csv](data/vocab.csv) · [data/grammar.csv](data/grammar.csv) · [data/heading_rules.json](data/heading_rules.json) | Bảng `2.600` mục từ vựng, `59` quy tắc ngữ pháp (`UTF-8 BOM`) và cấu hình lọc tiêu đề `VIS-HEAD-*`. |
+| [scripts/vi_scanner.py](scripts/vi_scanner.py) | Công cụ quét văn bản, tự đọc `.docx`, `.pptx`, `.xlsx`, `.html`, `.pdf`, chấm báo cáo `100` điểm và đối soát dữ kiện gốc. |
+| [references/rule-catalog.md](references/rule-catalog.md) | Bảng tra cứu `59` quy tắc, ngoại lệ hợp lệ và ma trận `7` ngữ cảnh văn bản. |
 | [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md) | Thang `100` điểm (`C1–C9`, `3` Cổng, `5` đối tượng đọc), bản chấm `50×2`, đọc kiểm tra độc lập Bước 2, khung `5C` và `10` quy tắc bảng kiểm. |
 | [references/pattern-bank.md](references/pattern-bank.md) | Ngân hàng `50` cấu trúc, `500` khuôn câu AI hoặc dịch thô và `12` bộ lọc regex. |
 | [references/sentence-craft-and-syntax.md](references/sentence-craft-and-syntax.md) | Quy tắc cấu trúc `C–V` nội tại, biến đổi câu, `5` phép liên kết, chọn từ 2 trục và bộ từ rác AI mới. |

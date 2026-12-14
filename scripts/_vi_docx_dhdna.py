@@ -11,7 +11,11 @@ import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from _vi_doc_structure import extract_docx_borderless_layout_lines
+from _vi_doc_structure import (
+    build_docx_heading_style_map,
+    extract_docx_borderless_layout_lines,
+    resolve_docx_para_heading_level,
+)
 from _vi_masker import SemanticMasker, filter_markdown_table_columns
 from _vi_text_norm import blank_span, normalize_presentation_chars
 
@@ -32,7 +36,6 @@ _DOCX_W_TBL = f"{{{_DOCX_W_NS}}}tbl"
 _DOCX_W_T = f"{{{_DOCX_W_NS}}}t"
 _DOCX_W_TAB_OR_BR: frozenset[str] = frozenset({f"{{{_DOCX_W_NS}}}tab", f"{{{_DOCX_W_NS}}}br"})
 _DOCX_W_VAL = f"{{{_DOCX_W_NS}}}val"
-_DOCX_HEADING_STYLE_RE = stdlib_re.compile(r"(?i)^heading\s*([1-6])$")
 _DOCX_TITLE_WAVE_RE = stdlib_re.compile(r"(?i)\b(đợt|kỳ|quý|tháng)\s+(\d+|[ivx]+)\b")
 _MAX_DOCX_XML_BYTES = 64 * 1024 * 1024
 _FORBIDDEN_XML_DECL_RE = stdlib_re.compile(rb"(?i)<!(?:DOCTYPE|ENTITY)\b")
@@ -129,15 +132,8 @@ def _read_docx_core_props(zf: zipfile.ZipFile, meta: DocxMetadata) -> None:
     meta["modified"] = (m_el.text or "").strip() if m_el is not None else ""
 
 
-def _extract_docx_para_text(p_elem: ET.Element) -> tuple[str, int]:
-    lvl = 0
-    p_pr = p_elem.find("w:pPr", _DOCX_NS)
-    if p_pr is not None:
-        p_style = p_pr.find("w:pStyle", _DOCX_NS)
-        if p_style is not None:
-            m_h = _DOCX_HEADING_STYLE_RE.match(p_style.attrib.get(_DOCX_W_VAL, ""))
-            if m_h:
-                lvl = int(m_h.group(1))
+def _extract_docx_para_text(p_elem: ET.Element, style_levels: dict[str, int] | None = None) -> tuple[str, int]:
+    lvl = resolve_docx_para_heading_level(p_elem, style_levels or {})
     chunks: list[str] = []
     for node in p_elem.iter():
         if node.tag == _DOCX_W_T and node.text:
@@ -198,13 +194,15 @@ def extract_docx_text_and_meta(path: Path, ignore_cols: set[int] | None = None) 
     blocks: list[str] = []
     with zipfile.ZipFile(path, "r") as zf:
         _read_docx_core_props(zf, meta)
+        styles_root = _safe_parse_docx_xml(zf, "word/styles.xml") if "word/styles.xml" in zf.namelist() else None
+        style_levels = build_docx_heading_style_map(styles_root)
         root = _safe_parse_docx_xml(zf, "word/document.xml")
         body = root.find("w:body", _DOCX_NS)
         if body is None:
             return "", meta
         for child in body:
             if child.tag == _DOCX_W_P:
-                txt, lvl = _extract_docx_para_text(child)
+                txt, lvl = _extract_docx_para_text(child, style_levels)
                 if txt:
                     meta["paragraph_blocks"] += 1
                     blocks.append(f"{'#' * lvl} {txt}" if lvl > 0 else txt)

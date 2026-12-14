@@ -78,7 +78,7 @@ class TestNewRules(unittest.TestCase):
         statuses = [r["source_status"] for r in rows]
         self.assertEqual(set(statuses), {"verified", "missing"})
         self.assertEqual(statuses.count("verified"), 51)
-        self.assertEqual(statuses.count("missing"), 5)
+        self.assertEqual(statuses.count("missing"), 8)
         for row in rows:
             if not row["source_url"]:
                 self.assertEqual(row["source_status"], "missing", row["rule_id"])

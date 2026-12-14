@@ -69,6 +69,9 @@ _KNOWN_ALGO_TOKENS: frozenset[str] = frozenset(
         "ALGO:STACCATO_FRAGMENT_STREAK_MIN_3",
         "ALGO:FAKE_ROADMAP_AND_OBVIOUS_EXPLAINER",
         "ALGO:SOV_CLAUSE_ORDER_REVIEW",
+        "ALGO:HEADING_LENGTH",
+        "ALGO:HEADING_VERB_AND_SHELL",
+        "ALGO:HEADING_COMPOUND_STRUCTURE",
     }
 )
 _META_ESCAPE_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"([.^$*+?{}\[\]\\|()])")

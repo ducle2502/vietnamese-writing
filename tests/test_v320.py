@@ -186,7 +186,7 @@ class TestV320SelfLintRedosAndParity(unittest.TestCase):
         self.assertEqual(DEFAULT_GRAMMAR_CSV.read_bytes()[:3], b"\xef\xbb\xbf")
         self.assertEqual(raw_g, unicodedata.normalize("NFC", raw_g))
         g_rows = list(csv.DictReader(io.StringIO(raw_g)))
-        self.assertEqual(len(g_rows), 56)
+        self.assertEqual(len(g_rows), 59)
         for row in g_rows:
             for col in ("description_vi", "better_example"):
                 txt = row[col].strip()

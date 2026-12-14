@@ -16,6 +16,7 @@ from _vi_cli import (  # noqa: E402
     print_scan_report,
     selftest,
 )
+from _vi_doc_extract import extract_input_text, extract_input_text_and_meta  # noqa: E402
 from _vi_docx_dhdna import (  # noqa: E402
     compute_audit_evidence,
     count_vi_syllables,
@@ -106,6 +107,8 @@ __all__ = [
     "count_vi_syllables",
     "detect_thin_paragraphs",
     "extract_docx_text_and_meta",
+    "extract_input_text",
+    "extract_input_text_and_meta",
     "filter_markdown_table_columns",
     "load_rule_bundle",
     "load_step2_review",

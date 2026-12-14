@@ -18,71 +18,6 @@ _MD_LINK_RE = stdlib_re.compile(r"\[([^\]\n]+)\]\([^)\n]+\)")
 _DECREE30_CONTAINER_RE = stdlib_re.compile(
     r"(?i)^(?:phần|chương|mục|tiểu\s+mục)(?:\s+(?:[IVXLCDM]+|\d+(?:\.\d+)*|thứ\s+\S+)(?:\s|$|:|\.)|$)"
 )
-_HEADING_NUM_PREFIX_RE = stdlib_re.compile(
-    r"^(?:(?:phần|chương|mục|tiểu\s+mục|điều)\s+(?:[IVXLCDM]+|\d+(?:\.\d+)*)[.:)]?\s*|"
-    r"(?:\d+(?:\.\d+)+[.:)]?|(?:[IVXLCDM]+|\d+|[a-zA-Z])[.)])\s+)+",
-    stdlib_re.IGNORECASE,
-)
-_METRIC_RE = stdlib_re.compile(r"(?:\d|%)")
-_ACTION_CUE_RE = stdlib_re.compile(
-    r"(?i)\b(?:tăng|giảm|vượt|thiếu|chênh\s+lệch|quá\s+hạn|chậm|lỗ|lãi|đạt|chưa\s+đạt|"
-    r"sai\s+sót|vi\s+phạm|ngừng|đóng|cắt|thu\s+hồi|khắc\s+phục|bổ\s+sung|đề\s+xuất|"
-    r"phê\s+duyệt|triển\s+khai|cần|không\s+khớp|tồn\s+đọng|trễ|hụt|mất)\b"
-)
-_EXEMPT_AUDIT_HEADINGS: frozenset[str] = frozenset(
-    {
-        "tổng quan",
-        "đánh giá rủi ro",
-        "tóm tắt",
-        "tóm tắt điều hành",
-        "kết luận",
-        "kết luận kiểm toán",
-        "ý kiến kiểm toán",
-        "cơ sở của ý kiến",
-        "vấn đề cần nhấn mạnh",
-        "các vấn đề kiểm toán trọng yếu",
-        "trách nhiệm của ban giám đốc",
-        "trách nhiệm của kiểm toán viên",
-        "kiến nghị",
-        "kiến nghị kiểm toán",
-        "khuyến nghị kiểm toán",
-        "phạm vi",
-        "phạm vi kiểm toán",
-        "mục tiêu",
-        "mục tiêu kiểm toán",
-        "phương pháp",
-        "phương pháp kiểm toán",
-        "cơ sở pháp lý",
-        "căn cứ pháp lý",
-        "phụ lục",
-        "phụ lục đính kèm",
-        "bối cảnh",
-        "ý kiến đơn vị",
-        "giải trình đơn vị",
-        "theo dõi kiến nghị",
-        "bảng cân đối kế toán",
-        "báo cáo tình hình tài chính",
-        "báo cáo kết quả kinh doanh",
-        "báo cáo lưu chuyển tiền tệ",
-        "thuyết minh báo cáo tài chính",
-        "tình hình tài chính",
-        "kết quả kiểm toán",
-        "đánh giá chung",
-        "tổ chức thực hiện",
-        "hiệu lực thi hành",
-        "nơi nhận",
-        "thuật ngữ",
-        "định nghĩa",
-        "danh mục viết tắt",
-        "quy ước ký hiệu",
-        "danh mục mã",
-        "chú giải mã",
-        "bảng ký hiệu",
-        "mục lục",
-        "tài liệu tham khảo",
-    }
-)
-_EXEMPT_HEADING_PREFIX_RE = stdlib_re.compile(r"(?i)^(?:phụ\s+lục|phần|chương|mục|tiểu\s+mục|điều|08/2024/qđ-ktnn)\b")
 _TASK_CHECKBOX_RE = stdlib_re.compile(r"^\[[ xX]\]\s+")
 _SINGLE_LIST_EXEMPT_RE = stdlib_re.compile(
     r"(?i)\b(?:nơi\s+nhận|thuật\s+ngữ|định\s+nghĩa|giải\s+thích\s+từ\s+ngữ|chú\s+giải|"
@@ -135,6 +70,10 @@ _DECREE30_ATTACH_RE = stdlib_re.compile(
     r"(?i)kèm\s+theo\s+(?:văn\s+bản|công\s+văn|quyết\s+định|nghị\s+định|thông\s+tư|tờ\s+trình|báo\s+cáo)\s+số\b"
 )
 _DOCX_W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+_W_VAL = f"{{{_DOCX_W_NS}}}val"
+_W_STYLE_ID = f"{{{_DOCX_W_NS}}}styleId"
+_W_TYPE = f"{{{_DOCX_W_NS}}}type"
+_DOCX_HEADING_NAME_RE = stdlib_re.compile(r"(?i)^(?:heading\s*([1-6])|(title))$")
 _DECREE30_LAYOUT_CUE_RE = stdlib_re.compile(
     r"(?i)(?:cộng\s+hòa\s+xã\s+hội\s+chủ\s+nghĩa\s+việt\s+nam|độc\s+lập\s*-\s*tự\s+do|"
     r"nơi\s+nhận\s*:|\bTM\.|\bKT\.|ngày\s+\d+\s+tháng\s+\d+\s+năm)"
@@ -185,19 +124,6 @@ def _clean_heading_text(raw_title: str) -> str:
     return " ".join(_MD_LINK_RE.sub(r"\1", raw_title).strip().strip("*_`").split())
 
 
-def _is_short_topic_violation(lvl: int, title: str, prof: Profile | None) -> bool:
-    if prof != Profile.AUDIT_REPORT or lvl not in (2, 3):
-        return False
-    clean = _clean_heading_text(title)
-    if not clean or "qđ-ktnn" in clean.casefold() or _EXEMPT_HEADING_PREFIX_RE.match(clean):
-        return False
-    stripped = _HEADING_NUM_PREFIX_RE.sub("", clean).strip()
-    if not stripped or stripped.rstrip(":.").casefold() in _EXEMPT_AUDIT_HEADINGS:
-        return False
-    words = [w for w in stripped.split() if any(ch.isalnum() for ch in w)]
-    return 1 <= len(words) <= 4 and not (_METRIC_RE.search(stripped) or _ACTION_CUE_RE.search(stripped))
-
-
 def _check_heading_pair(
     prev: tuple[int, int, str],
     curr: tuple[int, int, str],
@@ -230,7 +156,8 @@ def _check_heading_pair(
 def check_heading_structure(
     rule: RuleDefinition, buf: _ScanBuffer, prof: Profile | None, mk_fn: Callable[..., Finding]
 ) -> list[Finding]:
-    """Kiểm tra nhảy cấp H2->H4, tiêu đề rỗng xếp chồng và nhãn chủ đề ngắn trong báo cáo kiểm toán (`R-018`)."""
+    """Kiểm tra nhảy cấp H2->H4 và tiêu đề rỗng xếp chồng (`R-018`)."""
+    _ = prof
     findings: list[Finding] = []
     prev: tuple[int, int, str] | None = None
     has_body, empty_chain = False, 0
@@ -248,12 +175,6 @@ def check_heading_structure(
             )
             if f_pair is not None:
                 findings.append(f_pair)
-        if _is_short_topic_violation(lvl, title, prof):
-            msg = (
-                f"Đổi tiêu đề nhãn ngắn '{_clean_heading_text(title)}' thành tiêu đề nêu kết quả và phạm vi, "
-                "ví dụ 'Quá hạn 52% hồ sơ hệ thống ERP'."
-            )
-            findings.append(mk_fn(rule, buf, off, _sanitize_snippet(title), custom_suggestion=msg))
         prev, has_body = (off, lvl, title), False
     return findings
 
@@ -479,6 +400,81 @@ def extract_docx_borderless_layout_lines(tbl_elem: Any) -> list[str] | None:
     if len(all_rows) <= 6 and col_count == 2 and borders is None and has_cue:
         return row_lines
     return None
+
+
+def _match_builtin_heading_level(label: str) -> int | None:
+    m = _DOCX_HEADING_NAME_RE.match(label.strip())
+    if m is None:
+        return None
+    return 1 if m.group(2) else int(m.group(1))
+
+
+def _parse_outline_lvl(p_pr: Any) -> int | None:
+    out_el = p_pr.find(f"{{{_DOCX_W_NS}}}outlineLvl")
+    if out_el is None:
+        return None
+    raw_val = out_el.attrib.get(_W_VAL, "").strip()
+    if not raw_val.isdigit():
+        return None
+    num = int(raw_val)
+    return num + 1 if 0 <= num <= 5 else 0
+
+
+def _read_raw_docx_styles(styles_root: Any) -> dict[str, tuple[str, str, int | None]]:
+    raw: dict[str, tuple[str, str, int | None]] = {}
+    w_ns = f"{{{_DOCX_W_NS}}}"
+    for st in styles_root.findall(f"{w_ns}style"):
+        stype = st.attrib.get(_W_TYPE, "")
+        if stype and stype != "paragraph":
+            continue
+        if not (sid := st.attrib.get(_W_STYLE_ID, "").strip()):
+            continue
+        name_el = st.find(f"{w_ns}name")
+        based_el = st.find(f"{w_ns}basedOn")
+        p_pr = st.find(f"{w_ns}pPr")
+        name = name_el.attrib.get(_W_VAL, "") if name_el is not None else ""
+        based = based_el.attrib.get(_W_VAL, "") if based_el is not None else ""
+        raw[sid] = (name, based, _parse_outline_lvl(p_pr) if p_pr is not None else None)
+    return raw
+
+
+def _resolve_docx_style_level(sid: str, raw: dict[str, tuple[str, str, int | None]], seen: set[str]) -> int | None:
+    if (lvl := _match_builtin_heading_level(sid)) is not None:
+        return lvl
+    if sid in seen or sid not in raw:
+        return None
+    seen.add(sid)
+    name, based_on, out_lvl = raw[sid]
+    if (name_lvl := _match_builtin_heading_level(name)) is not None:
+        return name_lvl
+    if out_lvl is not None:
+        return out_lvl if out_lvl > 0 else None
+    return _resolve_docx_style_level(based_on, raw, seen) if based_on else None
+
+
+def build_docx_heading_style_map(styles_root: Any) -> dict[str, int]:
+    """Lập bản đồ `styleId -> cấp Heading (1..6)` từ `word/styles.xml`, hỗ trợ `w:name`, `basedOn` và `outlineLvl`."""
+    if styles_root is None:
+        return {}
+    raw = _read_raw_docx_styles(styles_root)
+    return {sid: lvl for sid in raw if (lvl := _resolve_docx_style_level(sid, raw, set())) is not None and lvl > 0}
+
+
+def resolve_docx_para_heading_level(p_elem: Any, style_levels: dict[str, int]) -> int:
+    """Xác định cấp Heading (`1..6`, hoặc `0` nếu văn xuôi) của đoạn `<w:p>` qua `outlineLvl` và `pStyle`."""
+    w_ns = f"{{{_DOCX_W_NS}}}"
+    p_pr = p_elem.find(f"{w_ns}pPr")
+    if p_pr is None:
+        return 0
+    if (direct := _parse_outline_lvl(p_pr)) is not None:
+        return direct
+    p_style = p_pr.find(f"{w_ns}pStyle")
+    if p_style is None:
+        return 0
+    sid = p_style.attrib.get(_W_VAL, "").strip()
+    if sid in style_levels:
+        return style_levels[sid]
+    return _match_builtin_heading_level(sid) or 0
 
 
 def run_doc_structure_checks(

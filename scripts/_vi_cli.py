@@ -6,11 +6,12 @@ import argparse
 import datetime as dt
 import json
 import sys
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from _vi_docx_dhdna import extract_docx_text_and_meta, read_utf8
+from _vi_doc_extract import extract_input_text, extract_input_text_and_meta
 from _vi_masker import parse_ignore_cols, verify_text
 from _vi_report_score import score_text
 from _vi_rules_data import check_loanwords_maintenance, parse_code_allowlist
@@ -123,7 +124,7 @@ def selftest() -> int:
 def _add_scan_and_score_parsers(sub: Any, profile_choices: Sequence[str]) -> None:
     scan_p = sub.add_parser(
         "scan",
-        help="Quét Markdown thô hoặc tệp UTF-8; tự đọc tệp .docx (mặc định rà soát mọi nhóm văn bản)",
+        help="Quét Markdown thô hoặc chuyển đổi tự động .docx/.pptx/.xlsx/.html/.pdf sang văn bản thô",
     )
     scan_p.add_argument("files", metavar="file", nargs="*", default=["-"], help="Một hoặc nhiều tệp hoặc '-' (stdin)")
     scan_p.add_argument("--profile", choices=profile_choices, default="all")
@@ -174,7 +175,7 @@ def build_parser() -> argparse.ArgumentParser:
     ver_p.add_argument("--json", action="store_true")
     ver_p.add_argument("--output", type=Path)
 
-    list_p = sub.add_parser("list-rules", help="Liệt kê danh mục 56 quy tắc hiện có")
+    list_p = sub.add_parser("list-rules", help="Liệt kê danh mục 59 quy tắc hiện có")
     list_p.add_argument("--profile", choices=profile_choices, default="all")
     list_p.add_argument("--json", action="store_true")
 
@@ -187,9 +188,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _load_cli_input(file_arg: str, ignore_cols: set[int]) -> tuple[str, DocxMetadata | dict[str, Any]]:
-    if file_arg != "-" and Path(file_arg).suffix.lower() == ".docx":
-        return extract_docx_text_and_meta(Path(file_arg), ignore_cols=ignore_cols)
-    return read_utf8(file_arg, ignore_cols=ignore_cols), {}
+    return extract_input_text_and_meta(file_arg, ignore_cols=ignore_cols)
 
 
 def _cmd_check_maintenance(args: argparse.Namespace) -> int:
@@ -322,7 +321,7 @@ def _cmd_scan(args: argparse.Namespace) -> int:
 
 
 def _cmd_verify(args: argparse.Namespace) -> int:
-    result = verify_text(read_utf8(args.before), read_utf8(args.after))
+    result = verify_text(extract_input_text(args.before), extract_input_text(args.after))
     payload = json.dumps(result, ensure_ascii=False, indent=2)
     if args.output:
         args.output.write_text(payload, encoding="utf-8")
@@ -357,6 +356,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             return selftest()
         handler = handlers.get(str(args.command))
         return handler(args) if handler is not None else 2
-    except (OSError, UnicodeError, ValueError, KeyError, json.JSONDecodeError, zipfile.BadZipFile) as exc:
+    except (
+        RuntimeError,
+        OSError,
+        UnicodeError,
+        ValueError,
+        KeyError,
+        json.JSONDecodeError,
+        zipfile.BadZipFile,
+        ET.ParseError,
+    ) as exc:
         print(f"LỖI: {exc}", file=sys.stderr)
         return 2

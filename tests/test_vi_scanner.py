@@ -330,7 +330,7 @@ class TestViScannerSupersetAndDocx(unittest.TestCase):
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
             '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>'
-            "<w:r><w:t>Báo cáo giám sát diễn tập Đợt 6</w:t></w:r></w:p>"
+            "<w:r><w:t>Diễn tập Đợt 6</w:t></w:r></w:p>"
             "<w:p><w:r><w:t>Có 138/213 đơn vị gửi báo cáo đánh giá đúng hạn, tương đương 64,8%.</w:t></w:r></w:p>"
             "<w:tbl><w:tr>"
             "<w:tc><w:p><w:r><w:t>STT</w:t></w:r></w:p></w:tc>"

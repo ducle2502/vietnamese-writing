@@ -1,6 +1,6 @@
-# Danh mục 56 quy tắc trong `scripts/vi_scanner.py`
+# Danh mục 59 quy tắc trong `scripts/vi_scanner.py`
 
-Bảng tra cứu nhanh 56 mã quy tắc thuộc 6 nhóm khi đọc kết quả JSON từ lệnh `python scripts/vi_scanner.py scan`.
+Bảng tra cứu nhanh 59 mã quy tắc thuộc 6 nhóm khi đọc kết quả JSON từ lệnh `python scripts/vi_scanner.py scan`.
 
 ## Nhóm 1: Rào đón và dàn dựng kiểu chatbot (`AI_META_AND_STAGING`)
 
@@ -82,14 +82,17 @@ Bảng tra cứu nhanh 56 mã quy tắc thuộc 6 nhóm khi đọc kết quả J
 | `VIS-TONE-002` | `warning` | Bê động từ điều tra hình sự, cổ văn hoặc báo chí (`phát lộ`, `phát giác`, `bại lộ`, `vạch trần`, `phơi bày`, `hé lộ`) vào báo cáo, dữ liệu kỹ thuật. Chặn cả cụm kịch tính hóa sự cố hoặc con số (`sập API`, `gây tê liệt`, `khủng hoảng hệ thống`, `vỏn vẹn`, `giậm chân tại chỗ`). | Dùng động từ trung tính (`phát hiện`, `ghi nhận`, `bộc lộ`), mô tả đúng hiện tượng kỹ thuật (`mất kết nối`, `giữ nguyên ở mức`) và bỏ từ bình phẩm số liệu. |
 | `VIS-TONE-003` | `warning` | Khẳng định tuyệt đối (`lỗi thời so với pháp luật`, `trái với pháp luật`, `trái luật`, `sai luật`, `đối chiếu 100%`) hoặc quy kết động cơ (`cố tình che giấu`, `thiếu trách nhiệm`) vượt quá bằng chứng. | Nêu rõ văn bản hiệu lực, cỡ mẫu kiểm tra và ngoại lệ đã xác minh, hoặc dùng diễn đạt thận trọng (`chưa phù hợp với quy định`). |
 | `VIS-STRUCT-001` | `warning` | Tự thuyết minh bố cục hoặc tài liệu (`Để tránh trùng lặp...`, `Bảng dưới đây trình bày...`, `Tài liệu X mô tả chi tiết...`, `ghi lại lý do chọn`), lộ nhãn dàn ý (`Điểm nghẽn:`, `Bước ngoặt tư duy:`) hoặc đếm tuần tự né máy quét. | Xóa câu giải thích bố cục và nhãn dàn ý, nối trực tiếp mạch nội dung hoặc gộp liên kết vào danh sách. |
-| `VIS-STRUCT-002` | `warning` | Ký tự ẩn, chồng dấu `****`, lỗi `#REF!`, mũi tên `->`, emoji trang trí và số phần trăm dùng dấu chấm (`59.9%`). Bao gồm tiêu đề nhảy cấp hay rỗng xếp chồng và nhãn ngắn ở `audit_report`. Kiểm tra ô bảng trống ở mọi chế độ, còn thiếu đơn vị, thiếu kỳ hay dấu `+` biến động khi chạy ở `audit_report` và Phụ lục La Mã ở `legal`. Ngoài ra kiểm tra biểu đồ định lượng thiếu chú thích hoặc nguồn, dẫn chiếu bảng biểu không khớp, danh sách đơn lẻ hoặc lẫn dấu câu. Trên `--profile all`, `--profile audit_report`, `--audience executive` và `--audience public`, công cụ mặc định chặn mọi mã theo dõi nội bộ (dạng ghép 2 tầng hoặc mã đệm `0`) ở cả văn xuôi lẫn mọi cột bảng. Ngoại lệ chỉ áp dụng cho quy chuẩn công khai hoặc mã được người dùng cho phép tường minh qua `--allow-codes`, `--allow-code-prefixes` hay `--ignore-table-cols`. Trình đọc `.docx` chuyển văn bản, kiểu `Heading 1–6` và bảng (kể cả bảng bố cục không viền Nghị định 30). Các thẻ `<w:drawing>`, `<c:chart>`, `<w:numPr>` và `<w:b/>` bị bỏ qua nên kiểm tra biểu đồ và danh sách chỉ chạy trên Markdown. | Thống nhất dấu phẩy thập phân, đặt tiêu đề kết quả kèm phạm vi và khử từ lặp. Ghi đủ đơn vị, kỳ dữ liệu, dấu `+` cho biến động dương và dẫn chiếu hai chiều bảng biểu. Bổ sung chú thích đánh số kèm dòng nguồn cạnh biểu đồ định lượng, thống nhất danh sách và diễn đạt mã nội bộ bằng tiếng Việt. |
+| `VIS-STRUCT-002` | `warning` | Ký tự ẩn, chồng dấu `****`, lỗi `#REF!`, mũi tên `->`, emoji trang trí và số phần trăm dùng dấu chấm (`59.9%`). Bao gồm tiêu đề nhảy cấp hay rỗng xếp chồng (quy tắc độ dài và cấu trúc tiêu đề tách riêng sang `VIS-HEAD-001..003`). Kiểm tra ô bảng trống ở mọi chế độ, còn thiếu đơn vị, thiếu kỳ hay dấu `+` biến động khi chạy ở `audit_report` và Phụ lục La Mã ở `legal`. Ngoài ra kiểm tra biểu đồ định lượng thiếu chú thích hoặc nguồn, dẫn chiếu bảng biểu không khớp, danh sách đơn lẻ hoặc lẫn dấu câu. Trên `--profile all`, `--profile audit_report`, `--audience executive` và `--audience public`, công cụ mặc định chặn mọi mã theo dõi nội bộ (dạng ghép 2 tầng hoặc mã đệm `0`) ở cả văn xuôi lẫn mọi cột bảng. Ngoại lệ chỉ áp dụng cho quy chuẩn công khai hoặc mã được người dùng cho phép tường minh qua `--allow-codes`, `--allow-code-prefixes` hay `--ignore-table-cols`. Trình đọc `.docx` chuyển văn bản, kiểu `Heading 1–6` hay `Title` và bảng (kể cả bảng bố cục không viền Nghị định 30). Các thẻ `<w:drawing>`, `<c:chart>`, `<w:numPr>` và `<w:b/>` bị bỏ qua nên kiểm tra biểu đồ và danh sách chỉ chạy trên Markdown. | Thống nhất dấu phẩy thập phân, khử từ lặp và giữ cấp tiêu đề liên tiếp. Ghi đủ đơn vị, kỳ dữ liệu, dấu `+` cho biến động dương và dẫn chiếu hai chiều bảng biểu. Bổ sung chú thích đánh số kèm dòng nguồn cạnh biểu đồ định lượng, thống nhất danh sách và diễn đạt mã nội bộ bằng tiếng Việt. |
 | `VIS-STRUCT-003` | `warning` | Lộ trình giả `G1–G4`, bảng giải thích điều hiển nhiên hoặc kịch bản hù dọa rủi ro, chỉ gắn cờ để kiểm tra thủ công. | Xóa bảng sáo rỗng, thay bằng mốc kiểm chứng hoặc điều kiện cụ thể. |
 | `VIS-STRUCT-004` | `warning` | Lọt mã theo dõi hồ sơ nội bộ (`EV-xx`, `WP-xx`, `CL-xx`, `GAP-xx`), vết gạch bỏ Markdown còn sót (`~~...~~`) hoặc lời tự kể thay thế phương án cũ trong văn bản gửi ngoài. | Gỡ mã nội bộ, xóa đoạn gạch bỏ nháp `~~...~~`, dẫn tên biên bản kiểm chứng thực tế và bỏ lời tự kể quá trình soạn thảo. |
 | `VIS-STRUCT-005` | `warning` | Viết hoa `Điểm`, `Khoản` giữa câu hoặc trong ngoặc đơn, hay viết thường `phần`, `chương`, `mục`, `tiểu mục`, `điều` trước tên văn bản cụ thể. | Chỉ viết hoa `Điểm`, `Khoản` đầu câu hay đầu dòng. Giữa câu viết thường `điểm`, `khoản` và viết hoa `Phần`, `Chương`, `Mục`, `Tiểu mục`, `Điều`. |
 | `VIS-LEN-001` | `error` | Câu văn xuôi hoặc câu trong ô bảng dài quá `35` từ (`45` từ với văn bản pháp lý), báo lỗi trên `scan` và `score`. Bắt cả câu từ `28` từ nối từ `6` vế dấu phẩy hoặc mở đầu vòng vo (`Việc ...`, `Thông qua việc...`, `Liên quan đến vấn đề...`, `với mục đích nhằm`). Trọng số phạt lũy tiến từ `1,0` lên tới `2,5` theo số từ vượt ngưỡng. | Cắt bỏ cụm mở đầu vòng vo và chuyển danh sách dài sang gạch đầu dòng. Tách câu dài thành `2` đến `3` câu ngắn độc lập (`15` đến `25` từ mỗi câu), mỗi câu một chủ thể và một động từ chính. |
+| `VIS-HEAD-001` | `error` | Tiêu đề Markdown vượt `6` từ (`warning`) hoặc `8` từ (`error`) sau khi bỏ nhãn mục đầu dòng (`data/heading_rules.json`). Mỗi ngày tháng hay mã văn bản tính `1` từ. | Xóa động từ và từ đệm để chỉ giữ nhãn định vị ngắn không quá `6` từ. |
+| `VIS-HEAD-002` | `warning` | Tiêu đề Markdown chứa động từ hành động (`tổng hợp`, `phân tích`, `kiểm tra`) hoặc danh từ vỏ bọc (`việc`, `thực trạng`, `vấn đề`) ngoài cụm danh từ cố định hợp lệ. | Đổi sang danh từ sự vật cụ thể hoặc dùng đúng cụm danh từ cố định (`Kiểm soát nội bộ`). |
+| `VIS-HEAD-003` | `warning` | Tiêu đề Markdown chứa dấu tách vế (`,`, `;`, `:`, `?`, ` — `, ` - `) hoặc từ nối mệnh đề (`và`, `hoặc`, `nhưng`, `để`), trừ tên riêng viết hoa như `Bộ Kế hoạch và Đầu tư`. | Giữ một vế danh từ chính ở tiêu đề và chuyển phần giải thích xuống đoạn văn dưới. |
 ## Nguồn, độ mạnh và ngoại lệ
 
-Bảng dưới đây ghi rõ trạng thái nguồn cho 24 quy tắc từng thiếu nguồn hoặc mới bổ sung. `source_status=verified` nghĩa là có nguồn công khai. `source_status=missing` nghĩa là chưa xác định được nguồn và không tự gán `internal`.
+Bảng dưới đây ghi rõ trạng thái nguồn cho `27` quy tắc từng thiếu nguồn hoặc mới bổ sung. `source_status=verified` nghĩa là có nguồn công khai. `source_status=missing` nghĩa là chưa xác định được nguồn và không tự gán `internal`.
 
 | STT | Mã quy tắc | `source_status` | `evidence_strength` | Ngoại lệ chính |
 | :---: | :--- | :---: | :---: | :--- |
@@ -117,8 +120,11 @@ Bảng dưới đây ghi rõ trạng thái nguồn cho 24 quy tắc từng thi�
 | 22 | `VIS-TRANS-014` | `missing` | `medium` | code_block |
 | 23 | `VIS-TRANS-015` | `verified` | `strong` | direct_quotes, code_block |
 | 24 | `VIS-STRUCT-005` | `missing` | `medium` | code_block, direct_quotes |
+| 25 | `VIS-HEAD-001` | `missing` | `strong` | code_block, profile:marketing, profile:social_media, profile:translation |
+| 26 | `VIS-HEAD-002` | `missing` | `strong` | code_block, profile:marketing, profile:social_media, profile:translation, heading_allowlist |
+| 27 | `VIS-HEAD-003` | `missing` | `strong` | code_block, profile:marketing, profile:social_media, profile:translation, proper_noun_and |
 
-Toàn bộ 56 quy tắc hiện có 51 quy tắc `verified` và 5 quy tắc `missing`. Không quy tắc nào được gán `internal` khi chưa có xác nhận nguồn nội bộ thật.
+Toàn bộ 59 quy tắc hiện có 51 quy tắc `verified` và 8 quy tắc `missing`. Không quy tắc nào được gán `internal` khi chưa có xác nhận nguồn nội bộ thật.
 
 ## Bảng dương tính giả cho người đọc
 
@@ -155,6 +161,16 @@ Lệnh `scripts/vi_scanner.py scan` mặc định xuất đủ tín hiệu ở c
 | Ẩn dụ, thuật ngữ và động từ ghép `gọn` (`VIS-RHET-003`) | Dùng ẩn dụ AI (`trái tim` tổ chức, `cầu nối` hợp tác), khen chung (`toàn diện`, `tinh vi`, `tối ưu hóa` quy trình) hoặc `tóm gọn` báo cáo. | Nghĩa đen (`vắng nhà`, `hình trái tim`, `trái tim Valentine`, `cây cầu nối`, `nằm gọn` trong bao tải) và bắt giữ tội phạm (`tóm gọn`, `hốt gọn`). Thuật ngữ hẹp gồm `thanh tra toàn diện`, `chuẩn hóa` đo lường hay `ISO`, `tối ưu hóa` bộ nhớ, `phân định thẩm quyền` và lừa đảo `tinh vi`. |
 | Đuôi `chặt`, `chốt giá` và `hỗ trợ thêm` (`VIS-CLICHE-003`, `VIS-TONE-001`, `VIS-TRANS-005`) | Đuôi `bám chặt` mục tiêu trừu tượng, `siết chặt` phi vĩ mô, `chốt giá` hợp đồng dịch vụ hoặc `hỗ trợ thêm` chức năng phần mềm. | Cụm `bám chặt` ngoài danh từ trừu tượng, mức `chốt giá` hàng hóa hoặc chứng khoán niêm yết trên sàn. Khoản `hỗ trợ thêm` bằng tiền hoặc trợ cấp cho người dân và hộ gia đình. |
 | Mẫu `cho ai + V` và đơn vị có dấu `/` (`VIS-TRANS-012`, `VIS-STRUCT-002`) | Cấu trúc sai khiến dịch cứng (`Tôi cho bạn nộp học phí`, `Cậu cho tôi xem`) hoặc lặp đuôi câu dạng chữ không kèm số (`Quận/Huyện`). | Cấu trúc trao gửi tiếng Việt chuẩn (`đưa cho`, `làm cho`, `không cho`, `chấp nhận cho`, `ủy quyền cho`, `cho cô ta`, `cho bố của`). Đơn vị đo hoặc tiền tệ có dấu `/` đi kèm chữ số (`đồng/lít`, `USD/ounce`). |
+
+### Hiệu chuẩn rút gọn tiêu đề (`VIS-HEAD-001..003`)
+
+Tiêu đề chỉ định vị mục, không tóm tắt nội dung và không rào đón. Hãy xóa động từ và từ đệm, rồi cắt đôi liên tục tới khi cắt thêm một chữ nữa là mất nghĩa thì dừng. Cấm cắt nhát tay bằng cách nén cụm danh từ kiểu dịch.
+
+| Tiêu đề gốc | Cắt nhát tay `[SAI]` | Đạt chuẩn `[ĐÚNG]` |
+| :--- | :--- | :--- |
+| `Tổng hợp kiến trúc kế hoạch và đối chiếu chỉ tiêu nền ngày 10/12/2026` | `Chỉ tiêu nền kế hoạch (10/12/2026)` | `Chỉ tiêu 10/12/2026` |
+| `Sai lệch kiểm soát và phân tích nguyên nhân trên thiết kế kế hoạch` | `Sai lệch kiểm soát thiết kế` | `Sai lệch của kế hoạch` |
+| `Kết quả kiểm tra và sai lệch trọng yếu` | `Kết quả kiểm tra và sai lệch` | `Sai lệch trọng yếu` |
 
 ## Ma trận bảy hồ sơ thể loại
 

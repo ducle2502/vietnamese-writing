@@ -25,6 +25,7 @@ from _vi_extra_rules import (
     run_fake_roadmap_rule,
     run_sov_review_rule,
 )
+from _vi_heading_rules import HEADING_ALGO_RUNNERS
 from _vi_hygiene_rules import run_document_and_table_hygiene
 from _vi_masker import (
     SemanticMasker,
@@ -99,6 +100,7 @@ _ALGO_RUNNERS: dict[str, Callable[[RuleDefinition, _ScanBuffer, Profile | None],
     "ALGO:STACCATO_FRAGMENT_STREAK_MIN_3": run_staccato_fragment_rule,
     "ALGO:FAKE_ROADMAP_AND_OBVIOUS_EXPLAINER": run_fake_roadmap_rule,
     "ALGO:SOV_CLAUSE_ORDER_REVIEW": run_sov_review_rule,
+    **HEADING_ALGO_RUNNERS,
 }
 
 
@@ -400,16 +402,11 @@ class ViScanner:
             spans = [(m.start(), m.end()) for m in valid_matches]
             findings.extend(check_extended_placeholders(rule, buf, make_finding, spans))
         if rid == "VIS-STRUCT-004":
-            findings.extend(
-                check_strikethrough_drafts(
-                    rule,
-                    buf,
-                    make_finding,
-                    mask_fences_fn=lambda t: SemanticMasker.mask_code_blocks_raw(
-                        SemanticMasker.mask_frontmatter_and_english(t)
-                    ),
-                )
-            )
+
+            def _mask(t: str) -> str:
+                return SemanticMasker.mask_code_blocks_raw(SemanticMasker.mask_frontmatter_and_english(t))
+
+            findings.extend(check_strikethrough_drafts(rule, buf, make_finding, mask_fences_fn=_mask))
         return findings
 
     def _run_rule(

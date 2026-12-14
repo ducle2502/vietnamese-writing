@@ -25,7 +25,7 @@ Các tiêu chí định lượng (`C1`, `C4a`, `C5`, `C6`, `C7`) dùng nội suy
 | 3. Bình dị & Dễ hiểu (25 điểm) | `C5`. Độ dài câu & mạch cú pháp | Trung bình `18–26` âm tiết mỗi câu, dưới `10%` câu vượt ngưỡng dài mà thiếu số liệu kèm theo. | 10 điểm |
 | 3. Bình dị & Dễ hiểu (25 điểm) | `C6`. Hạn chế từ đệm & sáo ngữ | Cụm thổi phồng rỗng nghĩa dưới `1,0` lỗi trên `100` âm tiết. Giữ nguyên rào đón khoa học có căn cứ như "ước tính", "gợi ý". | 8 điểm |
 | 3. Bình dị & Dễ hiểu (25 điểm) | `C7`. Tránh lối hành chính hóa & từ khó | Chuỗi danh từ hóa rỗng, bị động giấu chủ thể và từ Hán - Việt hiếm dưới `1,0` lỗi trên `100` âm tiết. Không phạt bị/được chỉ trải nghiệm tự nhiên (như "khách được hoàn tiền"). | 7 điểm |
-| 4. Quét nhanh & Hành động (20 điểm) | `C8`. Kết luận trước & dễ tìm ý | Kết luận nằm trong `3–5` dòng đầu (`BLUF`), tiêu đề nêu trực tiếp kết quả, danh sách từ `3` mục dùng bảng hoặc gạch đầu dòng. | 10 điểm |
+| 4. Quét nhanh & Hành động (20 điểm) | `C8`. Kết luận trước & dễ tìm ý | Kết luận nằm trong `3–5` dòng đầu (`BLUF`), tiêu đề mục định vị ngắn gọn (`2–6` từ) theo `VIS-HEAD-001..003`, danh sách từ `3` mục dùng bảng hoặc gạch đầu dòng. | 10 điểm |
 | 4. Quét nhanh & Hành động (20 điểm) | `C9`. Rõ đầu mối & bước tiếp theo | Mọi kiến nghị nêu đủ bốn điểm: ai làm, làm gì, bao giờ xong và đo bằng gì. | 10 điểm |
 
 Sau khi qua `scan_gate` và `3` cổng bắt buộc qua `--step2-review`, điểm tổng kết `0–100` chia thành bốn hạng. Hạng `85–100` là đạt chuẩn phát hành, `70–84` là đạt yêu cầu nhưng cần gọt nhẹ, `50–69` là rườm rà cần biên tập lại và `<50` là loãng hoặc sáo rỗng. Khi chưa truyền `--step2-review`, lệnh `score` chỉ trả điểm thô `earned/max_possible`, in hướng dẫn đọc tài liệu và thoát với mã `3` (`PENDING_GATES_AND_STEP2`). Truyền `--auto-only` nếu cần chạy thử trả mã `0` sau khi qua `scan_gate`. Nếu `scan_gate` còn lỗi chặn, lệnh chốt `FAIL_SCAN_ERRORS` với mã `1`.
@@ -110,11 +110,11 @@ Trong 12 chiều dưới đây, lệnh `score` tự động đếm 4 nhóm dấu
 
 ### 3.1. Tiêu đề cụm danh từ ngắn hoặc câu hỏi điều hành trực diện (`DIRECT_EXECUTIVE_GATEKEEPER`)
 
-Khi trình cấp phê duyệt cao nhất, hãy dùng cụm danh từ ngắn từ 3 đến 8 chữ gọi rõ mảng rủi ro. Trong bảng tóm tắt, đặt câu hỏi trực diện như *"Hạ tầng đã sẵn sàng tải thực tế chưa?"* rồi nêu rõ trạng thái đạt hay chưa ở câu đầu.
+Khi trình cấp phê duyệt cao nhất, dòng tiêu đề Markdown chỉ dùng nhãn định vị từ `2` đến `6` chữ theo `VIS-HEAD-001..003`. Trong bảng tóm tắt, đặt câu hỏi trực diện như *"Hạ tầng đã sẵn sàng tải thực tế chưa?"* rồi nêu rõ trạng thái đạt hay chưa ở câu đầu.
 
-### 3.2. Tiêu đề câu ghép hai vế đối lập (`BALANCED_COMPARATIVE_SUPERVISORY`)
+### 3.2. Câu mở đầu hai vế đối lập dưới tiêu đề (`BALANCED_COMPARATIVE_SUPERVISORY`)
 
-Cách đặt tiêu đề này ghi nhận kết quả bước đầu của đơn vị thực hiện mà không làm mờ rủi ro trọng yếu. Mở vế đầu bằng tên mảng việc và điểm tiến bộ, nối bằng chữ *nhưng* rồi nêu rõ điểm nghẽn chủ yếu để người đọc nắm trọn kết luận ngay từ mục lục.
+Sau dòng tiêu đề ngắn, viết câu mở đầu hai vế để ghi nhận bước tiến của đơn vị mà không làm mờ rủi ro trọng yếu. Mở vế đầu bằng kết quả cụ thể, nối bằng chữ *nhưng* rồi nêu điểm nghẽn chủ yếu. Cách này giúp người đọc nắm kết luận ngay từ dòng đầu thay vì nhồi hai vế vào tiêu đề `#`.
 
 ### 3.3. Nhãn phân đoạn văn xuôi kết thúc bằng dấu chấm (`.`)
 
@@ -255,7 +255,7 @@ Báo cáo chuẩn chia ba phần theo chức năng, không chia theo nguồn d�
 Quy tắc tiêu đề:
 
 - Tiêu đề cấp 1 viết hoa, đánh số La Mã và nêu đúng chức năng phần.
-- Tiêu đề cấp 2 là một câu nhận định hoàn chỉnh, có thể dùng dấu hai chấm để tách hai vế.
+- Tiêu đề cấp 2 dùng cụm danh từ định vị từ `2` đến `6` chữ theo `VIS-HEAD-001..003`. Phần nhận định hoàn chỉnh hoặc hai vế tách bằng dấu hai chấm đặt ngay ở câu mở đầu bên dưới tiêu đề.
 - Không đặt tiêu đề rỗng kiểu "Kết quả", "Tình hình" hoặc "Một số vấn đề".
 - Không dùng Title Case kiểu tiếng Anh cho tiêu đề tiếng Việt.
 
@@ -425,7 +425,7 @@ Quy chuẩn dưới đây tổng hợp từ 15 báo cáo kiểm toán và tư v�
 | Giấy tờ làm việc | Lưu nội bộ, không gửi kèm báo cáo mặc định | Bằng chứng gốc kèm `SHA256`, biến thể tên đơn vị, biên bản rà soát | Mã theo dõi nội bộ (`EV-xx`, `WP-xx`, `CL-xx`, `GAP-xx`) |
 
 Phát hiện kiểm toán trình bày theo khung `5C` rút gọn theo từng cấp đọc:
-- Trang đầu chỉ giữ ba mảnh trên một dòng bảng: tiêu đề dẫn bằng Hệ quả (dưới `12` từ), Hiện trạng kèm mức xác minh và Quyết định cần chỉ đạo.
+- Trang đầu chỉ giữ ba mảnh trên một dòng bảng gồm tên ngắn ở cột đầu, Hiện trạng kèm mức xác minh và Quyết định cần chỉ đạo. Nếu đặt thêm cột hệ quả thì viết ngắn dưới `12` từ và không đưa lên tiêu đề Markdown.
 - Thân bài nêu ba thông tin phân loại (Hạng rủi ro, sáu mức bằng chứng kèm `not_measured` khi thiếu dữ liệu và năm màu giám sát). Mỗi phát hiện đi đủ Tiêu chí, Hiện trạng, Nguyên nhân, Hệ quả, Kiến nghị và Ý kiến Đơn vị.
 - Mẫu phi thống kê nêu đủ năm thông số: quần thể, cỡ mẫu, số lỗi, tỷ lệ mẫu và câu không ngoại suy.
 - Nguyên nhân gốc truy vấn 5 Whys tới bốn nhóm kiểm soát (thiết kế kiểm soát, trống đầu mối, thiếu đào tạo hoặc quá tải), không quy kết động cơ cá nhân.

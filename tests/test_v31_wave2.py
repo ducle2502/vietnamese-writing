@@ -45,23 +45,25 @@ class TestWave2SlipsAndDocStructure(unittest.TestCase):
             self.assertNotIn(invented, skill_txt)
 
     def test_r018_headings_hierarchy_stacks_and_action_titles(self) -> None:
-        """Bắt nhảy cấp `H2->H4`, xếp chồng rỗng, nhãn ngắn ở `audit_report` và miễn trừ chuẩn."""
+        """Bắt nhảy cấp `H2->H4`, xếp chồng rỗng, `VIS-HEAD-002` cho vỏ bọc và miễn chuẩn định vị ngắn."""
         self.assertIn("VIS-STRUCT-002", self._rids("## Bối cảnh\n\nNội dung ngắn.\n\n#### Chi tiết\n\nĐoạn hai."))
         self.assertIn("VIS-STRUCT-002", self._rids("## Phân tích chi phí\n\n## Kết quả đối chiếu\n\nNội dung chính."))
         self.assertIn(
             "VIS-STRUCT-002", self._rids("# Tiêu đề chính\n\n## Phân tích chung\n\n### Chi tiết nhánh\n\nĐoạn văn.")
         )
-        self.assertIn("VIS-STRUCT-002", self._rids("## Vấn đề nhân sự\n\nNội dung đủ.", profile="audit_report"))
-        self.assertNotIn("VIS-STRUCT-002", self._rids("## Vấn đề nhân sự\n\nNội dung đủ.", profile="all"))
+        self.assertIn("VIS-HEAD-002", self._rids("## Vấn đề nhân sự\n\nNội dung đủ.", profile="audit_report"))
+        self.assertNotIn("VIS-STRUCT-002", self._rids("## Sai lệch trọng yếu\n\nNội dung đủ.", profile="audit_report"))
         clean_doc = (
             "# Báo cáo kiểm toán quý III/2026\n\n"
-            "## Tổng quan\n\nĐoàn kiểm toán tổng hợp kết quả tại 3 chi nhánh.\n\n"
-            "## Đánh giá rủi ro\n\nMức độ rủi ro ở nhóm chứng từ chi hộ.\n\n"
-            "### Quá hạn 52% hồ sơ hệ thống ERP\n\nCó 130/250 hồ sơ vượt hạn mức 5 ngày.\n\n"
+            "## Phạm vi kiểm toán\n\nĐoàn kiểm toán tổng hợp kết quả tại 3 chi nhánh.\n\n"
+            "## Quản trị rủi ro\n\nMức độ rủi ro ở nhóm chứng từ chi hộ.\n\n"
+            "### Sai lệch hồ sơ ERP\n\nCó 130/250 hồ sơ vượt hạn mức 5 ngày.\n\n"
             "## Phần I\n\n### Chương II\n\nQuy định theo QĐ 08/2024/QĐ-KTNN.\n\n"
             "### Bảng cân đối kế toán\n\n```text\n- code mẫu\n```\n"
         )
-        self.assertNotIn("VIS-STRUCT-002", self._rids(clean_doc, profile="audit_report"))
+        rids_clean = self._rids(clean_doc, profile="audit_report")
+        self.assertNotIn("VIS-STRUCT-002", rids_clean)
+        self.assertFalse(any(r.startswith("VIS-HEAD") for r in rids_clean), rids_clean)
 
     def test_r025_lists_and_bold_fatigue(self) -> None:
         """Kiểm tra danh sách 1 mục, lồng >3 tầng, lẫn dấu câu và bảng nhãn đậm `VIS-FMT-001`."""
@@ -233,7 +235,7 @@ class TestWave2TablesChartsExhibitsAndDocx(unittest.TestCase):
         self.assertEqual(self._rids(nested), [])
         decree30 = "## Phần I\n\n### Chương I\n\n#### Mục 1\n\nNội dung điều khoản."
         self.assertNotIn("VIS-STRUCT-002", self._rids(decree30, profile="legal"))
-        self.assertIn("VIS-STRUCT-002", self._rids("## 1.1 Tiền mặt\n\nNội dung.", profile="audit_report"))
+        self.assertNotIn("VIS-STRUCT-002", self._rids("## 1.1 Tiền mặt\n\nNội dung.", profile="audit_report"))
         self.assertNotIn("VIS-STRUCT-002", self._rids("## Ý kiến kiểm toán\n\nNội dung.", profile="audit_report"))
         loose3 = "Danh mục:\n\n- Mục một.\n\n  Đoạn tiếp theo.\n\n\n\n- Mục hai."
         self.assertNotIn("VIS-STRUCT-002", self._rids(loose3, profile="general"))

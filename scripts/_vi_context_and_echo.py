@@ -75,6 +75,14 @@ _NHA_TAY_BAN_PREV_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"(?i)\btây\s+
 _NHA_PUNCT_AFTER_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"^\s*[,!?]")
 _CUNG_COMPOUND_TAIL_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"(?i)^\s+(?:nhắc|cáp|rắn|cỏi|đầu)\b")
 _TRANS012_PREV_WORDS_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"(?:([A-Za-zÀ-ỹĐđ]+)\s+)?([A-Za-zÀ-ỹĐđ]+)\s+$")
+_TRANS012_HOI_LEAD_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
+    r"(?i)\s*(?:(?:(?:dạ|vâng|thưa)\s+)?(?:xin(?:\s+phép)?|làm\s+ơn|vui\s+lòng|mạn\s+phép|phiền|chào|xin\s+lỗi)"
+    r"(?:\s+(?:anh|chị|em|bạn|cô|chú|bác|thầy|ông|bà|quý\s+khách)(?:\s+ơi)?)?(?:\s*,\s*|\s+)"
+    r"|(?:dạ|vâng|thưa|anh|chị|cô|chú|bác|thầy|ông|bà)(?:\s+ơi)?(?:\s*,\s*|\s+))?"
+)
+_TRANS012_HOI_OBJ_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
+    r"(?i)^\s*(?:lại\s+)?(?:anh|chị|em|bạn|cô|chú|ông|bà|thầy|sếp|nhân\s+viên|đối\s+tác|họ|mọi\s+người)(?:\s+ấy)?\b"
+)
 _HT_THEM_PREV_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?i)\b(?:được|tính|xin|cần|sẽ|phải|chi|mức|khoản|gói|tiền|phụ\s+cấp|trợ\s+cấp)\s+$"
 )
@@ -144,29 +152,11 @@ _EXACT_POLYSEMY_EXEMPT: dict[str, stdlib_re.Pattern[str]] = {
 _BAO_TOAN_VALID_CTX_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?i)\b(?:định\s+luật\s+bảo\s+toàn|bảo\s+toàn\s+(?:vốn|năng\s+lượng|khối\s+lượng|động\s+lượng|điện\s+tích))\b"
 )
-_CANH_BAO_CLAUSE_NOUNS: frozenset[str] = frozenset(
-    {
-        "chính sách",
-        "quy định",
-        "quy trình",
-        "hợp đồng",
-        "thuế",
-        "kế toán",
-        "tín dụng",
-        "thanh khoản",
-        "ngân sách",
-        "chi phí",
-        "nhân sự",
-        "chất lượng",
-        "tiến độ",
-        "dự án",
-        "chiến lược",
-        "thị trường",
-        "hệ thống",
-        "dữ liệu",
-        "hạ tầng",
-    }
+_CANH_BAO_RAW = (
+    "chính sách,quy định,quy trình,hợp đồng,thuế,kế toán,tín dụng,thanh khoản,ngân sách,"
+    "chi phí,nhân sự,chất lượng,tiến độ,dự án,chiến lược,thị trường,hệ thống,dữ liệu,hạ tầng"
 )
+_CANH_BAO_CLAUSE_NOUNS: frozenset[str] = frozenset(_CANH_BAO_RAW.split(","))
 _CANH_BAO_LEAD_WORD_RE: stdlib_re.Pattern[str] = stdlib_re.compile(r"(?i)[a-zà-ỹđ0-9]+\s+$")
 _CANH_BAO_NOUN_LEAD_RE: stdlib_re.Pattern[str] = stdlib_re.compile(
     r"(?i)(?:^|[\s(\[.,;:!?#\-–—/])"
@@ -242,6 +232,10 @@ def is_trans012_context_exempt(target_text: str, start: int, end: int) -> bool:
         return False
     if parts[2] in _TRANS012_NON_CALQUE_AFTER:
         return True
+    if parts[2] == "hỏi" and parts[1] in ("tôi", "em") and not _TRANS012_HOI_OBJ_RE.match(target_text[end : end + 24]):
+        sent_start = max((target_text.rfind(ch, 0, start) for ch in ".!?\n"), default=-1)
+        if _TRANS012_HOI_LEAD_RE.fullmatch(target_text[sent_start + 1 : start]):
+            return True
     m_prev = _TRANS012_PREV_WORDS_RE.search(target_text[max(0, start - 32) : start])
     if m_prev is None:
         return False

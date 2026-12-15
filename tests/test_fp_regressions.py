@@ -193,6 +193,23 @@ class TestBatch2FalsePositiveRegressions(unittest.TestCase):
         self.assertNotIn("tỉ mỉ", rows["một cách tỉ mỉ"]["replacement_hint"])
         self.assertNotIn("kỹ lưỡng", rows["một cách tỉ mỉ"]["replacement_hint"])
         self.assertNotIn("cẩn thận", rows["một cách tỉ mỉ"]["replacement_hint"])
+        for term_k, bad_frag in (
+            ("mạch máu", "bộ phận thiết yếu"),
+            ("cốt lõi", "giá trị cốt lõi"),
+            ("khóa hợp đồng", "chốt đặc tả"),
+            ("mã gen", "cốt lõi"),
+            ("bức màn", "ranh giới"),
+            ("mũi tên trúng hai đích", "đồng thời"),
+            ("trái tim", "trọng yếu"),
+            ("nhịp điệu câu", "linh hoạt"),
+            ("hố sâu", "đáng kể"),
+            ("lột xác", "rõ rệt"),
+            ("vấn đề lõi", "trọng tâm"),
+            ("điểm ngọt", "tối ưu"),
+            ("làm một thỏa thuận", "chốt giao dịch"),
+            ("bán ý tưởng", "duyệt ý tưởng"),
+        ):
+            self.assertNotIn(bad_frag, rows[term_k]["replacement_hint"])
         self.assertTrue(self._hits("Báo cáo phân tích tỉ mỉ tình hình.", "VIS-RHET-003"))
 
         for sample in (
@@ -236,6 +253,13 @@ class TestBatch2FalsePositiveRegressions(unittest.TestCase):
             "Chuyên viên tư vấn cho anh mua bảo hiểm và bố trí cho em ngồi bàn đầu.",
             "Giáo viên dạy cho con đọc sách và cha mẹ để lại cho con thừa kế.",
             "Người uỷ quyền cho cô kiểm tra chứng từ đối chiếu.",
+            "Cho tôi hỏi lịch họp sáng mai.",
+            "Chào chị, cho em hỏi thăm đường ra ga.",
+            "Chào chị cho tôi hỏi lịch họp.",
+            "Anh cho em hỏi đường ra ga.",
+            "Dạ xin cho em hỏi lịch trực.",
+            "Xin cho tôi hỏi thủ tục hồ sơ.",
+            "Vui lòng cho em hỏi lịch trực tuần này.",
         ):
             self.assertEqual(self._hits(ok_sent, "VIS-TRANS-012"), [], ok_sent)
         for bad_sent in (
@@ -246,6 +270,19 @@ class TestBatch2FalsePositiveRegressions(unittest.TestCase):
             "Tôi cho anh ra ngoài ngay.",
             "Tôi cho bạn vào kho kiểm hàng.",
             "Tôi cho chị sự tự do lựa chọn.",
+            "Tôi cho bạn hỏi thầy.",
+            "Tôi cho em hỏi thầy.",
+            "Tôi xin cho bạn hỏi thầy.",
+            "Tôi xin cho em hỏi thầy.",
+            "Tôi làm ơn cho em hỏi thầy.",
+            "Anh ấy vui lòng cho em hỏi thầy.",
+            "Tôi gọi điện cho bạn, cho em hỏi thăm sức khỏe.",
+            "Tôi (mới) cho tôi hỏi thầy.",
+            "Ông A1 cho em hỏi thầy.",
+            "Làm ơn cho tôi hỏi lại nhân viên kiểm kê.",
+            "Vui lòng cho em hỏi anh ấy giúp tôi.",
+            "Vui lòng\n\ncho em hỏi thầy.",
+            "Sếp cho anh hỏi lại đối tác.",
         ):
             self.assertTrue(self._hits(bad_sent, "VIS-TRANS-012"), bad_sent)
 

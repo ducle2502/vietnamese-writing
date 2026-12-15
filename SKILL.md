@@ -30,6 +30,8 @@ Trước khi viết hoặc sửa, xác định rõ người đọc trực tiếp
 | Dịch thuật Anh - Việt (`translation`) | Tách rõ ý gốc rồi sắp lại theo mạch Đề - Thuyết tiếng Việt. Bỏ câu bị động dịch từng chữ nhưng giữ nguyên điều kiện và mức độ chắc chắn. |
 | Tin bài, tài liệu kỹ thuật, trao đổi chung (`general`) | Câu ngắn vừa (`12` đến `28` chữ), mỗi câu một ý chính, chức danh khớp đúng quy mô thật. |
 
+**Cổng chặn đầu vào thiếu ngữ cảnh.** Khi bản gốc chỉ nêu ý chung chung (không số liệu, không sự kiện cụ thể) hoặc chưa rõ kênh đăng, người đọc, xử lý theo hai nhánh. Nếu được phép hỏi, hỏi đúng `1` câu ngắn để xác định kênh đăng và `1` dữ kiện thật trước khi sửa. Nếu người dùng yêu cầu sửa trực tiếp không hỏi thêm, giữ nguyên điều kiện, chủ thể nghĩa vụ và mức chắc chắn pháp lý. Sau đó rút gọn đúng lượng ý gốc bằng câu ngắn rõ nghĩa và gắn ghi chú thiếu dữ kiện hoặc `NEEDS_AUTHOR_DECISION`. Cấm tự đánh bóng thành văn mẫu quảng bá rồi mới thêm ghi chú thiếu số liệu ở cuối.
+
 ## Nguyên tắc câu chữ, nhịp đoạn và bằng chứng
 
 **Mở đầu trực tiếp bằng sự kiện hoặc số liệu.** Cắt bỏ câu xã giao kiểu chatbot (*"Chắc chắn rồi! Dưới đây là..."*, *"Hy vọng thông tin này hữu ích"*), câu mở bài sáo (*"Trong bối cảnh... ngày càng phát triển"*), câu kết hứa hẹn chung chung và hộp răn đe pháp lý tự phát. Với tài liệu kỹ thuật, bỏ định ngữ độn câu, đuôi kể công phủ định (*"và không cần cài thêm..."*) và vế giải thích lại điều hiển nhiên.
@@ -48,6 +50,13 @@ Trước khi viết hoặc sửa, xác định rõ người đọc trực tiếp
 Chi tiết cặp mẫu và danh sách ngoại lệ giữ nguyên xem tại [references/pattern-bank.md](references/pattern-bank.md).
 
 **Cắt bỏ đuôi tăng cường rỗng sau động từ thay vì đổi chữ khác.** Trước khi giữ phó từ hay bổ ngữ đứng sau động từ hành động, hãy thử xóa từ đó khỏi câu. Nếu câu giữ nguyên cơ chế kỹ thuật, điều kiện kích hoạt tức thời hay mốc hạn thật sau khi xóa, hãy bỏ hẳn thay vì đổi sang từ nhấn mạnh khác. Bảng đối chiếu 4 nhóm đuôi rỗng và toàn bộ ngoại lệ giữ nguyên xem tại [references/pattern-bank.md](references/pattern-bank.md).
+
+**Cấm vá từ 1-1 để lách máy quét.** Khi viết lại hoặc khi `vi_scanner.py` phát hiện lỗi ẩn dụ, sáo ngữ hay dịch thô, hãy bỏ khung câu cũ và viết lại bằng chủ thể cụ thể cùng động từ thường rõ nghĩa. Cấm giữ nguyên bộ khung câu gốc rồi thay một cụm đồng nghĩa kiểu giáo trình vào chỗ bị báo lỗi chỉ để qua máy quét. Ngoại lệ: giữ nguyên trích dẫn trong ngoặc kép và câu điều khoản pháp lý nếu việc bỏ khung câu có nguy cơ làm lệch nghĩa hoặc mức chắc chắn, khi đó gắn cờ `NEEDS_AUTHOR_DECISION`.
+
+```text
+[Lách máy - SAI]   "Ngành giữ vai trò mạch máu, tạo nhịp chuyển động trước làn sóng số để bứt phá." -> "Ngành là kênh dẫn vốn thiết yếu, tạo nhịp thay đổi trải rộng qua mảng số để phát triển."
+[Phá khung - ĐÚNG] Bỏ toàn bộ khung ẩn dụ và liệt kê sáo: "Các ngân hàng luân chuyển vốn cho doanh nghiệp và triển khai dịch vụ số cho 2 triệu tài khoản."
+```
 
 **Nhịp đoạn và nguyên tắc bằng chứng cho báo cáo quản trị.** Xem chuẩn đầy đủ tại [references/voice-and-argument-patterns.md](references/voice-and-argument-patterns.md). Giữ câu trung bình `15` đến `24` từ (`CV >= 0,40`), mỗi đoạn tối đa `2` câu. Để giữ `CV >= 0,40`, hãy xen câu `7–10` từ đủ chủ ngữ và vị ngữ với câu dữ kiện `22–31` từ. Tuyệt đối không cắt thành câu cụt `4–6` từ thiếu chủ ngữ. Chia báo cáo kiểm toán thành 3 lớp (Trang đầu, Thân bài, Phụ lục), trình bày phát hiện theo khung `5C` và giữ mã theo dõi nội bộ (`EV-xx`, `WP-xx`, `CL-xx`, `GAP-xx`) ở giấy tờ làm việc. Dùng nhãn đoạn ngắn kết thúc bằng dấu chấm (*Thực trạng và bằng chứng.*, *Nguyên nhân kiểm soát.*, *Rủi ro và ảnh hưởng.*, *Kiến nghị.*) thay cho danh sách hai chấm.
 
@@ -106,6 +115,15 @@ Khi phải dùng nhánh `vision`, ghi `converter=vision`, `deterministic=false`,
 
 ## Quy trình kiểm duyệt 2 bước trước khi bàn giao
 
+### Nhánh nhanh dưới 300 từ
+
+Áp dụng cho văn bản thông thường dưới `300` từ. Các trường hợp loại trừ gồm văn bản kiểm toán (`audit_report`), pháp lý (`legal`), thư trình lãnh đạo, đoạn kết luận kiểm toán và tài liệu gửi đối tác hay khách hàng. Cũng loại trừ yêu cầu thẩm định sâu hoặc lượt chấm `score --step2-review`.
+
+- Vẫn bắt buộc chạy `vi_scanner.py` (`scan`, thêm `verify` khi sửa bản gốc, và `score --auto-only` khi cần kiểm tra `thin_paragraphs`), không bỏ qua tầng kiểm tra tự động.
+- Chỉ đọc `SKILL.md`, không đọc dàn trải toàn bộ tệp trong `references/`. Chỉ mở đúng mục cần tra khi gặp mã lỗi chưa rõ hoặc cần kiểm tra các lỗi không có mã quét tự động (`C21`, `C22`, `G09`, `G11` trong [references/pattern-bank.md](references/pattern-bank.md)).
+- Giới hạn tối đa `2` vòng nháp sau lượt chạy `scan` đầu tiên. Nếu hết `2` vòng mà `scan` vẫn còn `error` hoặc lệch `verify`, chuyển sang quy trình đầy đủ hoặc báo rõ lỗi tồn đọng chưa sửa xong, không bàn giao bản còn `error`.
+- Không gọi `subagent` Bước 2 cho văn bản thuộc nhánh này. Các trường hợp loại trừ nêu trên bắt buộc đọc mục liên quan trong `references/` và mở Bước 2 theo ngưỡng công cụ. Cụ thể, `scan` mở Bước 2 từ `300` từ hoặc với `audit_report` và `legal`, còn `score --step2-review` mở từ `150` từ hay chế độ chuyên biệt (tối thiểu `1` vai với `general` dưới `150` từ).
+
 ### Bước 1: Tự quét, lập hồ sơ và đối soát dữ kiện
 
 Sau khi viết mới hoặc nhận `TEN_GOC.raw.md`, luôn chạy [scripts/vi_scanner.py](scripts/vi_scanner.py) trước khi sang Bước 2 (trừ câu trả lời hội thoại ngắn 1 đến 2 câu):
@@ -148,7 +166,7 @@ Gọi song song `2` đến `3` `subagent` ở ngữ cảnh mới để đọc ki
 | Tính nhất quán | Đối chiếu số liệu, mẫu số, thuật ngữ, đơn vị, thể thời gian và xưng hô giữa tiêu đề, thân bài, bảng và phụ lục. |
 | Không thể hiểu sai | Soi câu hai nghĩa, trích dẫn bị bóp méo, lệch phạm vi thẩm quyền, rơi điều kiện hoặc khẳng định vượt bằng chứng. |
 
-Mỗi `subagent` chỉ trả danh sách `BLOCKER` và `MINOR` kèm trích dẫn nguyên văn và cách sửa, cấm khen xã giao. Chỉ mở một vòng đối chất khi các `subagent` bất đồng về lỗi `BLOCKER` hoặc kết luận đạt hay chưa đạt. Khi sửa theo góp ý Bước 2, khôi phục đoạn gốc nếu bản sửa kéo câu quá `35` từ (`45` từ với văn bản pháp lý), thêm chữ rỗng hoặc làm sai dữ kiện gốc. Agent chính kiểm tra thêm bốn điểm sau trước khi chạy lại `scan`, `verify` và `score --step2-review`:
+Mỗi `subagent` chỉ trả danh sách `BLOCKER` và `MINOR` kèm trích dẫn nguyên văn và cách sửa, cấm khen xã giao. Ngoài lỗi kỹ thuật, cả nhánh nhanh lẫn Bước 2 đều phải loại câu rỗng để cắt bỏ hoặc bổ sung số liệu thật. Câu rỗng là câu thay tên ngành hay đơn vị khác vẫn đúng, hoặc chỉ nêu nhận định chung thiếu chủ thể, hành động hay dữ kiện kiểm chứng. Ngoại lệ giữ nguyên gồm điều khoản khung pháp lý, tuyên bố phạm vi hay giới hạn bằng chứng kiểm toán và trích dẫn nguyên văn trong ngoặc kép. Chỉ mở một vòng đối chất khi các `subagent` bất đồng về lỗi `BLOCKER` hoặc kết luận đạt hay chưa đạt. Khi sửa theo góp ý Bước 2, khôi phục đoạn gốc nếu bản sửa kéo câu quá `35` từ (`45` từ với văn bản pháp lý), thêm chữ rỗng hoặc làm sai dữ kiện gốc. Agent chính kiểm tra thêm bốn điểm sau trước khi chạy lại `scan`, `verify` và `score --step2-review`:
 
 - Giữ nguyên văn phần trích dẫn trong ngoặc kép của đơn vị. Chỉ rút gọn phần tóm tắt gián tiếp khi bảo toàn mức cam kết và thuật ngữ chuyên môn.
 - Đối chiếu từ chỉ thể ("đã", "đang", "sẽ", "chưa") và mốc ngày xác nhận của cùng một phát hiện giữa phần mô tả, bảng tiến độ và kiến nghị.
